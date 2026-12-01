@@ -110,12 +110,6 @@
 ;; For the ChangeLog of this file see the CVS-repository. For a complete
 ;; history of the ECB-package see the file NEWS.
 
-
-;; Modified  : Oskar Leirich                Last changes  : 25.Oct.2026
-;;
-;; removed advice scroll-other-window completely because
-;; `scroll-other-window' now uses the function `other-window-for-scrolling'.
-
 ;;; Code:
 
 (eval-when-compile
@@ -1577,7 +1571,7 @@ for current layout."
      ad-do-it))
 
 (defecb-advice shrink-window-if-larger-than-buffer around ecb-layout-basic-adviced-functions
-   "Makes the function compatible with ECB."
+  "Makes the function compatible with ECB."
    (or (ad-get-arg 0) (ad-set-arg 0 (selected-window)))
    (ecb-layout-debug-error "shrink-window-if-larger-than-buffer: window: %s"
                            (ad-get-arg 0))
