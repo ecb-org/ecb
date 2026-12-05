@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 20 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 18 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -56,7 +56,7 @@ cannot regress silently.
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
-| `ecb-compilation-test.el` | 17 | 2 |
+| `ecb-compilation-test.el` | 17 | 0 |
 | `ecb-navigate-test.el` | 17 | 2 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
@@ -84,9 +84,10 @@ each is assigned to a fix in Step 2 or Step 3):
   `cl-return` outside a `cl-block`, so any grouped imenu index (Ruby,
   Makefile, and the rest) threw out of the function and the methods buffer
   stayed empty (Step 2, item 2).
-- `ecb-compilation`: the predicate branch of `ecb-compilation-buffer-p` is a
-  `dolist` with no result form, so `ecb-compilation-predicates` never match
-  and lambda predicates error.
+- `ecb-compilation`: **fixed.** The predicate branch of
+  `ecb-compilation-buffer-p` was a `dolist` with no result form, so
+  `ecb-compilation-predicates` never matched, and a lambda entry errored on
+  `fboundp` (Step 2, item 5).
 - `ecb-navigate`: `ecb-nav-remove-node` drops the tail when removing a
   middle node; `ecb-nav-dump-history` calls `int-to-string` on the sentinel.
 - `ecb-upgrade`: layout number 20 maps to the nonexistent "speedbar1".
@@ -593,7 +594,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (20 as of Emacs 31.1, after Step 2 items 1, 2, 3 and 4); when both are done, `make test` should report
+suite (18 as of Emacs 31.1, after Step 2 items 1 through 5); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -630,9 +631,10 @@ test(s). Suggested order is by how many users hit it.
    `speedbar-buffer`; the buffer is now created first.
    Test: `ecb-layout-defs-speedbar-layout-draws`.
 5. **`ecb-compilation-predicates` never work** (`ecb-compilation.el`,
-   `ecb-compilation-buffer-p`). The predicate branch is a `dolist` with no
-   result form, so it always returns nil, and a lambda entry errors on
-   `fboundp`. Use `cl-some` and accept any `functionp`. Tests:
+   `ecb-compilation-buffer-p`). **Done.** The predicate branch was a
+   `dolist` with no result form, so it always returned nil, and a lambda
+   entry errored on `fboundp`. It is now `cl-some`, and an entry is called
+   only when `functionp`. Tests:
    `ecb-compilation-buffer-p-by-predicate-symbol`,
    `ecb-compilation-buffer-p-accepts-lambda-predicates`.
 6. **Navigation history loses its tail** (`ecb-navigate.el`,

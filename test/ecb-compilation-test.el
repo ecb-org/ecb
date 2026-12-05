@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -83,11 +84,9 @@
   (string-prefix-p "ecb-" (buffer-name buffer)))
 
 (ert-deftest ecb-compilation-buffer-p-by-predicate-symbol ()
-  "Known bug: `ecb-compilation-buffer-p' evaluates the predicates inside a
-plain `dolist' without a result form, which always returns nil, so
-`ecb-compilation-predicates' (including the default `comint-check-proc') has
-no effect at all."
-  :expected-result :failed
+  "A predicate symbol in `ecb-compilation-predicates' can mark a buffer.
+Regression test: the predicate loop was a `dolist' with no result form, so
+it always returned nil and the default `comint-check-proc' never matched."
   (ecb-comp-test-with-buffer "ecb-comp-pred" #'fundamental-mode
     (let ((ecb-compilation-predicates '(ecb-comp-test-pred-name-starts-with-ecb)))
       (should (eq (ecb-compilation-buffer-p buf) buf)))))
@@ -98,10 +97,9 @@ no effect at all."
       (should (null (ecb-compilation-buffer-p buf))))))
 
 (ert-deftest ecb-compilation-buffer-p-accepts-lambda-predicates ()
-  "Known bug: the docstring of `ecb-compilation-predicates' allows
-lambda-expressions, but `ecb-compilation-buffer-p' calls `fboundp' on each
-element, which signals for a lambda."
-  :expected-result :failed
+  "A lambda in `ecb-compilation-predicates' can mark a buffer.
+Regression test: the predicate loop called `fboundp', which signals on a
+lambda even though the option's docstring allows one."
   (ecb-comp-test-with-buffer "ecb-comp-lambda" #'fundamental-mode
     (let ((ecb-compilation-predicates
            (list (lambda (b) (equal (buffer-name b) "ecb-comp-lambda")))))
