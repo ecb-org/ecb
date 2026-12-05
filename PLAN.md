@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 16 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 15 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -62,7 +62,7 @@ cannot regress silently.
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
 | `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 44 | 5 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
-| `ecb-integration-test.el` | 12 | 1 |
+| `ecb-integration-test.el` | 12 | 0 |
 
 Known-bug tests (grep `:expected-result :failed` for the full docstrings;
 each is assigned to a fix in Step 2 or Step 3):
@@ -102,9 +102,9 @@ each is assigned to a fix in Step 2 or Step 3):
   (real name is plural), leaving a void alias.
 - `ecb-autogen`: top-level `(set 'find-file-hook nil)` clobbers the user's
   hook list whenever the file is loaded.
-- `ecb.el`: `ecb-find-file-hook` adds the self-removing
-  `ecb-apply-default-tag-filter` to `post-command-hook` and deactivation
-  never removes it.
+- `ecb.el`: **fixed.** `ecb-find-file-hook` adds the self-removing
+  `ecb-apply-default-tag-filter` to `post-command-hook`, and deactivation
+  now removes it when the filter has not yet run (Step 2, item 9).
 
 Found by revalidating on Emacs 31.1 (both are regressions caused by Emacs
 changes):
@@ -596,7 +596,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (16 as of Emacs 31.1, after Step 2 items 1 through 6 and 8); when both are done, `make test` should report
+suite (15 as of Emacs 31.1, after Step 2 items 1 through 6, 8 and 9); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -656,8 +656,11 @@ test(s). Suggested order is by how many users hit it.
    alone. `vertical` and `horizontal` only split the edit window.
    Test: `ecb-compile-window-survives-split-edit-window-after-start`.
 9. **Hook leaks across deactivation** (`ecb.el`, `ecb-find-file-hook`).
-   Remove `ecb-apply-default-tag-filter` from `post-command-hook` in
-   `ecb-deactivate-internal`. Test:
+   **Done.** `ecb-find-file-hook` pushes `ecb-apply-default-tag-filter`
+   onto `post-command-hook`, and that function removes itself only after
+   it runs. `ecb-deactivate-internal` now removes it too, so a file visit
+   followed by deactivation before the next command does not leave the
+   hook behind. Test:
    `ecb-int-deactivate-removes-default-tag-filter-hook`.
 10. **`ecb-autogen.el` clobbers `find-file-hook`** at load time. Delete the
     top-level `set`. Test: `ecb-autogen-does-not-install-find-file-hook`.

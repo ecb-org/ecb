@@ -1396,6 +1396,9 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
       (remove-hook 'kill-buffer-hook 'ecb-kill-buffer-hook)
 
       (remove-hook 'find-file-hook 'ecb-find-file-hook)
+      ;; `ecb-find-file-hook' pushes this and it removes itself only after
+      ;; it runs. Deactivation before the next command must drop it too.
+      (remove-hook 'post-command-hook 'ecb-apply-default-tag-filter)
 
       ;; ediff-stuff
       (ecb-deactivate-ediff-compatibility)
