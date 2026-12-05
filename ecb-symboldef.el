@@ -1,10 +1,12 @@
 ;;; ecb-symboldef.el --- ECB window for symbol-definition or documentation
 
-;;; Copyright (C) 2005 Hauke Jans
+;;; Copyright (C) 2026 Hauke Jans,
+;;;                    Ryan Ware
 
 ;; Author: Hauke Jans, <hauke.jans@sesa.de>, <hauke.jans@t-online.de>
-;; Maintainer: Hauke Jans, <hauke.jans@sesa.de>, <hauke.jans@t-online.de>
-;;             Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, symbol-definition
 ;; Created: 2005
 
@@ -268,29 +270,22 @@ EDIT-BUFFER is that buffer FSYMBOL is used."
 sideeffect to the help-system of Emacs.
 VSYMBOL is the symbol for which the doc-string should be returned and
 EDIT-BUFFER is that buffer VSYMBOL is used."
-  ;; Klaus Berndl <klaus.berndl@sdm.de>: It would be good if we could
-  ;; use the describe-variable output. Problem: This function displays the
-  ;; doc in a help-window, so we have to redirect the output. Possible but
-  ;; there is something to do:
-  ;; 0. making edit-buffer (s. arg) current
-  ;; 1. For Emacs: redefining help-buffer so it returns a buffer which is
-  ;;    suitable for us. For XEmacs help-buffer-name analogous
-  ;; 2. For (X)Emacs: Setting temp-buffer-show-function temporally to
-  ;;    something special which does simply nothing
-  ;; 3. setting temp-buffer-setup-hook to nil
-  ;; 3. Binding standart-output to a temporally buffer-object
-  ;; 4. running describe-variable
+  ;; `describe-variable' calls `help-buffer' from its own body and then
+  ;; shows that buffer. `cl-flet' only shadows the name in this function,
+  ;; so the call still wrote to "*Help*" and the temp buffer stayed empty.
+  ;; `cl-letf' changes the function cell for the dynamic extent. The
+  ;; window setup is stubbed so the help system does not display it.
   (with-current-buffer edit-buffer
     (let ((standard-output (get-buffer-create ecb-symboldef-temp-buffer-name))
           (temp-buffer-setup-hook nil)
-          ;; this does not call temp-buffer-show-hook!!!
-          (temp-buffer-show-function (function (lambda (b) nil))))
-      (cl-flet ((help-buffer () ecb-symboldef-temp-buffer-name)
-             ;; (print-help-return-message (&optional function) nil)
-             ;; for XEmacs
-             (help-buffer-name () ecb-symboldef-temp-buffer-name))
-        (cl-labels ((print-help-return-message (&optional function) nil))
-          (describe-variable vsymbol)))))
+          (temp-buffer-show-function (function (lambda (_b) nil))))
+      (cl-letf (((symbol-function 'help-buffer)
+                 (lambda () ecb-symboldef-temp-buffer-name))
+                ((symbol-function 'temp-buffer-window-show)
+                 (lambda (&rest _args) nil))
+                ((symbol-function 'help-window-setup)
+                 (lambda (&rest _args) nil)))
+        (describe-variable vsymbol))))
   (with-current-buffer ecb-symboldef-temp-buffer-name
     (when (member 'eieio-help-mode-augmentation-maybee temp-buffer-show-hook)
       (let ((major-mode 'help-mode))
