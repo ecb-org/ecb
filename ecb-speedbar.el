@@ -1,13 +1,16 @@
 ;;; ecb-speedbar.el --- Integration of speedbar into ECB
 
-;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2026 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
+;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Claude:claude-fable-5-1
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2002
 

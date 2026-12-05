@@ -1,7 +1,8 @@
 ;;; ecb-file-browser.el --- the file-browser of Emacs
 
-;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2026 Jesper Nordenberg,
 ;;                           Klaus Berndl,
+;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
