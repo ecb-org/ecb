@@ -9,8 +9,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -116,8 +116,14 @@
   (oref item window-start))
 
 (cl-defmethod ecb-nav-to-string ((item ecb-nav-history-item))
-  (concat (int-to-string (ecb-nav-get-pos item)) ":"
-	  (int-to-string (ecb-nav-get-window-start item))))
+  "Return ITEM as POS:WINDOW-START.
+The history sentinel stores the string \"First item\" as its position, so a
+non-number is printed as text instead of being passed to `int-to-string'."
+  (let ((pos (ecb-nav-get-pos item))
+        (start (ecb-nav-get-window-start item)))
+    (concat (if (numberp pos) (int-to-string pos) (format "%s" pos))
+            ":"
+            (if (numberp start) (int-to-string start) (format "%s" start)))))
 
 ;; This method must return nil if saving can not be performed and otherwise
 ;; not nil!
@@ -307,9 +313,22 @@ case no position saving is done."
   (setq ecb-nav-current-node ecb-nav-first-node))
 
 (defun ecb-nav-jump-to-tag (file tag &optional narrow)
+  "Visit FILE and record TAG in the navigation history.
+TAG is a semantic tag. NARROW is stored on the history item. The class no
+longer has a `:tag' slot, so the item is built from the tag's name, buffer,
+and bounds."
   (ecb-nav-save-current)
   (find-file file)
-  (ecb-nav-add-item (ecb-nav-tag-history-item :tag tag narrow)))
+  (let* ((tag-buf (current-buffer))
+         (start (ecb--semantic-tag-start tag))
+         (end (ecb--semantic-tag-end tag)))
+    (ecb-nav-add-item
+     (ecb-nav-tag-history-item-new
+      (ecb--semantic-tag-name tag)
+      tag-buf
+      (and start (move-marker (make-marker) start tag-buf))
+      (and end (move-marker (make-marker) end tag-buf))
+      narrow))))
 
 (defun ecb-nav-jump-to-file (file)
   (ecb-nav-save-current)
