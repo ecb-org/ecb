@@ -3,10 +3,13 @@
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
 
@@ -1241,7 +1244,9 @@ See also `ecb-non-semantic-parsing-function'."
   "*Define mode-dependent parsing functions for non-semantic files.
 This is an alist where the car is a major-mode symbol and the cdr is a
 function-symbol of a function which should be used for parsing a non-semantic
-buffer, i.h. a buffer for which no semantic grammar exists. Such a function
+buffer, i.h. a buffer for which no semantic grammar exists. The cdr must be a
+symbol. `speedbar-fetch-dynamic-tags' calls it only when `fboundp' succeeds,
+so a function object is ignored. Such a function
 gets one argument - the filename of current buffer - and has to generate and
 return a tag/tag list which is understandable by
 `speedbar-insert-generic-list'. speedbar has already included two functions
@@ -1265,7 +1270,7 @@ IMPORTANT: if imenu-parsing should be used then the option
   :group 'ecb-methods
   :group 'ecb-non-semantic
   :type '(repeat (cons (symbol :tag "Major-mode")
-                       (function :tag "Parsing function"))))
+                       (symbol :tag "Function symbol"))))
 
 
 (defcustom ecb-non-semantic-methods-initial-expand nil

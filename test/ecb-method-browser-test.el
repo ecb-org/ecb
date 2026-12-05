@@ -1,7 +1,10 @@
 ;;; ecb-method-browser-test.el --- tests for ecb-method-browser.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -593,6 +596,16 @@
 (defun ecb-mb-test-custom-parser (_file)
   "Parsing function for `ecb-non-semantic-parsing-function' tests."
   '(("alpha_x" . 1) ("zz" . 5)))
+
+(ert-deftest ecb-non-semantic-parsing-function-type-is-a-symbol ()
+  "Customize offers a function symbol, which is what `fboundp' accepts."
+  (should (equal (get 'ecb-non-semantic-parsing-function 'custom-type)
+                 '(repeat (cons (symbol :tag "Major-mode")
+                                (symbol :tag "Function symbol")))))
+  (should (string-match-p
+           "fboundp"
+           (documentation-property 'ecb-non-semantic-parsing-function
+                                   'variable-documentation))))
 
 (ert-deftest ecb-non-semantic-custom-parsing-function ()
   "The configured parser must be a symbol (speedbar checks `fboundp')."

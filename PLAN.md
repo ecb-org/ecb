@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 547 tests across 17 files; `make test` runs it in
+holds an ERT suite of 548 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -53,7 +53,7 @@ cannot regress silently.
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 59 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 55 | 0 |
-| `ecb-method-browser-test.el` | 51 | 0 |
+| `ecb-method-browser-test.el` | 52 | 0 |
 | `ecb-upgrade-test.el` | 47 | 0 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
 | `ecb-compilation-test.el` | 17 | 0 |
@@ -741,9 +741,10 @@ Finishing this step closes the ledger from Step 0.
   the semantic, speedbar, and internal variable lists with `list`, so
   `sort` does not mutate a shared constant
   (`ecb-help-problem-report-list-survives-a-second-call`).
-- `ecb-method-browser.el`: the docstring of
-  `ecb-non-semantic-parsing-function` says a function; the code requires a
-  symbol (`fboundp`). Either accept lambdas or fix the docstring.
+- `ecb-method-browser.el`: **Done.** `ecb-non-semantic-parsing-function`
+  documents a function symbol and its customize type is `symbol`, matching
+  the `fboundp` check in `speedbar-fetch-dynamic-tags`
+  (`ecb-non-semantic-parsing-function-type-is-a-symbol`).
 
 ## Step 4: Finish the advice migration (bulk of the work; one PR per file)
 
