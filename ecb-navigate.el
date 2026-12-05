@@ -8,6 +8,8 @@
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
@@ -328,10 +330,12 @@ case no position saving is done."
 necessary."
   (let ((prev (ecb-get-previous node))
         (next (ecb-get-next node)))
-    (if prev
-        (ecb-set-next prev (ecb-get-next node)))
-    (if next
-        (ecb-set-previous next (ecb-get-previous node)))
+    ;; `ecb-set-next' already points NEXT back at PREV. Calling
+    ;; `ecb-set-previous' afterwards reads NODE's previous slot, which
+    ;; `ecb-set-next' has cleared, and that unlinks the tail.
+    (cond
+     (prev (ecb-set-next prev next))
+     (next (ecb-set-previous next nil)))
     (if (eq node ecb-nav-current-node)
         (setq ecb-nav-current-node (or prev
                                        next
