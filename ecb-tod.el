@@ -6,6 +6,8 @@
 ;;                           Free Software Foundation, Inc.
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2003
@@ -98,7 +100,7 @@
     "Extend the builtin popup-menus to your needs - see `ecb-directories-menu-user-extension'."
     "Call `ecb-show-help' [C-c . o] with a prefix-argument [C-u] and choose the help-format."
     "You can change the prefix [C-c .] of all ECB-key-bindings quick and easy with `ecb-key-map'."
-    "Send a problem-report to the ECB-mailing-list quick and easy with `ecb-submit-problem-report'."
+    "File a problem report as a GitHub issue with `ecb-submit-problem-report'."
     "Switch on/off auto. expanding of the ECB-methods-buffer with `ecb-auto-expand-directory-tree'."
     "You can quickly toggle auto. expanding of the ECB-methods-buffer with `ecb-toggle-auto-expand-tag-tree'."
     "Highlight current semantic-tag of the edit-buffer in the ECB-methods-buffer with `ecb-highlight-tag-with-point'."

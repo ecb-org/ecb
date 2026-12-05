@@ -7,6 +7,8 @@
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
@@ -186,62 +188,109 @@ HTML-online-documentation is not included."
 
 
 ;;
-;; Problem reporting functions stolen from JDEE
+;; Problem reports are filed as GitHub issues.
 ;;
-(defvar ecb-problem-report-mail-address "ecb-list@lists.sourceforge.net" )
+(defconst ecb-problem-report-github-repo "ecb-org/ecb"
+  "GitHub repository that receives problem reports.")
 
-(defconst ecb-problem-report-message
-  "Please enter the details of your bug report here")
+(defconst ecb-problem-report-body-limit 65536
+  "Maximum number of characters GitHub accepts in an issue body.")
 
-(defun ecb-submit-problem-report()
-  "Submit a problem report for the ECB to the ECB mailing-list.
-This command generates in the edit-window a problem-report which contains
-already the current values of all ECB options, the current backtrace-buffer if
-there is any and the current message-buffer. You will be asked for a
-problem-report subject and then you must insert a description of the problem.
-Please describe the problem as detailed as possible!
+(defun ecb-problem-report-truncate (body)
+  "Shorten BODY so it fits in a GitHub issue."
+  (if (<= (length body) ecb-problem-report-body-limit)
+      body
+    (concat (substring body 0 (- ecb-problem-report-body-limit 64))
+            "\n\n[Report truncated to fit GitHub's issue body limit.]\n")))
 
-*IMPORTANT*: Cause of extra appearance of SPAM in the mailing-lists,
-SourceForge has changed its policy: Now it is only possible to post to the
-mailing-list for users who have subscribed this mailing-list. So please be
-aware you will not be able to send comments, bug reports and improvement
-suggestions before you have subscribed the ECB-mailing-list. See the section
-\"Mailing-list\" at the ECB-website at http://ecb.sourceforge.net how to do
-this."
+(defun ecb-problem-report-make-body (description)
+  "Build the issue body from DESCRIPTION, option values, and diagnostic buffers."
+  (with-temp-buffer
+    (insert (format "ECB %s, eieio %s, JDEE %s, Emacs %s\n\n%s\n\n"
+                    ecb-version
+                    (if (boundp 'eieio-version) eieio-version "unknown")
+                    (if (boundp 'jde-version) jde-version "No JDEE")
+                    emacs-version
+                    description))
+    (insert "-----------------------------------------------------\n")
+    (insert "Variable values:\n\n")
+    (dolist (var (ecb-problem-report-list-all-variables))
+      (insert (format "%s: %S\n" var
+                      (if (boundp var) (symbol-value var) 'unbound))))
+    (insert "\n")
+    (ecb-problem-report-post-hook)
+    (ecb-problem-report-truncate (buffer-string))))
 
+(defun ecb-problem-report-new-issue-url (title)
+  "URL of a new issue in `ecb-problem-report-github-repo' with TITLE filled in."
+  (require 'url-util)
+  (format "https://github.com/%s/issues/new?title=%s"
+          ecb-problem-report-github-repo
+          (url-hexify-string title)))
+
+(defun ecb-problem-report-open-in-browser (title body &optional reason)
+  "Open a new GitHub issue in the browser with TITLE filled in.
+BODY is copied to the kill ring so the user can paste it. REASON is the
+message that explains why the browser is used."
+  (kill-new body)
+  (message "%s The title is filled in, and the report body is copied to the kill ring."
+           (or reason
+               "gh is not installed. Opening a new GitHub issue in your browser because gh is not installed."))
+  (browse-url (ecb-problem-report-new-issue-url title)))
+
+(defun ecb-problem-report-submit-with-gh (title body)
+  "Create a GitHub issue TITLE with BODY using the gh command.
+If gh fails, open the new-issue page in the browser instead."
+  (let ((file (make-temp-file "ecb-problem-report" nil ".md"))
+        (gh (executable-find "gh")))
+    (unwind-protect
+        (progn
+          (with-temp-file file (insert body))
+          (with-temp-buffer
+            (let ((exit (call-process gh nil t nil
+                                      "issue" "create"
+                                      "--repo" ecb-problem-report-github-repo
+                                      "--title" title
+                                      "--body-file" file)))
+              (if (eq exit 0)
+                  (message "Filed GitHub issue: %s"
+                           (string-trim (buffer-string)))
+                (ecb-problem-report-open-in-browser
+                 title body
+                 (format "gh could not file the issue (%s). Opening a new GitHub issue in your browser instead."
+                         (string-trim (buffer-string))))))))
+      (when (file-exists-p file)
+        (delete-file file)))))
+
+(defun ecb-submit-problem-report ()
+  "File an ECB problem report as a GitHub issue.
+The report includes the current ECB options, ECB face attributes, and the
+contents of `*Messages*', `*Backtrace*', and `*ecb-tag-dump*' when those
+buffers exist. The report is shown first. When the `gh' command is
+installed the issue is created with it. Otherwise the browser opens a new
+issue on `ecb-org/ecb' with the title filled in, and the report is left on
+the kill ring to paste."
   (interactive)
   (when (or ecb-minor-mode
             (y-or-n-p "ECB should be active when submitting a problem-report. Force report? "))
-    (if (and (equal ecb-frame (selected-frame))
-             (not (ecb-point-in-edit-window-number)))
-        (ecb-select-edit-window))
-    (if (not (locate-library "reporter"))
-        (ecb-error "You need the reporter.el package to submit a bugreport for ECB!")
-      (require 'reporter)
-      (progn
-        (message "Preparing problem report...")
-        ;;prepare the basic buffer
-        (reporter-submit-bug-report
-         ecb-problem-report-mail-address
-         (format "ECB: %s, eieio: %s, JDEE: %s"
-                 ecb-version
-                 eieio-version
-                 (if (boundp 'jde-version)
-                     jde-version
-                   "No JDEE"))
-         (ecb-problem-report-list-all-variables)
-         nil
-         'ecb-problem-report-post-hook
-         ecb-problem-report-message)
-        (if (equal ecb-frame (selected-frame))
-            (ecb-redraw-layout))
-        (mail-subject)
-        (insert (read-string "Problem report subject: "
-                             (format "ECB-%s -- " ecb-version)))
-        (mail-text)
-        (search-forward ecb-problem-report-message)
-        (end-of-line)
-        (message "Preparing bug report...done")))))
+    (when (and (equal ecb-frame (selected-frame))
+               (not (ecb-point-in-edit-window-number)))
+      (ecb-select-edit-window))
+    (let* ((title (read-string "Problem report subject: "
+                               (format "ECB-%s -- " ecb-version)))
+           (description (read-string "Describe the problem: "))
+           (body (ecb-problem-report-make-body description))
+           (report (get-buffer-create "*ECB problem report*")))
+      (with-current-buffer report
+        (let ((inhibit-read-only t))
+          (erase-buffer)
+          (insert body)
+          (goto-char (point-min))))
+      (display-buffer report)
+      (when (y-or-n-p "File this problem report as a GitHub issue? ")
+        (if (executable-find "gh")
+            (ecb-problem-report-submit-with-gh title body)
+          (ecb-problem-report-open-in-browser title body))))))
 
 (defun ecb-problem-report-post-hook()
   "Function run the reporter package done its work. It looks for a message- and
@@ -386,7 +435,7 @@ could be interesting for support."
                       'intern
                       (sort
                        (let (completion-ignore-case)
-                         (all-completions "ecb-" obarray 'user-variable-p))
+                         (all-completions "ecb-" obarray #'custom-variable-p))
                        'ecb-string<)))
         (ecb-internal-vars (sort '(ecb-path-selected-directory
                                    ecb-path-selected-source
