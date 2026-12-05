@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -97,20 +98,21 @@
 (ert-deftest ecb-upgrade-layout-nr ()
   (should (equal (ecb-upgrade-layout-nr2name nil) "left8"))
   (should (equal (ecb-upgrade-layout-nr2name 0) "left1"))
-  (should (equal (ecb-upgrade-layout-nr2name 20) "speedbar1"))
+  (should (equal (ecb-upgrade-layout-nr2name 20) "left-dir-plus-speedbar"))
   (should (null (ecb-upgrade-layout-nr2name 99)))
   (should (equal (ecb-upgrade-layout-nr 9) "left8"))
   (should (eq (ecb-upgrade-layout-nr 99) 'ecb-no-upgrade-conversion))
   (should (equal (ecb-upgrade-toggle-layout-sequence '(0 1 18)) '("left1" "left2" "leftright1")))
-  ;; every target layout name (except nr. 20, see next test) must exist
-  (dolist (n (number-sequence 0 19))
+  ;; every target layout name must exist
+  (dolist (n (number-sequence 0 20))
     (should (ecb-available-layouts-member-p (ecb-upgrade-layout-nr2name n)))))
 
 (ert-deftest ecb-upgrade-layout-nr-20-maps-to-missing-layout ()
-  "Known bug: old layout number 20 is mapped to \"speedbar1\", which is not
-defined in ecb-layout-defs.el anymore, so the upgrade produces an unusable
+  "Old layout number 20 upgrades to the built-in speedbar layout.
+Regression test: the mapping named \"speedbar1\", which is not defined
+in ecb-layout-defs.el, so the upgrade produced an unusable
 `ecb-layout-name'."
-  :expected-result :failed
+  (should (equal (ecb-upgrade-layout-nr2name 20) "left-dir-plus-speedbar"))
   (should (ecb-available-layouts-member-p (ecb-upgrade-layout-nr2name 20))))
 
 (ert-deftest ecb-upgrade-major-modes-activate ()

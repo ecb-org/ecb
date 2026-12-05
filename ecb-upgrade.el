@@ -1,14 +1,15 @@
 ;;; ecb-upgrade.el --- Upgrade an old ecb-version to the latest one
 
-;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2026 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;;         Ryan Ware <ryan.r.ware@intel.com>
-;; Maintainer: Ryan Ware <ryan.r.ware@intel.com>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2002
 
@@ -401,7 +402,9 @@ The car is the old option symbol and the cdr is a 2-element-list with:
                              (17 . "left15")
                              (18 . "leftright1")
                              (19 . "leftright2")
-                             (20 . "speedbar1"))))
+                             ;; "speedbar1" was removed. This is the built-in
+                             ;; layout that still contains a speedbar window.
+                             (20 . "left-dir-plus-speedbar"))))
     (cdr (assoc number number-name-alist))))
 
 (defun ecb-upgrade-layout-nr (old-val)
