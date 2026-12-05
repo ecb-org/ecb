@@ -1,11 +1,14 @@
 ;;; ecb-semantic-wrapper.el -- define wrappers for all semantic funcs/vars
 
-;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2026 Jesper Nordenberg,
 ;;                           Klaus Berndl,
+;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2003
 
@@ -155,7 +158,7 @@
     (semantic-token-start                     . semantic-tag-start)
     (semantic-token-token                     . semantic-tag-class)
     (semantic-token-type                      . semantic-tag-type)
-    (semantic-token-type-parent-superclass    . semantic-tag-type-superclass)
+    (semantic-token-type-parent-superclass    . semantic-tag-type-superclasses)
     (semantic-token-type-parent-implement     . semantic-tag-type-interfaces)
     (semantic-token-with-position-p           . semantic-tag-with-position-p)
     (semantic-analyze-current-context         . semantic-analyze-current-context)
