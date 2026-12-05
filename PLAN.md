@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 533 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 7 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 6 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -51,7 +51,7 @@ cannot regress silently.
 | `ecb-util-test.el` | 51 | 0 |
 | `ecb-common-browser-test.el` | 39 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
-| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 1 |
+| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 55 | 0 |
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
@@ -74,8 +74,9 @@ each is assigned to a fix in Step 2 or Step 3):
   window object `ecb-compile-window` to `ecb-window-select`, which only
   accepted a buffer (Step 2, item 3). **Fixed** the startup case where
   `ecb-split-edit-window-after-start` deleted the compile window (Step 2,
-  item 8). Still open: left-right layouts report an inconsistent maximize
-  state.
+  item 8). **Fixed** the left-right maximize flag: the redraw leaves
+  every ECB window visible, so no buffer is recorded as maximized
+  (Step 3).
 - `ecb-common-browser`: **fixed.** `ecb-add-to-advice-set` checked the
   class after pushing the entry, and `ecb-enable-ecb-advice2` printed
   "Advice enable" on every call (Step 3).
@@ -697,8 +698,10 @@ Finishing this step closes the ledger from Step 0.
   (`ecb-cache-directory-contents-not-accepts-regexp-list`). Unsorted
   history uses `buffer-list` as-is, which is already most-recent-first
   (`ecb-history-unsorted-is-most-recent-first`).
-- `ecb-layout-defs.el`: left-right layouts report an inconsistent maximize
-  state (`ecb-layout-defs-maximize-state-consistent-in-left-right-layouts`).
+- `ecb-layout.el`: **Done.** A left-right layout ignores the
+  single-buffer creator, so `ecb-maximize-ecb-buffer` no longer records a
+  maximized buffer the screen does not show
+  (`ecb-layout-defs-maximize-state-consistent-in-left-right-layouts`).
 - `ecb-navigate.el`: `ecb-nav-dump-history` calls `int-to-string` on the
   sentinel's string position (`ecb-nav-dump-history-lists-items`);
   `ecb-nav-jump-to-tag` passes an invalid `:tag` initarg (unused today,

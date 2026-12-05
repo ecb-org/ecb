@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -175,11 +176,9 @@ left-right layouts, so maximizing leaves the window tree untouched."
           (ecb-undo-maximize-ecb-buffer))))))
 
 (ert-deftest ecb-layout-defs-maximize-state-consistent-in-left-right-layouts ()
-  "KNOWN BUG: in left-right layouts `ecb-maximize-ecb-buffer' changes
-nothing on screen but still records the buffer as maximized, so
-`ecb-buffer-is-maximized-p' and the toggle commands report a state that
-does not exist."
-  :expected-result :failed
+  "Maximizing in a left-right layout does not record a maximized buffer.
+Regression test: the redraw left every ECB window visible, but
+`ecb-current-maximized-ecb-buffer-name' was still set."
   (ecb-test-with-layout "leftright1" _proj
     (ecb-maximize-ecb-buffer ecb-directories-buffer-name)
     (should (equal (ecb-test-visible-ecb-buffers)
