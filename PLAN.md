@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 17 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 16 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -51,7 +51,7 @@ cannot regress silently.
 | `ecb-util-test.el` | 51 | 2 |
 | `ecb-common-browser-test.el` | 39 | 2 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
-| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 1 / 1 |
+| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 1 |
 | `ecb-file-browser-test.el` | 55 | 2 |
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
@@ -71,9 +71,10 @@ each is assigned to a fix in Step 2 or Step 3):
   `user-variable-p` (Step 2).
 - `ecb-layout`: **fixed.** Maximizing from the compile window passed the
   window object `ecb-compile-window` to `ecb-window-select`, which only
-  accepted a buffer (Step 2, item 3). Still open:
-  `ecb-split-edit-window-after-start` deletes the compile window; left-right
-  layouts report an inconsistent maximize state.
+  accepted a buffer (Step 2, item 3). **Fixed** the startup case where
+  `ecb-split-edit-window-after-start` deleted the compile window (Step 2,
+  item 8). Still open: left-right layouts report an inconsistent maximize
+  state.
 - `ecb-common-browser`: `ecb-add-to-advice-set` mutates before rejecting an
   illegal class; `ecb-enable-ecb-advice` logs on every call.
 - `ecb-util`: `ecb-some` ignores extra sequences; `ecb-merge-face-into-text`
@@ -595,7 +596,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (17 as of Emacs 31.1, after Step 2 items 1 through 6); when both are done, `make test` should report
+suite (16 as of Emacs 31.1, after Step 2 items 1 through 6 and 8); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -648,8 +649,12 @@ test(s). Suggested order is by how many users hit it.
    `user-variable-p` no longer exists; use `custom-variable-p`. Test:
    `ecb-help-problem-report-list-all-variables`.
 8. **Compile window removed at startup** when
-   `ecb-split-edit-window-after-start` is set (`ecb-layout.el`). Test:
-   `ecb-compile-window-survives-split-edit-window-after-start`.
+   `ecb-split-edit-window-after-start` is `nil`, `vertical`, or
+   `horizontal` (`ecb.el`). **Done.** After drawing the layout the
+   activation called `delete-other-windows` in the single edit window, and
+   that advice hides the compile window. `nil` now leaves the drawn layout
+   alone. `vertical` and `horizontal` only split the edit window.
+   Test: `ecb-compile-window-survives-split-edit-window-after-start`.
 9. **Hook leaks across deactivation** (`ecb.el`, `ecb-find-file-hook`).
    Remove `ecb-apply-default-tag-filter` from `post-command-hook` in
    `ecb-deactivate-internal`. Test:

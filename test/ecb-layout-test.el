@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -336,11 +337,10 @@ Return (LIVE-P . TREE) and deactivate again."
                    `(vertical ,ecb-layout-test-left8-tree "*Messages*")))))
 
 (ert-deftest ecb-compile-window-survives-split-edit-window-after-start ()
-  "KNOWN BUG: when `ecb-split-edit-window-after-start' is nil, `vertical' or
-`horizontal', activation runs `delete-other-windows' in the edit window
-after drawing the layout, which also removes the freshly created compile
-window although `ecb-compile-window-height' asks for one."
-  :expected-result :failed
+  "A configured compile window survives activation for nil, vertical, and
+horizontal `ecb-split-edit-window-after-start'.
+Regression test: activation called `delete-other-windows' in the single
+edit window, and that advice hid the compile window."
   (dolist (split '(nil vertical horizontal))
     (should (car (ecb-layout-test-activate-with-compile-window split)))))
 

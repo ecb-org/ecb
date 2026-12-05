@@ -9,6 +9,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
@@ -1269,12 +1271,14 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
                        (null (nth 2 ecb-last-window-config-before-deactivation)))
                   (ecb-toggle-compile-window -1))
 
-              (when (member ecb-split-edit-window-after-start
-                            '(vertical horizontal nil))
-                (delete-other-windows)
-                (cl-case ecb-split-edit-window-after-start
-                  (horizontal (split-window-horizontally))
-                  (vertical (split-window-vertically))))
+              ;; The layout just drawn already has one edit window. Calling
+              ;; `delete-other-windows' there hides the compile window: the
+              ;; advice treats a single edit window as maximizing the edit
+              ;; area. nil needs no further change. horizontal and vertical
+              ;; only split that edit window.
+              (cl-case ecb-split-edit-window-after-start
+                (horizontal (split-window-horizontally))
+                (vertical (split-window-vertically)))
 
               ;; now we synchronize all ECB-windows
               (ecb-window-sync)
