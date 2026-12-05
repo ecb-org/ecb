@@ -8,6 +8,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2003
@@ -52,11 +54,9 @@
 
 (when (ecb-noninteractive)
   ;; If the user is doing this non-interactively, we need to set up
-  ;; these conveniences.
+  ;; these conveniences. Do not clear `find-file-hook': that threw away
+  ;; every function already on the hook, including in batch tests.
   (add-to-list 'load-path nil)
-  (set (if (boundp 'find-file-hook)
-           'find-file-hook
-         'find-file-hooks) nil)
   (setq find-file-suppress-same-file-warnings t)
   )
 

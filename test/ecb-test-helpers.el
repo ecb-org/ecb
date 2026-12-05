@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;; Copyright (C) 2026 Free Software Foundation, Inc.
 
@@ -60,13 +61,7 @@
 (global-semantic-idle-scheduler-mode -1)
 (setq ecb-force-reparse-when-semantic-idle-scheduler-off t)
 
-;; ecb-autogen.el (required unconditionally by ecb.el) wipes `find-file-hook'
-;; whenever Emacs is non-interactive -- a build-time convenience that leaks into
-;; every batch use of ECB and silently disables semantic for visited files.
-;; Preserve the hook so tests see the same behaviour as an interactive Emacs.
-(let ((saved-find-file-hook find-file-hook))
-  (require 'ecb)
-  (setq find-file-hook saved-find-file-hook))
+(require 'ecb)
 
 ;; Never show tips or upgrade dialogs during tests.
 (setq ecb-tip-of-the-day nil)

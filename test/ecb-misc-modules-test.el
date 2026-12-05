@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -555,9 +556,8 @@ Return (EXIT-CODE . OUTPUT)."
         (should (string-match-p "ecb-byte-compile" (buffer-string)))))))
 
 (ert-deftest ecb-autogen-does-not-install-find-file-hook ()
-  "Known bug: loading ecb-autogen.el does `(set 'find-file-hook nil)' at
-top level, clobbering the user's hook list."
-  :expected-result :failed
+  "Loading ecb-autogen.el leaves `find-file-hook' alone.
+Regression test: a non-interactive load used to set the hook to nil."
   (let ((marker (lambda () nil))
         (saved find-file-hook))
     (add-hook 'find-file-hook marker)
@@ -565,7 +565,6 @@ top level, clobbering the user's hook list."
         (progn
           (load (expand-file-name "ecb-autogen.el" ecb-test-root-dir) nil t)
           (should (memq marker find-file-hook)))
-      ;; undo the clobbering so later tests are unaffected
       (setq find-file-hook saved))))
 
 (provide 'ecb-misc-modules-test)
