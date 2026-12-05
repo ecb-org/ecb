@@ -21,4 +21,6 @@ When adding that line, ensure the author list contains exactly one `Ryan Ware <w
 
 If the file has a `Maintainer:` line and it is not `Ryan Ware <ware@opensourceware.me>`, replace that line with `;; Maintainer: Ryan Ware <ware@opensourceware.me>`. Put that line above the `Assisted-by` line.
 
+If a file being changed has a Copyright statement, make sure the name `Ryan Ware` is in that statement, with no email address. If the name is already there, do not add it again. If it is missing, add it to the copyright-holder list, before the Free Software Foundation line when that line is present. Update the copyright year to the current year. When the statement gives a year range, update the end year and leave the start year as it is.
+
 `Co-authored-by: Cursor <cursoragent@cursor.com>` is added by the local commit hook. It is not a substitute for `Assisted-by`.
