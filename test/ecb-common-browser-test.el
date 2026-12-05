@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -106,10 +107,8 @@
   (should-error (ecb-add-to-advice-set 'car :before 'ignore 'ecb-cb-no-such-set)))
 
 (ert-deftest ecb-add-to-advice-set-rejects-illegal-class-without-mutating ()
-  "KNOWN DEFECT: the class check happens after the entry has already been
-pushed onto the set, so an illegal class leaves garbage behind.  Remove
-:expected-result once the validation is moved before the mutation."
-  :expected-result :failed
+  "An illegal advice class is rejected and the set is left unchanged.
+Regression test: the class check used to run after the entry was pushed."
   (let ((before (copy-sequence ecb-cb-test-set))
         (before-all (copy-sequence ecb-adviced-functions)))
     (unwind-protect
@@ -279,10 +278,9 @@ pushed onto the set, so an illegal class leaves garbage behind.  Remove
                             (ecb-advices-debug-error 'f 'around 'calling)))))
 
 (ert-deftest ecb-enable-ecb-advice2-does-not-spam-messages ()
-  "KNOWN DEFECT: `ecb-enable-ecb-advice2' still contains a stray
-`message' that prints \"Advice enable : ...\" on every activation.
-Remove :expected-result once it is deleted."
-  :expected-result :failed
+  "Enabling an advice set does not print \"Advice enable\".
+Regression test: `ecb-enable-ecb-advice2' used to `message' that string
+on every activation."
   (ecb-cb-test-reset-advices)
   (unwind-protect
       (let ((msgs nil))
