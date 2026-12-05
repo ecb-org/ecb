@@ -4,12 +4,13 @@
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
 ;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -411,23 +412,22 @@ could be interesting for support."
                           (function (lambda (l r)
                                       (ecb-string< (symbol-name l)
                                                    (symbol-name r))))))
-        (semantic-vars (sort (delete nil
-                                     `(semantic-after-toplevel-cache-change-hook
-                                       semantic-after-partial-cache-change-hook
-                                       semantic-format-face-alist
-                                       semantic-uml-colon-string
-                                       semantic-orphaned-member-metaparent-type))
+        (semantic-vars (sort (list 'semantic-after-toplevel-cache-change-hook
+                                   'semantic-after-partial-cache-change-hook
+                                   'semantic-format-face-alist
+                                   'semantic-uml-colon-string
+                                   'semantic-orphaned-member-metaparent-type)
                              (function (lambda (l r)
                                          (ecb-string< (symbol-name l)
                                                       (symbol-name r))))))
-        (speedbar-vars (sort '(speedbar-dynamic-tags-function-list
-                               speedbar-tag-hierarchy-method
-                               speedbar-tag-group-name-minimum-length
-                               speedbar-tag-split-minimum-length
-                               speedbar-tag-regroup-maximum-length
-                               speedbar-fetch-etags-command
-                               speedbar-fetch-etags-arguments
-                               speedbar-fetch-etags-parse-list)
+        (speedbar-vars (sort (list 'speedbar-dynamic-tags-function-list
+                                   'speedbar-tag-hierarchy-method
+                                   'speedbar-tag-group-name-minimum-length
+                                   'speedbar-tag-split-minimum-length
+                                   'speedbar-tag-regroup-maximum-length
+                                   'speedbar-fetch-etags-command
+                                   'speedbar-fetch-etags-arguments
+                                   'speedbar-fetch-etags-parse-list)
                              (function (lambda (l r)
                                          (ecb-string< (symbol-name l)
                                                       (symbol-name r))))))
@@ -437,29 +437,29 @@ could be interesting for support."
                        (let (completion-ignore-case)
                          (all-completions "ecb-" obarray #'custom-variable-p))
                        'ecb-string<)))
-        (ecb-internal-vars (sort '(ecb-path-selected-directory
-                                   ecb-path-selected-source
-                                   ecb-use-semantic-grouping
-                                   ecb-autocontrol/sync-fcn-register
-                                   ecb-idle-timer-alist
-                                   ecb-post-command-hooks
-                                   ecb-pre-command-hooks
-                                   ecb-max-specpdl-size-old
-                                   ecb-max-lisp-eval-depth-old
-                                   ecb-minor-mode
-                                   ecb-adviced-function-sets
-                                   ecb-adviced-functions
-                                   ecb-last-window-config-before-deactivation
-                                   ecb-edit-area-creators
-                                   ecb-partial-reparse-always-full-fetch
-                                   ecb-stealthy-function-list
-                                   ecb-stealthy-function-state-alist
-                                   ecb-windows-hidden-state
-                                   ecb-toggle-layout-state
-                                   ecb-tree-buffer-creators
-                                   ecb-ecb-buffer-registry
-                                   ecb-current-maximized-ecb-buffer-name
-                                   ecb-special-ecb-buffers-of-current-layout)
+        (ecb-internal-vars (sort (list 'ecb-path-selected-directory
+                                       'ecb-path-selected-source
+                                       'ecb-use-semantic-grouping
+                                       'ecb-autocontrol/sync-fcn-register
+                                       'ecb-idle-timer-alist
+                                       'ecb-post-command-hooks
+                                       'ecb-pre-command-hooks
+                                       'ecb-max-specpdl-size-old
+                                       'ecb-max-lisp-eval-depth-old
+                                       'ecb-minor-mode
+                                       'ecb-adviced-function-sets
+                                       'ecb-adviced-functions
+                                       'ecb-last-window-config-before-deactivation
+                                       'ecb-edit-area-creators
+                                       'ecb-partial-reparse-always-full-fetch
+                                       'ecb-stealthy-function-list
+                                       'ecb-stealthy-function-state-alist
+                                       'ecb-windows-hidden-state
+                                       'ecb-toggle-layout-state
+                                       'ecb-tree-buffer-creators
+                                       'ecb-ecb-buffer-registry
+                                       'ecb-current-maximized-ecb-buffer-name
+                                       'ecb-special-ecb-buffers-of-current-layout)
                                  (function (lambda (l r)
                                              (ecb-string< (symbol-name l)
                                                           (symbol-name r)))))))
