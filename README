@@ -193,5 +193,13 @@ https://github.com/ecb-new-home/ecb
 Do not use the "Mailing-list" ecb-list@lists.sourceforge.net
 at the ECB-website at http://ecb.sourceforge.net any more
 
+------------
+Contributing
+------------
+
+An AI-assisted change is marked `Assisted-by: AGENT:MODEL` in the changed
+file's header and in the commit message. A person reviews the change
+before it is merged.
+
 
 
