@@ -2,11 +2,14 @@
 
 ;; $Id$
 
-;; Copyright (C) 2000-2003 Free Software Foundation, Inc.
-;; Copyright (C) 2000-2003 Kevin A. Burton (burton@openprivacy.org)
+;; Copyright (C) 2000-2026 Kevin A. Burton,
+;;                           Ryan Ware,
+;;                           Free Software Foundation, Inc.
 
 ;; Author: Kevin A. Burton (burton@openprivacy.org)
-;; Maintainer: Kevin A. Burton (burton@openprivacy.org)
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Location: http://relativity.yi.org
 ;; Keywords: 
 ;; Version: 1.0.0
@@ -65,13 +68,11 @@
     "Face used to highlight the annotation lines to the left of the annotate buffer."
     :group 'ecb))
 
-(with-no-warnings
-  (defcustom ecb-buffertab-map
-    (let ((map (make-sparse-keymap)))
-      (define-key map [header-line down-mouse-2] 'ecb-buffertab-popup-menu)
-      map)
-    "Key map used for buffertab navigation"
-    :group 'ecb))
+(defvar ecb-buffertab-map
+  (let ((map (make-sparse-keymap)))
+    (define-key map [header-line down-mouse-2] 'ecb-buffertab-popup-menu)
+    map)
+  "Key map used for buffertab navigation.")
 
 (defun ecb-buffertab-popup-menu()
   "Popup a menu for selecting an ECB buffer."
@@ -89,7 +90,8 @@
     (dolist(entry (ecb-compilation-get-buffers))
 
       (add-to-list 'menu (cons (list (car entry) (car entry))
-                               'switch-to-buffer)) t)
+                               'switch-to-buffer)
+                   t))
 
     (pp menu)
     
