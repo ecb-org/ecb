@@ -796,6 +796,76 @@ Exit criterion: the MELPA PR template checklist can be ticked honestly,
 byte-compile is warning-free, and `make sandbox INSTALL=ecb` installs and
 activates ECB from a locally built package.
 
+## Step 8: Validate open bug reports
+
+GitHub issues that predate the suite. None of them has a ledger test, so
+none of them is scheduled in Steps 2 or 3. For each issue, first write a
+test that reproduces the report on Emacs 29, 30 and 31. If the test passes,
+close the issue. If it fails, mark it `:expected-result :failed` with the
+report in the docstring and fix it in a follow-up that removes the marker.
+One issue per PR. Do not fix a report that has no test.
+
+1. **Activation with a numeric bookmark** (#53). With the bookmark list
+   open on a bookmark whose name is a number, `ecb-activate` signals
+   `args-out-of-range`.
+2. **Incremental search in a terminal** (#34). In the methods window, a
+   failed incremental search leaves the tree unable to expand.
+   `tree-buffer-incremental-node-search` binds `[delete]` and
+   `(delete backspace)`; a terminal sends `DEL`.
+3. **`delete-window` recurses** (#33). `C-x 0` on a window ECB did not
+   create blows the stack. Distinct from the Step 4 migration of the
+   `delete-window` advice.
+4. **`find-file` completions in an ECB window** (#31). Choosing a
+   completion reports that an ECB window is dedicated to `*Completions*`.
+5. **Focus stolen after leaving the frame** (#22). With ECB active, the
+   last edit buffer takes focus back immediately after selecting another
+   frame.
+6. **Goto commands rescan a project that is not open** (#19). `C-c .`
+   followed by a window key (`g`, `s`, `m`, `d`, `h`) reports "Attempt to
+   rescan a project that isn't open".
+7. **Eshell sync on a remote path** (#14). `ecb-eshell-buffer-sync` does
+   not return when the current directory is a TRAMP path.
+8. **Compile window stays enlarged** (#13). After
+   `ecb-compile-window-temporally-enlarge`, moving point from the compile
+   window to an edit window does not always shrink it. The Step 2
+   compile-window items do not cover this.
+9. **Minibuffer completion after activation** (#10). Once ECB is active,
+   completion in the minibuffer does not insert the selected candidate.
+   Reported against Emacs 25; reproduce on 29 and newer before treating it
+   as current.
+10. **Read-only prompt for a new file** (#9). After activation, visiting a
+    new file in a directory that does not exist prompts "File is read-only
+    on disk. Make buffer read-only, too?"
+
+## Step 9: Answer open requests
+
+Not scheduled implementation. Each item ends with a reply on the issue:
+the existing mechanism and where it is documented, a new plan step if we
+choose to build it, or a decline.
+
+1. **C++17 parsing** (#39). `override` and raw-string literals are not
+   handled. Decide whether ECB will track newer C++ in its semantic grammar
+   or tell users to rely on imenu or an external parser.
+2. **Exuberant Ctags** (#36). The question is how to make
+   `ecb-non-semantic-parsing-function` consume ctags output. Step 3 only
+   corrects that option's docstring (it says the value is a function; the
+   code requires a symbol). Answer the issue once that docstring matches
+   the code, or document a ctags function if one is supported.
+3. **Helm in the compile window** (#35). Adding `"*helm\\.*"` to
+   `ecb-compilation-buffer-names` has no effect. The reporter wants a
+   `helm-display-function` that uses the compile window. Step 2 item 5
+   fixes `ecb-compilation-predicates`, which is a different option. Find
+   out which option actually selects the window, and either fix the match
+   or document the function to use.
+4. **`pop-up-frames`** (#8). The report says the window advices ignore
+   `pop-up-frames`. `ecb-ignore-pop-up-frames` is the control (default
+   `compile-window`). Confirm the option does what the report asks and
+   point the issue at it, or fix it if it does not. Step 0 already calls
+   for a test of that option's matrix.
+5. **Magit** (#4). No integration exists. Decide whether Magit status and
+   diff buffers should be treated as compile buffers, edit buffers, or
+   left alone.
+
 ## Sizing
 
 - Steps 0-1: done.
@@ -808,3 +878,6 @@ activates ECB from a locally built package.
 - Step 7: the metadata/COPYING PR is an evening; the rest is gated on
   Step 5. The MELPA recipe PR itself is small but expect a review cycle of
   a week or more.
+- Step 8: ten issues, one PR each for the reproducing test. A fix follows
+  only when that test fails.
+- Step 9: five replies. No code unless a reply turns into a new step.
