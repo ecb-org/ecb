@@ -1,4 +1,5 @@
 .github
+.cursor
 *.elc
 *~
 /TAGS
