@@ -8,7 +8,9 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
 
@@ -3591,19 +3593,23 @@ will be selected also after."
       ;; maximize the window if ECB-BUFFER-NAME is one of the special
       ;; ecb-buffers of current layout
       (when (ecb-buffer-is-ecb-buffer-of-current-layout-p ecb-buffer-name)
-        (ecb-redraw-layout-full
-         t ;; no buffer synchronisation!
-         (ecb-ecb-buffer-registry-get-set-fcn ecb-buffer-name))
-        (if compwin-hidden (ecb-toggle-compile-window -1))
-        (setq ecb-current-maximized-ecb-buffer-name ecb-buffer-name)
-        ;; point is now in the edit-buffer so maybe we have to move point to the
-        ;; buffer where it was before.
-        (when preserve-selected-window
-          (cl-case (car curr-point)
-            (ecb
-             (ecb-window-select ecb-buffer-name))
-            (compile
-             (ecb-window-select ecb-compile-window))))))))
+        ;; A left-right layout ignores the single-buffer creator, so this
+        ;; redraw would leave every ECB window visible. Recording a
+        ;; maximized name then makes the toggle commands lie.
+        (unless (ecb-layout-leftright-p)
+          (ecb-redraw-layout-full
+           t ;; no buffer synchronisation!
+           (ecb-ecb-buffer-registry-get-set-fcn ecb-buffer-name))
+          (if compwin-hidden (ecb-toggle-compile-window -1))
+          (setq ecb-current-maximized-ecb-buffer-name ecb-buffer-name)
+          ;; point is now in the edit-buffer so maybe we have to move point to the
+          ;; buffer where it was before.
+          (when preserve-selected-window
+            (cl-case (car curr-point)
+              (ecb
+               (ecb-window-select ecb-buffer-name))
+              (compile
+               (ecb-window-select ecb-compile-window)))))))))
 
 (defun ecb-maximize-ecb-buffer-new (ecb-buffer-name &optional preserve-selected-window)
   "Maximize that window which displays the special ECB-buffer ECB-BUFFER-NAME.
