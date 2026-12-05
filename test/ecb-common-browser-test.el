@@ -1,5 +1,7 @@
 ;;; ecb-common-browser-test.el --- tests for ecb-common-browser.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -105,6 +107,25 @@
 
 (ert-deftest ecb-add-to-advice-set-rejects-unknown-set ()
   (should-error (ecb-add-to-advice-set 'car :before 'ignore 'ecb-cb-no-such-set)))
+
+(ert-deftest ecb-add-to-advice-set-does-not-report-a-call ()
+  "Registering an advice does not emit a calling debug event.
+`calling' means the advice ran. Adding it to a set is not a call."
+  (let ((ecb-advices-debug-error t)
+        (msgs nil)
+        (before (copy-sequence ecb-cb-test-set))
+        (before-all (copy-sequence ecb-adviced-functions)))
+    (unwind-protect
+        (cl-letf (((symbol-function 'message)
+                   (lambda (fmt &rest args)
+                     (push (apply #'format fmt args) msgs)
+                     nil)))
+          (ecb-add-to-advice-set 'ecb-cb-test-orig-2 :after 'ignore
+                                 'ecb-cb-test-set)
+          (should-not (cl-some (lambda (m) (string-match-p "debug calling" m))
+                               msgs)))
+      (setq ecb-cb-test-set before
+            ecb-adviced-functions before-all))))
 
 (ert-deftest ecb-add-to-advice-set-rejects-illegal-class-without-mutating ()
   "An illegal advice class is rejected and the set is left unchanged.

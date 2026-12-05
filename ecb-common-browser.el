@@ -1,18 +1,18 @@
 ;;; -*- lexical-binding: nil; -*-
 ;;; ecb-common-browser.el --- common browsing stuff for  Emacs
 
-;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
-;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
 ;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
-;; Maintainer: Ryan Ware <ryan.r.ware@intel.com>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2004
 
@@ -736,8 +736,7 @@ Do not quote ADVICE-CLASS."
            advice-class))
   (let ((fun-class-sym (list adviced-function advice-class advice-fun)))
     (add-to-list advice-set fun-class-sym)
-    (add-to-list 'ecb-adviced-functions fun-class-sym))
-  (ecb-advices-debug-error adviced-function advice-class 'calling))
+    (add-to-list 'ecb-adviced-functions fun-class-sym)))
 
 
 (defmacro defecb-advice (adviced-function advice-class advice-set advice-docstring &rest body)

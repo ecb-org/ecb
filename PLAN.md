@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 548 tests across 17 files; `make test` runs it in
+holds an ERT suite of 549 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -49,7 +49,7 @@ cannot regress silently.
 |---|---|---|
 | `tree-buffer-test.el` | 53 | 0 |
 | `ecb-util-test.el` | 51 | 0 |
-| `ecb-common-browser-test.el` | 39 | 0 |
+| `ecb-common-browser-test.el` | 40 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 59 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 55 | 0 |
@@ -748,11 +748,12 @@ Finishing this step closes the ledger from Step 0.
 
 ## Step 4: Finish the advice migration (bulk of the work; one PR per file)
 
-- Tidy `ecb-enable-ecb-advice2` / `ecb-add-to-advice-set`
-  (`ecb-common-browser.el:720-800`): remove the leftover `message` that
-  prints on every activation, validate the advice class before mutating the
-  set, fix the error message that prints the literal symbol `advice-class`,
-  drop the bogus `'calling` debug event at registration time.
+- Tidy `ecb-enable-ecb-advice2` / `ecb-add-to-advice-set`: **Done.**
+  The class is checked before the set changes, the error prints the class
+  value, and enabling does not print "Advice enable" (Step 3).
+  Registration no longer reports a `calling` debug event
+  (`ecb-add-to-advice-set-does-not-report-a-call`). `defecb-advice` still
+  reports `calling` when the advice runs.
 - Convert the remaining ~70 `defadvice` forms to named functions plus
   `ecb-add-to-advice-set`, in this order: `ecb-compatibility.el` (gated by
   `test/ecb-compatibility-test.el`, which calls each advised command in the
