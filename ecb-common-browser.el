@@ -878,7 +878,10 @@ entry yields that symbol. An `ecb-add-to-advice-set' entry yields
       (dolist (elem (and (boundp advice-set) (symbol-value advice-set)))
         (cond ((equal elem (cons function-symbol advice-class))
                (throw 'found advice-class))
+              ;; A legacy entry is a dotted pair, so `nth' on it signals.
+              ;; Only a proper list can be an `ecb-add-to-advice-set' entry.
               ((and (consp elem)
+                    (consp (cdr elem))
                     (eq (car elem) function-symbol)
                     (eq (nth 1 elem) keyword))
                (throw 'found (cdr elem))))))))

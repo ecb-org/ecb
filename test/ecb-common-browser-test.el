@@ -79,6 +79,12 @@
   (ecb-test-record 'always-disabled-around (ad-get-arg 0))
   (setq ad-return-value 'on-demand))
 
+;; A second legacy class on the same function. The on-demand lookup must
+;; skip this dotted pair while enabling `around'.
+(defecb-advice ecb-cb-test-orig-2 after ecb-always-disabled-advices
+  "Only on demand."
+  (ecb-test-record 'always-disabled-after (ad-get-arg 0)))
+
 (defun ecb-cb-test-orig-4 (x) x)
 (defun ecb-cb-test-new-around-disabled (orig-fun &rest args)
   (ecb-test-record 'nadvice-around (car args))
@@ -93,7 +99,8 @@
   (ecb-disable-advices 'ecb-cb-test-set t)
   (ecb-disable-advices 'ecb-cb-test-permanent-set t)
   (ecb-disable-advices 'ecb-cb-test-pred-set t)
-  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2 'around -1))
+  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2 'around -1)
+  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2 'after -1))
 
 ;;; ----------------------------------------------------------------------
 ;;; Advice machinery: registration
