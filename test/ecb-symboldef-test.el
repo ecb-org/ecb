@@ -1,7 +1,10 @@
 ;;; ecb-symboldef-test.el --- tests for ecb-symboldef.el and ecb-analyse.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -58,10 +61,9 @@
       (should-not (get-buffer ecb-symboldef-temp-buffer-name)))))
 
 (ert-deftest ecb-symboldef-get-doc-for-vsymbol ()
-  "Known bug: redirecting `describe-variable' output via `cl-flet' of
-`help-buffer' no longer works with the current help system; the function
-returns an empty string."
-  :expected-result :failed
+  "Variable documentation is the `describe-variable' text.
+Regression test: `cl-flet' did not redirect `help-buffer', so the temp
+buffer stayed empty and the function returned \"\"."
   (with-temp-buffer
     (emacs-lisp-mode)
     (unwind-protect
