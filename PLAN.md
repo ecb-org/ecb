@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 24 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 22 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -50,7 +50,7 @@ cannot regress silently.
 | `tree-buffer-test.el` | 53 | 0 |
 | `ecb-util-test.el` | 51 | 2 |
 | `ecb-common-browser-test.el` | 39 | 3 |
-| `ecb-test.el` (activation, hooks, sync) | 27 | 1 |
+| `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 2 / 1 |
 | `ecb-file-browser-test.el` | 55 | 2 |
 | `ecb-method-browser-test.el` | 51 | 0 |
@@ -60,7 +60,7 @@ cannot regress silently.
 | `ecb-navigate-test.el` | 17 | 2 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
-| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 44 | 6 |
+| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 44 | 5 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
 | `ecb-integration-test.el` | 12 | 1 |
 
@@ -79,9 +79,10 @@ each is assigned to a fix in Step 2 or Step 3):
   returns the text without the face.
 - `ecb-file-browser`: `ecb-cache-directory-contents-not` does not accept a
   regexp list as documented; unsorted history is not most-recent-first.
-- `ecb-method-browser` / `ecb-speedbar`: `ecb-get-tags-for-non-semantic-files`
-  uses `cl-return` outside a `cl-block`, so any grouped imenu index (e.g.
-  Ruby, Makefile) throws `no-catch` and empties the methods buffer.
+- `ecb-speedbar`: **fixed.** `ecb-get-tags-for-non-semantic-files` used
+  `cl-return` outside a `cl-block`, so any grouped imenu index (Ruby,
+  Makefile, and the rest) threw out of the function and the methods buffer
+  stayed empty (Step 2, item 2).
 - `ecb-compilation`: the predicate branch of `ecb-compilation-buffer-p` is a
   `dolist` with no result form, so `ecb-compilation-predicates` never match
   and lambda predicates error.
@@ -116,10 +117,9 @@ changes):
   `left-dir-plus-speedbar` layout (and any user layout with a speedbar
   window) failed to draw (Step 2, item 4).
 
-Emacs 31 also changed `cl-block`'s expansion, so the `cl-return` bug in
-`ecb-get-tags-for-non-semantic-files` now surfaces as `void-variable`
-instead of `no-catch`; the tests assert the user-visible outcome (empty
-methods buffer) and are unaffected.
+Emacs 31 also changed `cl-block`'s expansion, so that `cl-return` bug
+surfaced as `void-variable` instead of `no-catch`. The loop is now
+`cl-dolist`, so the throw stays inside the function on every version.
 
 Test-runner note: `test/run-tests.el` sets
 `native-comp-enable-subr-trampolines` to nil. Tests stub primitives with
@@ -592,7 +592,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (24 as of Emacs 31.1, after Step 2 items 1 and 4); when both are done, `make test` should report
+suite (22 as of Emacs 31.1, after Step 2 items 1, 2 and 4); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -608,11 +608,12 @@ test(s). Suggested order is by how many users hit it.
    symbol-valued options: `ecb-windows-hidden-all-value` is compared with
    `equal`, nothing else dispatches on `functionp`.
    Test: `ecb-other-window-cycles-through-edit-and-ecb-windows`.
-2. **Methods buffer empty for grouped imenu** (`ecb-method-browser.el`,
-   `ecb-get-tags-for-non-semantic-files`). `cl-return` inside a plain
-   `dolist`; use `cl-dolist` or `cl-block`. Affects every non-semantic mode
-   whose imenu produces groups (Ruby, Makefile, shell, elisp without
-   semantic). Tests: `ecb-window-sync-non-semantic-buffer-with-imenu-groups`,
+2. **Methods buffer empty for grouped imenu** (`ecb-speedbar.el`,
+   `ecb-get-tags-for-non-semantic-files`). **Done.** `cl-return` sat inside
+   a plain `dolist`; the loop is now `cl-dolist`, which gives it a block.
+   Affects every non-semantic mode whose imenu produces groups (Ruby,
+   Makefile, shell, elisp without semantic).
+   Tests: `ecb-window-sync-non-semantic-buffer-with-imenu-groups`,
    `ecb-get-tags-for-non-semantic-files-with-grouped-imenu`.
 3. **Maximize from the compile window crashes** (`ecb-layout.el:3553`,
    `:3623`, `:3662`). `ecb-window-select` is passed the window object

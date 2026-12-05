@@ -238,14 +238,10 @@
                    (file-truename (expand-file-name "src/alpha.el" proj))))))
 
 (ert-deftest ecb-window-sync-non-semantic-buffer-with-imenu-groups ()
-  "KNOWN BUG: `ecb-get-tags-for-non-semantic-files' uses `cl-return' inside a
-plain `dolist', which establishes no `cl-block'.  As soon as imenu returns a
-grouped tag list (e.g. an elisp buffer without an active semantic parser,
-where imenu produces a \"Variables\" group) the function exits
-non-locally: a `no-catch' throw up to Emacs 30, a `void-variable' error
-on Emacs 31 whose `cl-block' expansion changed.  Either way the sync's
-`condition-case' swallows it and the methods buffer stays empty."
-  :expected-result :failed
+  "Syncing a non-semantic buffer with a grouped imenu index fills the
+methods buffer. Regression test: the `cl-return' in
+`ecb-get-tags-for-non-semantic-files' used to escape its `dolist', the
+sync swallowed the error, and the methods buffer stayed empty."
   (ecb-test-with-ecb proj
     (find-file (expand-file-name "README.txt" proj))
     ;; text-mode has no semantic parser; give it a grouped imenu index
@@ -253,10 +249,7 @@ on Emacs 31 whose `cl-block' expansion changed.  Either way the sync's
     (setq-local imenu-create-index-function
                 (lambda () '(("Variables" ("x" . 1)) ("f" . 2))))
     (let ((ecb-non-semantic-exclude-modes nil))
-      (should (eq (condition-case nil
-                      (catch '--cl-block-nil-- (ecb-window-sync) 'completed)
-                    (error 'errored))
-                  'completed))
+      (ecb-window-sync)
       (should (member "f" (ecb-test-tree-buffer-node-names ecb-methods-buffer-name))))))
 
 (ert-deftest ecb-kill-buffer-hook-tolerates-non-file-buffers ()

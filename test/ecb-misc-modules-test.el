@@ -216,22 +216,16 @@ for `all-completions', so building the variable list (and therefore
         (should-not (tree-node->expanded (car (tree-node->children root))))))))
 
 (ert-deftest ecb-get-tags-for-non-semantic-files-with-grouped-imenu ()
-  "Known bug: `ecb-get-tags-for-non-semantic-files' uses `cl-return' inside a
-plain `dolist' (no `cl-dolist'/`cl-block'), so as soon as imenu returns a
-grouped index the function exits non-locally with `no-catch'."
-  :expected-result :failed
+  "A grouped imenu index is returned as-is, without regrouping.
+Regression test: `cl-return' used to sit in a plain `dolist', so this
+index threw out of `ecb-get-tags-for-non-semantic-files'."
   (ecb-test-with-temp-project proj
     (with-current-buffer (find-file-noselect (expand-file-name "README.txt" proj))
       (unwind-protect
           (let ((ecb-non-semantic-exclude-modes nil))
             (setq-local imenu-create-index-function
                         (lambda () '(("Group" ("one" . 1) ("two" . 5)) ("flat" . 9))))
-            ;; `no-catch' throw on Emacs <= 30, `void-variable' error on 31
-            (should (equal (mapcar #'car
-                                   (condition-case nil
-                                       (catch '--cl-block-nil--
-                                         (ecb-get-tags-for-non-semantic-files))
-                                     (error nil)))
+            (should (equal (mapcar #'car (ecb-get-tags-for-non-semantic-files))
                            '("Group" "flat"))))
         (kill-buffer)))))
 
