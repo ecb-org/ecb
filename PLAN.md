@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 533 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 9 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 7 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -52,7 +52,7 @@ cannot regress silently.
 | `ecb-common-browser-test.el` | 39 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 1 |
-| `ecb-file-browser-test.el` | 55 | 2 |
+| `ecb-file-browser-test.el` | 55 | 0 |
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
@@ -81,8 +81,9 @@ each is assigned to a fix in Step 2 or Step 3):
   "Advice enable" on every call (Step 3).
 - `ecb-util`: **fixed.** `ecb-some` ignored sequences after the first, and
   `ecb-merge-face-into-text` returned the text without the face (Step 3).
-- `ecb-file-browser`: `ecb-cache-directory-contents-not` does not accept a
-  regexp list as documented; unsorted history is not most-recent-first.
+- `ecb-file-browser`: **fixed.** `ecb-cache-directory-contents-not`
+  accepts a list of regexp strings, and unsorted history is
+  most-recent-first (Step 3).
 - `ecb-speedbar`: **fixed.** `ecb-get-tags-for-non-semantic-files` used
   `cl-return` outside a `cl-block`, so any grouped imenu index (Ruby,
   Makefile, and the rest) threw out of the function and the methods buffer
@@ -691,10 +692,10 @@ Finishing this step closes the ledger from Step 0.
   (`ecb-add-to-advice-set-rejects-illegal-class-without-mutating`).
   `ecb-enable-ecb-advice2` no longer prints "Advice enable" on every call
   (`ecb-enable-ecb-advice2-does-not-spam-messages`).
-- `ecb-file-browser.el`: `ecb-cache-directory-contents-not` should accept
-  the documented list of regexps
-  (`ecb-cache-directory-contents-not-accepts-regexp-list`); unsorted
-  history should be most-recent-first as documented
+- `ecb-file-browser.el`: **Done.** `ecb-cache-directory-contents-not`
+  matches regexp strings, and still accepts an old cons
+  (`ecb-cache-directory-contents-not-accepts-regexp-list`). Unsorted
+  history uses `buffer-list` as-is, which is already most-recent-first
   (`ecb-history-unsorted-is-most-recent-first`).
 - `ecb-layout-defs.el`: left-right layouts report an inconsistent maximize
   state (`ecb-layout-defs-maximize-state-consistent-in-left-right-layouts`).
