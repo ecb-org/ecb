@@ -21,14 +21,20 @@ When adding that line, ensure the author list contains exactly one `Ryan Ware <w
 
 If the file has a `Maintainer:` line and it is not `Ryan Ware <ware@opensourceware.me>`, replace that line with `;; Maintainer: Ryan Ware <ware@opensourceware.me>`. Put that line above the `Assisted-by` line.
 
-If a file being changed has a Copyright statement, make sure the name `Ryan Ware` is in that statement, with no email address. If the name is already there, do not add it again. If it is missing, add it to the copyright-holder list, before the Free Software Foundation line when that line is present. Update the copyright year to the current year. When the statement gives a year range, update the end year and leave the start year as it is.
-
-If a file being changed has no Copyright statement, add one after the first line and before the `;; Author:` line. Use the current year and the same form as the other source files, with only `Ryan Ware` as the copyright owner and no email address. Do not add the Free Software Foundation:
+If a file being changed has a Copyright statement and `Ryan Ware` is not its only copyright owner, leave that statement's years and holders as they are. Do not add `Ryan Ware` to that list, and do not change its year. Add a separate copyright line immediately after that statement, with no email address:
 
 ```
 ;; Copyright (C) 2026 Ryan Ware
 ```
 
-Replace 2026 with the current year. Do not add a second Copyright statement when one is already present.
+Replace 2026 with the current year. Use the same comment prefix as the file's existing copyright line. If that separate line is already present, do not add it again. If an earlier edit added `Ryan Ware` to the existing holder list or changed that statement's year, restore the original years and holders, then add the separate line.
+
+If a file being changed has no Copyright statement, add one after the first line and before the `;; Author:` line. Use the current year and only `Ryan Ware` as the copyright owner, with no email address. Do not add the Free Software Foundation:
+
+```
+;; Copyright (C) 2026 Ryan Ware
+```
+
+Replace 2026 with the current year. Do not add a second Copyright statement when `Ryan Ware` is already the only copyright owner.
 
 `Co-authored-by: Cursor <cursoragent@cursor.com>` is added by the local commit hook. It is not a substitute for `Assisted-by`.

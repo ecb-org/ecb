@@ -1,9 +1,9 @@
 ;;; ecb-semantic-wrapper.el -- define wrappers for all semantic funcs/vars
 
-;; Copyright (C) 2000 - 2026 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
-;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Ryan Ware <ware@opensourceware.me>

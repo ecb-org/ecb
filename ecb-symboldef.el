@@ -1,7 +1,7 @@
 ;;; ecb-symboldef.el --- ECB window for symbol-definition or documentation
 
-;;; Copyright (C) 2026 Hauke Jans,
-;;;                    Ryan Ware
+;;; Copyright (C) 2005 Hauke Jans
+;;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Hauke Jans, <hauke.jans@sesa.de>, <hauke.jans@t-online.de>
 ;;         Ryan Ware <ware@opensourceware.me>

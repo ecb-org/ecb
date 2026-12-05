@@ -2,9 +2,9 @@
 
 ;; $Id$
 
-;; Copyright (C) 2000-2026 Kevin A. Burton,
-;;                           Ryan Ware,
-;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2000-2003 Free Software Foundation, Inc.
+;; Copyright (C) 2000-2003 Kevin A. Burton (burton@openprivacy.org)
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Kevin A. Burton (burton@openprivacy.org)
 ;;         Ryan Ware <ware@opensourceware.me>
