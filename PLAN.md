@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 22 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 20 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -49,9 +49,9 @@ cannot regress silently.
 |---|---|---|
 | `tree-buffer-test.el` | 53 | 0 |
 | `ecb-util-test.el` | 51 | 2 |
-| `ecb-common-browser-test.el` | 39 | 3 |
+| `ecb-common-browser-test.el` | 39 | 2 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
-| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 2 / 1 |
+| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 1 / 1 |
 | `ecb-file-browser-test.el` | 55 | 2 |
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
@@ -69,10 +69,11 @@ each is assigned to a fix in Step 2 or Step 3):
 
 - `ecb-help`: `ecb-problem-report-list-all-variables` uses the removed
   `user-variable-p` (Step 2).
-- `ecb-layout`: `ecb-window-select` is passed a window object when maximizing
-  from the compile window (Step 2); `ecb-split-edit-window-after-start`
-  deletes the compile window; left-right layouts report an inconsistent
-  maximize state.
+- `ecb-layout`: **fixed.** Maximizing from the compile window passed the
+  window object `ecb-compile-window` to `ecb-window-select`, which only
+  accepted a buffer (Step 2, item 3). Still open:
+  `ecb-split-edit-window-after-start` deletes the compile window; left-right
+  layouts report an inconsistent maximize state.
 - `ecb-common-browser`: `ecb-add-to-advice-set` mutates before rejecting an
   illegal class; `ecb-enable-ecb-advice` logs on every call.
 - `ecb-util`: `ecb-some` ignores extra sequences; `ecb-merge-face-into-text`
@@ -592,7 +593,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (22 as of Emacs 31.1, after Step 2 items 1, 2 and 4); when both are done, `make test` should report
+suite (20 as of Emacs 31.1, after Step 2 items 1, 2, 3 and 4); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -615,9 +616,12 @@ test(s). Suggested order is by how many users hit it.
    Makefile, shell, elisp without semantic).
    Tests: `ecb-window-sync-non-semantic-buffer-with-imenu-groups`,
    `ecb-get-tags-for-non-semantic-files-with-grouped-imenu`.
-3. **Maximize from the compile window crashes** (`ecb-layout.el:3553`,
-   `:3623`, `:3662`). `ecb-window-select` is passed the window object
-   `ecb-compile-window`; introduce one helper used at all three sites.
+3. **Maximize from the compile window crashes** (`ecb-util.el`,
+   `ecb-window-select`). **Done.** The compile branches of
+   `ecb-undo-maximize-ecb-buffer`, `ecb-maximize-ecb-buffer`, and
+   `ecb-maximize-ecb-buffer-new` already share `ecb-window-select` and pass
+   it the window object `ecb-compile-window`. That function now selects a
+   live window on `ecb-frame` and still accepts a buffer or buffer name.
    Tests: `ecb-window-select-with-window-object`,
    `ecb-maximize-with-compile-window-from-compile-window`.
 4. **Speedbar layouts fail on Emacs 31** (`ecb-speedbar.el`,

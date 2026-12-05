@@ -204,12 +204,9 @@
     (should (equal (ecb-where-is-point) '(edit . 1)))))
 
 (ert-deftest ecb-maximize-with-compile-window-from-compile-window ()
-  "KNOWN BUG: `ecb-maximize-ecb-buffer' and `ecb-undo-maximize-ecb-buffer'
-call `ecb-window-select' with the window object `ecb-compile-window' when
-point was in the compile window, but `ecb-window-select' only accepts a
-buffer name (ecb-layout.el, the `compile' branches of the `cl-case' forms).
-Result: (wrong-type-argument stringp #<window>)."
-  :expected-result :failed
+  "Maximizing and undoing it from the compile window leaves point there.
+Regression test: those commands passed the window object
+`ecb-compile-window' to `ecb-window-select', which rejected it."
   (ecb-test-with-ecb _proj
     (ecb-test-with-compile-window
       (ecb-goto-window-compilation)
