@@ -11,6 +11,8 @@ The form is `Assisted-by: AGENT:MODEL`. AGENT is the product name and MODEL is t
 
 Put that exact string in the commit message trailer and in the pull request description.
 
+Open a pull request as a normal open pull request. Do not pass `--draft` unless Ryan explicitly asks for a draft. A create-pull-request action that says "draft" is not that request.
+
 For a file header, add `;; Assisted-by: AGENT:MODEL` under the `;; Author:` line. If the file already has a line for a different model, add a new line under it. Do not replace the older line.
 
 When adding that line, add `;;         Ryan Ware <ware@opensourceware.me>` immediately above it if that address is not already in the author list. Do not add a second author line when it is already there.
