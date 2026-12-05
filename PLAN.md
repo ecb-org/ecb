@@ -38,8 +38,8 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 12 tests
+holds an ERT suite of 528 tests across 17 files; `make test` runs it in
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 11 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -60,15 +60,16 @@ cannot regress silently.
 | `ecb-navigate-test.el` | 17 | 1 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
-| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 44 | 4 |
+| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 47 | 3 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
 | `ecb-integration-test.el` | 12 | 0 |
 
 Known-bug tests (grep `:expected-result :failed` for the full docstrings;
 each is assigned to a fix in Step 2 or Step 3):
 
-- `ecb-help`: `ecb-problem-report-list-all-variables` uses the removed
-  `user-variable-p` (Step 2).
+- `ecb-help`: **fixed.** `ecb-submit-problem-report` files a GitHub issue
+  instead of mailing the SourceForge list, and the variable list uses
+  `custom-variable-p` (Step 2, item 7).
 - `ecb-layout`: **fixed.** Maximizing from the compile window passed the
   window object `ecb-compile-window` to `ecb-window-select`, which only
   accepted a buffer (Step 2, item 3). **Fixed** the startup case where
@@ -645,9 +646,16 @@ test(s). Suggested order is by how many users hit it.
    removed node's cleared previous slot and unlinked the tail. A middle
    node is now removed with `ecb-set-next` alone.
    Test: `ecb-nav-remove-middle-node-keeps-tail`.
-7. **`ecb-submit-problem-report` crashes** (`ecb-help.el:389`).
-   `user-variable-p` no longer exists; use `custom-variable-p`. Test:
-   `ecb-help-problem-report-list-all-variables`.
+7. **`ecb-submit-problem-report`** (`ecb-help.el`). **Done.** The
+   SourceForge list is gone. The command shows the report, then files it
+   as a GitHub issue on `ecb-org/ecb` with `gh` when that command is
+   installed. Otherwise it says `gh` is missing, opens a new issue in the
+   browser, and fills in the title. The report body is copied to the kill
+   ring because it does not fit in the URL. `user-variable-p` is now
+   `custom-variable-p`. Tests:
+   `ecb-help-problem-report-list-all-variables`,
+   `ecb-submit-problem-report-files-with-gh-when-installed`,
+   `ecb-submit-problem-report-opens-browser-without-gh`.
 8. **Compile window removed at startup** when
    `ecb-split-edit-window-after-start` is `nil`, `vertical`, or
    `horizontal` (`ecb.el`). **Done.** After drawing the layout the

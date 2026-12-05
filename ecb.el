@@ -347,7 +347,7 @@ This is done for some critical situations concerning semantic-tags and their
 overlays \(or extends for XEmacs). Normally you should not need this switched
 on! But if you get errors like \"destroyed extend\" for XEmacs or
 \"wrong-argument-type\" concerning overlays for GNU Emacs then you should
-switch on this option and submitting a bug-report to the ecb-mailing-list
+switch on this option and file a problem report with
 \(`ecb-submit-problem-report') after getting the error again!"
   :group 'ecb-general
   :type 'boolean)

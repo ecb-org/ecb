@@ -45,14 +45,79 @@
 ;;; ----------------------------------------------------------------------
 
 (ert-deftest ecb-help-problem-report-list-all-variables ()
-  "Known bug: uses the removed function `user-variable-p' as the predicate
-for `all-completions', so building the variable list (and therefore
-`ecb-submit-problem-report') signals `void-function'."
-  :expected-result :failed
+  "The problem-report variable list includes ECB options and Emacs hooks.
+Regression test: the list was built with `user-variable-p', which no
+longer exists."
   (let ((vars (ecb-problem-report-list-all-variables)))
     (should (memq 'ecb-layout-name vars))
     (should (memq 'ecb-minor-mode vars))
     (should (memq 'post-command-hook vars))))
+
+(defun ecb-help-test-submit-problem-report (reads confirm gh-path)
+  "Call `ecb-submit-problem-report' with READS, CONFIRM, and GH-PATH.
+Return (GH-ARGS BROWSED MESSAGES)."
+  (let ((gh-args nil)
+        (browsed nil)
+        (messages nil)
+        (ecb-minor-mode t)
+        (ecb-frame nil))
+    (cl-letf (((symbol-function 'read-string)
+               (lambda (&rest _args) (pop reads)))
+              ((symbol-function 'y-or-n-p)
+               (lambda (&rest _args) confirm))
+              ((symbol-function 'executable-find)
+               (lambda (name)
+                 (and (equal name "gh") gh-path)))
+              ((symbol-function 'call-process)
+               (lambda (program &rest args)
+                 (setq gh-args (cons program args))
+                 (insert "https://github.com/ecb-org/ecb/issues/1\n")
+                 0))
+              ((symbol-function 'browse-url)
+               (lambda (url) (setq browsed url)))
+              ((symbol-function 'message)
+               (lambda (fmt &rest args)
+                 (push (apply #'format fmt args) messages)
+                 nil))
+              ((symbol-function 'reporter-submit-bug-report)
+               (lambda (&rest _args) (error "mail report opened"))))
+      (ecb-submit-problem-report))
+    (list gh-args browsed messages)))
+
+(ert-deftest ecb-submit-problem-report-files-with-gh-when-installed ()
+  "An installed gh command files the report and does not open mail or a browser."
+  (let ((result (ecb-help-test-submit-problem-report
+                 '("ECB-test -- crash" "the layout breaks")
+                 t "/usr/bin/gh")))
+    (should (null (nth 1 result)))
+    (should (member "--repo" (nth 0 result)))
+    (should (member "ecb-org/ecb" (nth 0 result)))
+    (should (member "--title" (nth 0 result)))
+    (should (member "ECB-test -- crash" (nth 0 result)))
+    (should (member "--body-file" (nth 0 result)))
+    (should (cl-some (lambda (m) (string-match-p "Filed GitHub issue" m))
+                     (nth 2 result)))))
+
+(ert-deftest ecb-submit-problem-report-opens-browser-without-gh ()
+  "Without gh, the command explains that and opens a new issue with the title filled in."
+  (let ((result (ecb-help-test-submit-problem-report
+                 '("ECB-test -- crash" "the layout breaks")
+                 t nil)))
+    (should (null (nth 0 result)))
+    (should (string-match-p
+             "https://github.com/ecb-org/ecb/issues/new\\?title="
+             (nth 1 result)))
+    (should (string-match-p "ECB-test" (nth 1 result)))
+    (should (cl-some (lambda (m) (string-match-p "gh is not installed" m))
+                     (nth 2 result)))))
+
+(ert-deftest ecb-submit-problem-report-does-not-file-when-declined ()
+  "Declining the confirmation does not call gh or the browser."
+  (let ((result (ecb-help-test-submit-problem-report
+                 '("ECB-test -- crash" "the layout breaks")
+                 nil "/usr/bin/gh")))
+    (should (null (nth 0 result)))
+    (should (null (nth 1 result)))))
 
 (ert-deftest ecb-help-problem-report-post-hook-appends-messages ()
   (with-temp-buffer
