@@ -1,5 +1,7 @@
 ;;; ecb-layout-test.el --- tests for ecb-layout.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -486,6 +488,145 @@ and is what `all' is supposed to do."
       (should (equal (ecb-where-is-point) '(edit . 2)))
       (other-window 1)
       (should (equal (ecb-where-is-point) '(edit . 1))))))
+
+(ert-deftest ecb-split-window-in-edit-window-splits ()
+  "The primitive `split-window' splits an edit window."
+  (ecb-test-with-ecb _proj
+    (split-window)
+    (should (eq (ecb-edit-window-splitted) 'vertical))
+    (should (= (length (ecb-canonical-edit-windows-list)) 2))
+    (should (equal (ecb-test-visible-ecb-buffers)
+                   (list ecb-directories-buffer-name ecb-sources-buffer-name
+                         ecb-methods-buffer-name ecb-history-buffer-name)))))
+
+(ert-deftest ecb-split-window-in-ecb-window-is-refused ()
+  "Splitting an ECB window does nothing, or signals when asked to."
+  (ecb-test-with-ecb _proj
+    (ecb-goto-window-directories)
+    (split-window)
+    (should (equal (ecb-test-window-tree) ecb-layout-test-left8-tree))
+    (let ((ecb-advice-window-functions-signal-error t))
+      (ecb-goto-window-directories)
+      (should-error (split-window))
+      (should (equal (ecb-test-window-tree) ecb-layout-test-left8-tree)))))
+
+(ert-deftest ecb-delete-windows-on-ecb-buffer-is-refused ()
+  "An ECB special buffer cannot be removed with `delete-windows-on'."
+  (ecb-test-with-ecb _proj
+    (delete-windows-on (get-buffer ecb-directories-buffer-name))
+    (should (equal (ecb-test-window-tree) ecb-layout-test-left8-tree))
+    (let ((ecb-advice-window-functions-signal-error t))
+      (should-error (delete-windows-on (get-buffer ecb-directories-buffer-name)))
+      (should (equal (ecb-test-window-tree) ecb-layout-test-left8-tree)))))
+
+(ert-deftest ecb-delete-windows-on-edit-buffer-keeps-ecb-windows ()
+  "`delete-windows-on' removes an edit buffer and leaves the ECB windows."
+  (ecb-test-with-ecb _proj
+    (let ((buf (get-buffer-create "*ecb-layout-del*")))
+      (unwind-protect
+          (progn
+            (split-window-vertically)
+            (ecb-goto-window-edit2)
+            (set-window-buffer (selected-window) buf)
+            (delete-windows-on buf)
+            (should-not (get-buffer-window buf))
+            (should-not (ecb-edit-window-splitted))
+            (should (equal (ecb-test-visible-ecb-buffers)
+                           (list ecb-directories-buffer-name ecb-sources-buffer-name
+                                 ecb-methods-buffer-name ecb-history-buffer-name))))
+        (kill-buffer buf)))))
+
+(ert-deftest ecb-switch-to-buffer-other-window-from-ecb-window ()
+  "Calling `switch-to-buffer-other-window' in an ECB window uses an edit window."
+  (ecb-test-with-ecb _proj
+    (ecb-goto-window-methods)
+    (switch-to-buffer-other-window "*scratch*")
+    (should (eq (car (ecb-where-is-point)) 'edit))
+    (should (equal (buffer-name) "*scratch*"))
+    (should (equal (buffer-name (window-buffer
+                                 (nth 2 (ecb-canonical-ecb-windows-list))))
+                   ecb-methods-buffer-name))
+    (should (equal (ecb-test-visible-ecb-buffers)
+                   (list ecb-directories-buffer-name ecb-sources-buffer-name
+                         ecb-methods-buffer-name ecb-history-buffer-name)))))
+
+(ert-deftest ecb-pop-to-buffer-lands-in-the-edit-area ()
+  "`pop-to-buffer' shows an ordinary buffer in the edit area."
+  (ecb-test-with-ecb _proj
+    (let ((buf (get-buffer-create "*ecb-layout-pop*")))
+      (unwind-protect
+          (progn
+            (pop-to-buffer buf)
+            (should (eq (current-buffer) buf))
+            (should (eq (car (ecb-where-is-point)) 'edit))
+            (should (equal (ecb-test-visible-ecb-buffers)
+                           (list ecb-directories-buffer-name ecb-sources-buffer-name
+                                 ecb-methods-buffer-name ecb-history-buffer-name))))
+        (kill-buffer buf)))))
+
+(ert-deftest ecb-scroll-other-window-scrolls-the-compile-window ()
+  "With the option on, `scroll-other-window' scrolls the compile window."
+  (ecb-test-with-ecb _proj
+    (ecb-test-with-compile-window
+      (let ((buf (get-buffer-create "*compilation*"))
+            (ecb-scroll-other-window-scrolls-compile-window t))
+        (unwind-protect
+            (progn
+              (with-current-buffer buf
+                (let ((inhibit-read-only t))
+                  (erase-buffer)
+                  (dotimes (i 80)
+                    (insert (format "line %d\n" i)))
+                  (goto-char (point-min))))
+              (set-window-buffer ecb-compile-window buf)
+              (set-window-start ecb-compile-window (point-min))
+              (ecb-goto-window-edit1)
+              (let ((before (window-start ecb-compile-window)))
+                (scroll-other-window 1)
+                (should (> (window-start ecb-compile-window) before))
+                (should (eq (window-buffer ecb-compile-window) buf))))
+          (kill-buffer buf))))))
+
+(ert-deftest ecb-balance-windows-leaves-ecb-window-sizes ()
+  "`balance-windows' evens the edit windows and restores the ECB windows."
+  (ecb-test-with-ecb _proj
+    (let ((ecb-heights (mapcar #'window-total-height
+                               (ecb-canonical-ecb-windows-list))))
+      (split-window-vertically)
+      (enlarge-window 6)
+      (balance-windows)
+      (should (equal (mapcar #'window-total-height
+                             (ecb-canonical-ecb-windows-list))
+                     ecb-heights))
+      (let ((edits (mapcar #'window-total-height
+                           (ecb-canonical-edit-windows-list))))
+        (should (= (length edits) 2))
+        (should (<= (abs (- (car edits) (cadr edits))) 1))))))
+
+(ert-deftest ecb-largest-and-lru-window-skip-dedicated-windows ()
+  "`get-largest-window' and `get-lru-window' ignore dedicated windows.
+The advice forces a non-nil DEDICATED argument to nil inside the ECB frame."
+  (ecb-test-with-ecb _proj
+    (unwind-protect
+        (progn
+          (dolist (w (ecb-canonical-edit-windows-list))
+            (set-window-dedicated-p w t))
+          (should-not (get-largest-window nil t))
+          (should-not (get-lru-window nil t)))
+      (dolist (w (ecb-canonical-edit-windows-list))
+        (when (window-live-p w)
+          (set-window-dedicated-p w nil))))))
+
+(ert-deftest ecb-walk-windows-advice-visits-only-edit-windows ()
+  "The disabled `walk-windows' advice, once enabled, skips ECB windows."
+  (ecb-test-with-ecb _proj
+    (split-window-vertically)
+    (ecb-with-ecb-advice 'walk-windows 'around
+      (let (seen)
+        (walk-windows (lambda (w) (push w seen)))
+        (should (= (length seen) (length (ecb-canonical-edit-windows-list))))
+        (dolist (w seen)
+          (should (memq w (ecb-canonical-edit-windows-list))))))))
 
 (ert-deftest ecb-redraw-layout-preserves-edit-buffers ()
   (ecb-test-with-ecb proj
