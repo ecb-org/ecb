@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 546 tests across 17 files; `make test` runs it in
+holds an ERT suite of 547 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -60,7 +60,7 @@ cannot regress silently.
 | `ecb-navigate-test.el` | 18 | 0 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 0 |
-| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 54 | 0 |
+| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 55 | 0 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
 | `ecb-integration-test.el` | 12 | 0 |
 
@@ -737,7 +737,10 @@ Finishing this step closes the ledger from Step 0.
 - `ecb-face.el`: **Done.** `ecb-sources-general-face` has one `:type`,
   the same radio as the other general-face options
   (`ecb-sources-general-face-has-one-customize-type`).
-- `ecb-help.el:365-391`: `sort`/`delete` on quoted literal lists.
+- `ecb-help.el`: **Done.** `ecb-problem-report-list-all-variables` builds
+  the semantic, speedbar, and internal variable lists with `list`, so
+  `sort` does not mutate a shared constant
+  (`ecb-help-problem-report-list-survives-a-second-call`).
 - `ecb-method-browser.el`: the docstring of
   `ecb-non-semantic-parsing-function` says a function; the code requires a
   symbol (`fboundp`). Either accept lambdas or fix the docstring.

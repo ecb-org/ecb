@@ -55,6 +55,15 @@ longer exists."
     (should (memq 'ecb-minor-mode vars))
     (should (memq 'post-command-hook vars))))
 
+(ert-deftest ecb-help-problem-report-list-survives-a-second-call ()
+  "Sorting the report variable lists must not mutate shared constants."
+  (let ((first (ecb-problem-report-list-all-variables))
+        (second (ecb-problem-report-list-all-variables)))
+    (should (equal first second))
+    (should (memq 'semantic-format-face-alist first))
+    (should (memq 'speedbar-tag-hierarchy-method first))
+    (should (memq 'ecb-minor-mode first))))
+
 (defun ecb-help-test-submit-problem-report (reads confirm gh-path &optional gh-exit)
   "Call `ecb-submit-problem-report' with READS, CONFIRM, and GH-PATH.
 GH-EXIT is the status `call-process' returns, defaulting to 0.
