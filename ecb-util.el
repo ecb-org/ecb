@@ -8,6 +8,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
@@ -236,12 +238,11 @@ in exactly this sequence."
   "Return true if PREDICATE is true of any element of SEQ or SEQs.
 If so, return the true (non-nil) value returned by PREDICATE."
   (if (or cl-rest (nlistp cl-seq))
-      (catch 'cl-some
-	(apply 'map nil
-	       (function (lambda (&rest cl-x)
-			   (let ((cl-res (apply cl-pred cl-x)))
-			     (if cl-res (throw 'cl-some cl-res)))))
-	       cl-seq cl-rest) nil)
+      ;; `map' is not a GNU Emacs function. `cl-some' covers a vector
+      ;; and more than one sequence, which the list loop below does not.
+      (progn
+        (require 'cl-lib)
+        (apply #'cl-some cl-pred cl-seq cl-rest))
     (let ((cl-x nil))
       (while (and cl-seq (not (setq cl-x (funcall cl-pred (pop cl-seq))))))
       cl-x)))
@@ -1158,8 +1159,10 @@ of FACE take effect and the values of all face-attributes of the
 buffer-part or TEXT which are not set by FACE are preserved.
 
 If always returns TEXT \(if not nil then modified with FACE)."
-  (if (null face)
-    text)
+  (unless (null face)
+    ;; Put FACE in front of any face already on the text. A later face
+    ;; attribute still shows through where FACE does not set it.
+    (add-face-text-property start end face nil text))
   text)
 
 (defun ecb-merge-face-into-text (text face)
