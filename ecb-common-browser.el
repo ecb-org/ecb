@@ -10,7 +10,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;;         Ryan Ware <ryan.r.ware@intel.com>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Ryan Ware <ryan.r.ware@intel.com>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2004
@@ -725,18 +726,18 @@ be an advice-set previously defined by `defecb-advice-set'.
 
 ADVICED-FUNCTION, ADVICE-FUN and ADVICE-SET must be quoted.
 Do not quote ADVICE-CLASS."
+  (unless (assoc advice-set ecb-adviced-function-sets)
+    (error "The advice-set %s does not exist!" advice-set))
+  ;; Check the class before pushing the entry. The old order left the
+  ;; illegal entry on the set, and the error printed the symbol
+  ;; `advice-class' instead of the value.
+  (unless (member advice-class '(:around :after :before))
+    (error "The advice-class %s is not allowed - only :around, :after and :before!"
+           advice-class))
   (let ((fun-class-sym (list adviced-function advice-class advice-fun)))
-
-    (if (assoc advice-set ecb-adviced-function-sets)
-       (add-to-list advice-set fun-class-sym)
-       (error "The advice-set %s does not exist!" advice-set))
-
-     (if (not (member advice-class '(:around :after :before)))
-         (error "The advice-class %s is not allowed - only :around, :after and :before!"
-                (quote advice-class)))
-
-     (add-to-list 'ecb-adviced-functions fun-class-sym))
-     (ecb-advices-debug-error adviced-function advice-class 'calling))
+    (add-to-list advice-set fun-class-sym)
+    (add-to-list 'ecb-adviced-functions fun-class-sym))
+  (ecb-advices-debug-error adviced-function advice-class 'calling))
 
 
 (defmacro defecb-advice (adviced-function advice-class advice-set advice-docstring &rest body)
@@ -794,7 +795,6 @@ IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
       (advice-remove func-sym ad-func)
       (ecb-advices-debug-error func-sym ad-class 'disabling))
 
-    (message "Advice enable : %s class %s with %s" func-sym ad-class ad-func )
     (advice-add func-sym ad-class ad-func))
     (ecb-advices-debug-error func-sym ad-class 'enabling))
 
