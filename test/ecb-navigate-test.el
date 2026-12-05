@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -173,11 +174,9 @@
       (should (eq ecb-nav-first-node ecb-nav-current-node)))))
 
 (ert-deftest ecb-nav-remove-middle-node-keeps-tail ()
-  "Known bug: `ecb-nav-remove-node' first calls `ecb-set-next' on the
-predecessor (which clears the removed node's `previous' slot) and then
-`ecb-set-previous' on the successor with that now-nil value, which in turn
-unlinks the successor from the predecessor.  The tail of the history is lost."
-  :expected-result :failed
+  "Removing a middle history node keeps the nodes after it.
+Regression test: `ecb-set-next' cleared the removed node's previous slot,
+and the following `ecb-set-previous' then unlinked the tail."
   (ecb-nav-test-with-fresh-history
     (let ((a (ecb-nav-history-item :pos 1))
           (b (ecb-nav-history-item :pos 2))
