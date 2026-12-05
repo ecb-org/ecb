@@ -1,5 +1,7 @@
 ;;; ecb-misc-modules-test.el --- tests for the smaller ECB modules -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -625,30 +627,28 @@ Return (EXIT-CODE . OUTPUT)."
 ;;; ecb-semantic-wrapper / ecb-cedet-wrapper / ecb-semantic / ecb-autogen
 ;;; ----------------------------------------------------------------------
 
-(defconst ecb-misc-test-stale-semantic-aliases '(semantic-tag-type-superclass)
-  "Semantic 2.X names in the wrapper alists that no longer exist.")
-
 (ert-deftest ecb-semantic-wrapper-aliases-resolve-to-semantic-2 ()
   (dolist (alist (list ecb--semantic-function-alist
                        ecb--semantic-format-function-alist
                        ecb--semanticdb-function-alist))
     (dolist (elem alist)
-      (unless (memq (cdr elem) ecb-misc-test-stale-semantic-aliases)
-        (let ((wrapper (intern (concat "ecb--" (symbol-name (cdr elem))))))
-          (should (fboundp wrapper))
-          ;; every semantic 2.X function must exist in this Emacs
-          (should (fboundp (cdr elem)))
-          (should (eq (indirect-function wrapper)
-                      (indirect-function (cdr elem)))))))))
+      (let ((wrapper (intern (concat "ecb--" (symbol-name (cdr elem))))))
+        (should (fboundp wrapper))
+        ;; every semantic 2.X function must exist in this Emacs
+        (should (fboundp (cdr elem)))
+        (should (eq (indirect-function wrapper)
+                    (indirect-function (cdr elem))))))))
 
 (ert-deftest ecb-semantic-wrapper-alist-has-no-stale-entries ()
-  "Known bug: `ecb--semantic-function-alist' maps
-`semantic-token-type-parent-superclass' to the nonexistent
-`semantic-tag-type-superclass' (the real name is plural), so the generated
-`ecb--semantic-tag-type-superclass' alias points at a void function."
-  :expected-result :failed
-  (dolist (elem ecb--semantic-function-alist)
-    (should (fboundp (cdr elem)))))
+  "The superclass alias names the plural Semantic 2 function.
+Regression test: the alist mapped to `semantic-tag-type-superclass',
+which does not exist, so `ecb--semantic-tag-type-superclass' was void."
+  (let ((entry (assoc 'semantic-token-type-parent-superclass
+                      ecb--semantic-function-alist)))
+    (should (eq (cdr entry) 'semantic-tag-type-superclasses))
+    (should (fboundp 'semantic-tag-type-superclasses))
+    (should (eq (indirect-function 'ecb--semantic-tag-type-superclasses)
+                (indirect-function 'semantic-tag-type-superclasses)))))
 
 (ert-deftest ecb-cedet-wrapper-function-list-available ()
   (dolist (fn ecb--cedet-function-list)
