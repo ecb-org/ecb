@@ -68,7 +68,8 @@ Known-bug tests (grep `:expected-result :failed` for the full docstrings;
 each is assigned to a fix in Step 2 or Step 3):
 
 - `ecb-help`: `ecb-problem-report-list-all-variables` uses the removed
-  `user-variable-p` (Step 2).
+  `user-variable-p`. Deferred to Step 10. The SourceForge list is gone, so
+  the change files a GitHub issue instead of only swapping the predicate.
 - `ecb-layout`: **fixed.** Maximizing from the compile window passed the
   window object `ecb-compile-window` to `ecb-window-select`, which only
   accepted a buffer (Step 2, item 3). Still open:
@@ -601,7 +602,8 @@ ship first.
 
 Everything here either crashes, silently loses data, or disables a core
 feature under default settings. One PR per bullet; each flips the named
-test(s). Suggested order is by how many users hit it.
+test(s). Suggested order is by how many users hit it. Item 7 is the
+exception: it is a feature change and waits until Step 10.
 
 1. **`other-window` broken on Emacs 31 with `ecb-other-window-behavior`
    `all`** (`ecb-layout.el`, `ecb-get-other-window`). **Done.** The code
@@ -644,9 +646,13 @@ test(s). Suggested order is by how many users hit it.
    removed node's cleared previous slot and unlinked the tail. A middle
    node is now removed with `ecb-set-next` alone.
    Test: `ecb-nav-remove-middle-node-keeps-tail`.
-7. **`ecb-submit-problem-report` crashes** (`ecb-help.el:389`).
-   `user-variable-p` no longer exists; use `custom-variable-p`. Test:
-   `ecb-help-problem-report-list-all-variables`.
+7. **`ecb-submit-problem-report`** (`ecb-help.el`). **Deferred to Step
+   10.** The command still crashes on `user-variable-p`, and the
+   SourceForge mailing list no longer exists. The real change files a
+   GitHub issue. It is a feature change, so it is the last documented bug
+   and its pull request should have time for review. Do not start it
+   before Steps 2, 3, and 8 are done.
+   Test: `ecb-help-problem-report-list-all-variables`.
 8. **Compile window removed at startup** when
    `ecb-split-edit-window-after-start` is set (`ecb-layout.el`). Test:
    `ecb-compile-window-survives-split-edit-window-after-start`.
@@ -877,6 +883,31 @@ choose to build it, or a decline.
    diff buffers should be treated as compile buffers, edit buffers, or
    left alone.
 
+## Step 10: File problem reports as GitHub issues
+
+Start only after Steps 2, 3, and 8 are done. This is the last documented
+bug, and the pull request should sit for review: it changes what
+`ecb-submit-problem-report` does, not only how the variable list is built.
+
+`ecb-list@lists.sourceforge.net` is no longer a destination. The command
+prepares the same diagnostic report (ECB options, face attributes, and the
+contents of `*Messages*`, `*Backtrace*`, and `*ecb-tag-dump*` when those
+buffers exist) and, after the user confirms, files it as an issue on
+`ecb-org/ecb`. The user must see the body first. Those buffers can contain
+local paths and other private text.
+
+When `gh` is installed and logged in, create the issue with `gh issue
+create --repo ecb-org/ecb` and a body file. Truncate the body at GitHub's
+65,536-character limit. Otherwise copy the report and open
+`https://github.com/ecb-org/ecb/issues/new` in the browser. Do not put a
+token in the package, and do not call `reporter-submit-bug-report`.
+
+`user-variable-p` is still replaced with `custom-variable-p`, because the
+variable list is part of the report.
+`ecb-help-problem-report-list-all-variables` becomes a passing test. Add a
+test that the command builds an issue body and does not open a mail
+buffer, with `gh` stubbed so the test never touches the network.
+
 ## Sizing
 
 - Steps 0-1: done.
@@ -892,3 +923,5 @@ choose to build it, or a decline.
 - Step 8: ten issues, one PR each for the reproducing test. A fix follows
   only when that test fails.
 - Step 9: five replies. No code unless a reply turns into a new step.
+- Step 10: one feature PR, done last among the documented bugs so it can
+  sit for review. Do not start it before Steps 2, 3, and 8 are finished.
