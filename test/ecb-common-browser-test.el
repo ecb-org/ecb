@@ -79,6 +79,15 @@
   (ecb-test-record 'always-disabled-around (ad-get-arg 0))
   (setq ad-return-value 'on-demand))
 
+(defun ecb-cb-test-orig-4 (x) x)
+(defun ecb-cb-test-new-around-disabled (orig-fun &rest args)
+  (ecb-test-record 'nadvice-around (car args))
+  (ignore orig-fun)
+  'from-nadvice)
+(ecb-add-to-advice-set 'ecb-cb-test-orig-4 :around
+                       'ecb-cb-test-new-around-disabled
+                       'ecb-always-disabled-advices)
+
 (defun ecb-cb-test-reset-advices ()
   "Make sure every test starts with all test advices disabled."
   (ecb-disable-advices 'ecb-cb-test-set t)
@@ -290,6 +299,14 @@ Regression test: the class check used to run after the entry was pushed."
 
 (ert-deftest ecb-with-ecb-advice-rejects-unregistered-advice ()
   (should-error (ecb-with-ecb-advice 'ecb-cb-test-orig-1 'around nil)))
+
+(ert-deftest ecb-with-ecb-advice-runs-nadvice-entry ()
+  "An always-disabled nadvice entry is enabled only for the macro body."
+  (should-not (ecb-test-advised-p 'ecb-cb-test-orig-4))
+  (should (eq (ecb-with-ecb-advice 'ecb-cb-test-orig-4 'around
+                (ecb-cb-test-orig-4 7))
+              'from-nadvice))
+  (should-not (ecb-test-advised-p 'ecb-cb-test-orig-4)))
 
 (ert-deftest ecb-advices-debug-error-only-logs-when-enabled ()
   (let ((ecb-advices-debug-error nil))

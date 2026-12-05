@@ -868,12 +868,27 @@ be disabled regardless if permanent or not."
       (dolist (elem (symbol-value adviced-function-set-var))
         (ecb-enable-ecb-advice (car elem) (cdr elem) -1)))))
 
+(defun ecb-registered-advice-spec (function-symbol advice-class advice-set)
+  "Return how to enable FUNCTION-SYMBOL's ADVICE-CLASS advice in ADVICE-SET.
+ADVICE-CLASS is a bare symbol such as `around'. A legacy `defecb-advice'
+entry yields that symbol. An `ecb-add-to-advice-set' entry yields
+\(:around ADVICE-FUNCTION). Return nil when nothing is registered."
+  (let ((keyword (intern (concat ":" (symbol-name advice-class)))))
+    (catch 'found
+      (dolist (elem (and (boundp advice-set) (symbol-value advice-set)))
+        (cond ((equal elem (cons function-symbol advice-class))
+               (throw 'found advice-class))
+              ((and (consp elem)
+                    (eq (car elem) function-symbol)
+                    (eq (nth 1 elem) keyword))
+               (throw 'found (cdr elem))))))))
+
 ;; for the outmost-caller-stuff see ecb-with-original-adviced-function-set
 (defmacro ecb-with-ecb-advice (function-symbol advice-class &rest body)
   "Evaluates BODY with the adviced version of FUNCTION-SYMBOL. The advice must
-be defined by `defecb-advice' with class ADVICE-CLASS for the advice-set
-`ecb-always-disabled-advices'. Otherwise an error occurs. The advice is only
-active during BODY.
+be defined by `defecb-advice' or `ecb-add-to-advice-set' with class
+ADVICE-CLASS for the advice-set `ecb-always-disabled-advices'. Otherwise an
+error occurs. The advice is only active during BODY.
 
 BODY is protected by `unwind-protect' so in each case the advice
 will be disabled after finishing this macro unless it is nested
@@ -889,16 +904,18 @@ Example where this macro is used for `walk-windows' within another advice:
 
 (ecb-with-ecb-advice 'walk-windows 'around
    ad-do-it)"
-  (let ((outmost-caller-p (make-symbol "outmost-caller-p")))
+  (let ((outmost-caller-p (make-symbol "outmost-caller-p"))
+        (advice-spec (make-symbol "advice-spec")))
     ;; we have to check if we are the outmost-caller of this macro for this
     ;; adviced function AND the advice-class! different advice-classes for the
     ;; same function have to be treated differently!!
     `(let ((,outmost-caller-p (unless (member ,advice-class (get ,function-symbol 'ecb-with-ecb-advice))
                                 (put ,function-symbol 'ecb-with-ecb-advice
                                      (append (list ,advice-class) (get ,function-symbol 'ecb-with-ecb-advice)))
-                                ,advice-class)))
-       (if (not (member (cons ,function-symbol ,advice-class)
-                      ecb-always-disabled-advices))
+                                ,advice-class))
+           (,advice-spec (ecb-registered-advice-spec ,function-symbol ,advice-class
+                                                     'ecb-always-disabled-advices)))
+       (if (not ,advice-spec)
          (error "Advice for %s with class %s not registered in ecb-always-disabled-advices!"
                 (symbol-name ,function-symbol)
                 (symbol-name ,advice-class)))
@@ -908,14 +925,14 @@ Example where this macro is used for `walk-windows' within another advice:
        (unwind-protect
          (progn
            (when ,outmost-caller-p
-             (ecb-enable-ecb-advice ,function-symbol ,advice-class 1))
+             (ecb-enable-ecb-advice ,function-symbol ,advice-spec 1))
            ,@body)
          (when ,outmost-caller-p
            ;; Only if we are the outmost caller we are allowed to disable the
            ;; enabled advice
            (put ,function-symbol 'ecb-with-ecb-advice
                 (delete ,advice-class (get ,function-symbol 'ecb-with-ecb-advice)))
-           (ecb-enable-ecb-advice ,function-symbol ,advice-class -1))
+           (ecb-enable-ecb-advice ,function-symbol ,advice-spec -1))
          (if ecb-advices-debug-error
              (message "ECB %s: debug with always disabled ecb-advice: %s %s - EXIT"
                       ecb-version ,advice-class ,function-symbol))))))
