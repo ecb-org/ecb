@@ -2,11 +2,14 @@
 
 ;; $Id$
 
-;; Copyright (C) 2000-2003 Free Software Foundation, Inc.
-;; Copyright (C) 2000-2003 Kevin A. Burton (burton@openprivacy.org)
+;; Copyright (C) 2000-2026 Kevin A. Burton,
+;;                           Ryan Ware,
+;;                           Free Software Foundation, Inc.
 
 ;; Author: Kevin A. Burton (burton@openprivacy.org)
-;; Maintainer: Kevin A. Burton (burton@openprivacy.org)
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Location: http://relativity.yi.org
 ;; Keywords: 
 ;; Version: 1.0.0
@@ -102,17 +105,17 @@
 
   ;;set ECB special buffer names
 
-  (ecb-multiframe-setup-buffer-name 'ecb-methods-buffer-name " *ECB Methods <%s>*")
-  (ecb-multiframe-setup-buffer-name 'ecb-history-buffer-name " *ECB History <%s>*")
-  (ecb-multiframe-setup-buffer-name 'ecb-sources-buffer-name " *ECB Sources <%s>*")
-  (ecb-multiframe-setup-buffer-name 'ecb-directories-buffer-name " *ECB Directories <%s>*")
+  (ecb-multiframe-setup-buffer-name 'ecb-methods-buffer-name " *ECB Methods <%s>*" frame)
+  (ecb-multiframe-setup-buffer-name 'ecb-history-buffer-name " *ECB History <%s>*" frame)
+  (ecb-multiframe-setup-buffer-name 'ecb-sources-buffer-name " *ECB Sources <%s>*" frame)
+  (ecb-multiframe-setup-buffer-name 'ecb-directories-buffer-name " *ECB Directories <%s>*" frame)
 
   ;;eshell support
   (when (and (featurep 'eshell)
              (featurep 'ecb-eshell))
     
-    (ecb-multiframe-setup-buffer-name 'ecb-eshell-buffer-name " *eshell <%s>*")
-    (ecb-multiframe-setup-buffer-name 'eshell-buffer-name " *eshell <%s>*"))
+    (ecb-multiframe-setup-buffer-name 'ecb-eshell-buffer-name " *eshell <%s>*" frame)
+    (ecb-multiframe-setup-buffer-name 'eshell-buffer-name " *eshell <%s>*" frame))
 
   ;;speedbar support
   (when (and (featurep 'speedbar)
@@ -130,25 +133,23 @@
 
     (let((new-ecb-speedbar-buffer-name nil))
     
-      (setq new-ecb-speedbar-buffer-name (ecb-multiframe-setup-buffer-name 'ecb-speedbar-buffer-name " SPEEDBAR <%s>"))
+      (setq new-ecb-speedbar-buffer-name (ecb-multiframe-setup-buffer-name 'ecb-speedbar-buffer-name " SPEEDBAR <%s>" frame))
 
       (set-frame-parameter nil frame (list (cons 'speedbar-buffer
 						 (get-buffer-create new-ecb-speedbar-buffer-name))))
       (modify-frame-parameters frame (list (cons 'speedbar-buffer
                                                  (get-buffer-create new-ecb-speedbar-buffer-name)))))))
 
-(defun ecb-multiframe-setup-buffer-name(variable buffer-format-name)
+(defun ecb-multiframe-setup-buffer-name(variable buffer-format-name &optional frame)
   "Given a variable name such as 'ecb-methods-buffer-name and a format such as
-'*ECB Methods <%s>*' we will register a new buffer mapping with the current
-frame.  When complete return the new buffer name."
+'*ECB Methods <%s>*' we will register a new buffer mapping with FRAME.
+FRAME defaults to the selected frame.  When complete return the new
+buffer name."
 
-  (let((new-buffer-name (format buffer-format-name
-                                (format-time-string "%s"))))
-    (with-no-warnings
-      (set-frame-parameter nil frame (list (cons variable new-buffer-name))))
-  
-    (with-no-warnings
-      (modify-frame-parameters frame (list (cons variable new-buffer-name))))
+  (let ((frame (or frame (selected-frame)))
+        (new-buffer-name (format buffer-format-name
+                                 (format-time-string "%s"))))
+    (modify-frame-parameters frame (list (cons variable new-buffer-name)))
 
     new-buffer-name))
 

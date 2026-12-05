@@ -557,10 +557,9 @@ Return (EXIT-CODE . OUTPUT)."
     (should (string-match-p "DEACT-ARITY=(0 \\. 0)" (cdr result)))))
 
 (ert-deftest ecb-multiframe-setup-buffer-name-references-unbound-frame ()
-  "Known bug: `ecb-multiframe-setup-buffer-name' calls
-`set-frame-parameter' with the free variable `frame', so it signals
-`void-variable' whenever it is called."
-  :expected-result :failed
+  "A direct call records the buffer name on the selected frame.
+Regression test: the function used the free variable `frame' and
+signalled `void-variable'."
   (let ((result (ecb-misc-test-run-in-subprocess
                  '(progn
                     (require 'ecb)
