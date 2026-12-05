@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 534 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 5 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 4 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -54,7 +54,7 @@ cannot regress silently.
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 55 | 0 |
 | `ecb-method-browser-test.el` | 51 | 0 |
-| `ecb-upgrade-test.el` | 47 | 1 |
+| `ecb-upgrade-test.el` | 47 | 0 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
 | `ecb-compilation-test.el` | 17 | 0 |
 | `ecb-navigate-test.el` | 18 | 0 |
@@ -97,7 +97,8 @@ each is assigned to a fix in Step 2 or Step 3):
   removing a middle node (Step 2, item 6). **Fixed** the history dump,
   which called `int-to-string` on the sentinel, and `ecb-nav-jump-to-tag`,
   which passed a `:tag` initarg the class does not have (Step 3).
-- `ecb-upgrade`: layout number 20 maps to the nonexistent "speedbar1".
+- `ecb-upgrade`: **fixed.** Layout number 20 mapped to the removed
+  "speedbar1". It now maps to "left-dir-plus-speedbar" (Step 3).
 - `ecb-symboldef`: `ecb-symboldef-get-doc-for-vsymbol` returns "".
 - `ecb-buffertab`: `ecb-buffertab-make-menu` has the `add-to-list` APPEND
   argument outside the call, so the result is not a keymap.
@@ -708,8 +709,8 @@ Finishing this step closes the ledger from Step 0.
   (`ecb-nav-dump-history-lists-items`). `ecb-nav-jump-to-tag` records the
   tag through `ecb-nav-tag-history-item-new` instead of the removed `:tag`
   initarg (`ecb-nav-jump-to-tag-records-tag-fields`).
-- `ecb-upgrade.el`: `ecb-upgrade-layout-nr2name` maps 20 to "speedbar1";
-  should be "left-dir-plus-speedbar"
+- `ecb-upgrade.el`: **Done.** `ecb-upgrade-layout-nr2name` maps 20 to
+  "left-dir-plus-speedbar". The old name "speedbar1" is not a layout
   (`ecb-upgrade-layout-nr-20-maps-to-missing-layout`).
 - `ecb-symboldef.el`: `ecb-symboldef-get-doc-for-vsymbol` returns ""
   (`ecb-symboldef-get-doc-for-vsymbol`).
