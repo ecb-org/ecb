@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -306,11 +307,10 @@ be re-activated repeatedly in the same session."
       (should-not (get-buffer name)))))
 
 (ert-deftest ecb-int-deactivate-removes-default-tag-filter-hook ()
-  "Known bug: `ecb-find-file-hook' pushes the self-removing
-`ecb-apply-default-tag-filter' onto `post-command-hook', but
-`ecb-deactivate' never removes it. If a file is visited and ECB is
-deactivated before the next command, the hook survives deactivation."
-  :expected-result :failed
+  "Deactivation removes `ecb-apply-default-tag-filter' from
+`post-command-hook' when a file was visited and the filter has not run.
+Regression test: `ecb-find-file-hook' pushes that function, and it used
+to remove itself only after running, so deactivation left it in place."
   (remove-hook 'post-command-hook 'ecb-apply-default-tag-filter)
   (ecb-test-with-ecb proj
     (ecb-int-test-open proj "src/alpha.el"))
