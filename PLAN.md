@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 528 tests across 17 files; `make test` runs it in
+holds an ERT suite of 533 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 9 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -60,7 +60,7 @@ cannot regress silently.
 | `ecb-navigate-test.el` | 17 | 1 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
-| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 47 | 3 |
+| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 52 | 3 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
 | `ecb-integration-test.el` | 12 | 0 |
 

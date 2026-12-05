@@ -233,7 +233,7 @@ HTML-online-documentation is not included."
 BODY is copied to the kill ring so the user can paste it. REASON is the
 message that explains why the browser is used."
   (kill-new body)
-  (message "%s The title is filled in; paste the report from the clipboard."
+  (message "%s The title is filled in, and the report body is copied to the kill ring."
            (or reason
                "gh is not installed. Opening a new GitHub issue in your browser because gh is not installed."))
   (browse-url (ecb-problem-report-new-issue-url title)))

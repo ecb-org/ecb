@@ -53,36 +53,54 @@ longer exists."
     (should (memq 'ecb-minor-mode vars))
     (should (memq 'post-command-hook vars))))
 
-(defun ecb-help-test-submit-problem-report (reads confirm gh-path)
+(defun ecb-help-test-submit-problem-report (reads confirm gh-path &optional gh-exit)
   "Call `ecb-submit-problem-report' with READS, CONFIRM, and GH-PATH.
-Return (GH-ARGS BROWSED MESSAGES)."
+GH-EXIT is the status `call-process' returns, defaulting to 0.
+Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
   (let ((gh-args nil)
+        (gh-body nil)
         (browsed nil)
         (messages nil)
+        (killed nil)
         (ecb-minor-mode t)
-        (ecb-frame nil))
-    (cl-letf (((symbol-function 'read-string)
-               (lambda (&rest _args) (pop reads)))
-              ((symbol-function 'y-or-n-p)
-               (lambda (&rest _args) confirm))
-              ((symbol-function 'executable-find)
-               (lambda (name)
-                 (and (equal name "gh") gh-path)))
-              ((symbol-function 'call-process)
-               (lambda (program &rest args)
-                 (setq gh-args (cons program args))
-                 (insert "https://github.com/ecb-org/ecb/issues/1\n")
-                 0))
-              ((symbol-function 'browse-url)
-               (lambda (url) (setq browsed url)))
-              ((symbol-function 'message)
-               (lambda (fmt &rest args)
-                 (push (apply #'format fmt args) messages)
-                 nil))
-              ((symbol-function 'reporter-submit-bug-report)
-               (lambda (&rest _args) (error "mail report opened"))))
-      (ecb-submit-problem-report))
-    (list gh-args browsed messages)))
+        (ecb-frame nil)
+        (exit (or gh-exit 0))
+        (saved-kill kill-ring))
+    (unwind-protect
+        (progn
+          (setq kill-ring nil)
+          (cl-letf (((symbol-function 'read-string)
+                     (lambda (&rest _args) (pop reads)))
+                    ((symbol-function 'y-or-n-p)
+                     (lambda (&rest _args) confirm))
+                    ((symbol-function 'executable-find)
+                     (lambda (name)
+                       (and (equal name "gh") gh-path)))
+                    ((symbol-function 'call-process)
+                     (lambda (program &rest args)
+                       (setq gh-args (cons program args))
+                       (let ((file (car (last args))))
+                         (when (and (stringp file) (file-exists-p file))
+                           (setq gh-body
+                                 (with-temp-buffer
+                                   (insert-file-contents file)
+                                   (buffer-string)))))
+                       (insert (if (eq exit 0)
+                                   "https://github.com/ecb-org/ecb/issues/1\n"
+                                 "authentication required\n"))
+                       exit))
+                    ((symbol-function 'browse-url)
+                     (lambda (url) (setq browsed url)))
+                    ((symbol-function 'message)
+                     (lambda (fmt &rest args)
+                       (push (apply #'format fmt args) messages)
+                       nil))
+                    ((symbol-function 'reporter-submit-bug-report)
+                     (lambda (&rest _args) (error "mail report opened"))))
+            (ecb-submit-problem-report)
+            (setq killed (car kill-ring))))
+      (setq kill-ring saved-kill))
+    (list gh-args browsed messages gh-body killed)))
 
 (ert-deftest ecb-submit-problem-report-files-with-gh-when-installed ()
   "An installed gh command files the report and does not open mail or a browser."
@@ -108,7 +126,9 @@ Return (GH-ARGS BROWSED MESSAGES)."
              "https://github.com/ecb-org/ecb/issues/new\\?title="
              (nth 1 result)))
     (should (string-match-p "ECB-test" (nth 1 result)))
-    (should (cl-some (lambda (m) (string-match-p "gh is not installed" m))
+    (should (cl-some (lambda (m)
+                       (and (string-match-p "gh is not installed" m)
+                            (string-match-p "kill ring" m)))
                      (nth 2 result)))))
 
 (ert-deftest ecb-submit-problem-report-does-not-file-when-declined ()
@@ -118,6 +138,57 @@ Return (GH-ARGS BROWSED MESSAGES)."
                  nil "/usr/bin/gh")))
     (should (null (nth 0 result)))
     (should (null (nth 1 result)))))
+
+(ert-deftest ecb-submit-problem-report-gh-body-contains-the-report ()
+  "The file given to gh contains the description, versions, and variables."
+  (let ((body (nth 3 (ecb-help-test-submit-problem-report
+                      '("ECB-test -- crash" "the layout breaks")
+                      t "/usr/bin/gh"))))
+    (should (string-match-p "the layout breaks" body))
+    (should (string-match-p (regexp-quote ecb-version) body))
+    (should (string-match-p (regexp-quote emacs-version) body))
+    (should (string-match-p "Variable values:" body))
+    (should (string-match-p "ecb-layout-name:" body))))
+
+(ert-deftest ecb-submit-problem-report-browser-copies-body-to-kill-ring ()
+  "Without gh, the kill ring holds the same report the browser cannot carry."
+  (let ((result (ecb-help-test-submit-problem-report
+                 '("ECB-test -- crash" "secret path")
+                 t nil)))
+    (should (string-match-p "secret path" (nth 4 result)))
+    (should (string-match-p "Variable values:" (nth 4 result)))
+    (should (string-match-p (regexp-quote emacs-version) (nth 4 result)))))
+
+(ert-deftest ecb-problem-report-url-encodes-title ()
+  "A title with a space or ampersand is percent-encoded in the issue URL."
+  (should (string=
+           (ecb-problem-report-new-issue-url "A & B")
+           "https://github.com/ecb-org/ecb/issues/new?title=A%20%26%20B")))
+
+(ert-deftest ecb-submit-problem-report-falls-back-when-gh-fails ()
+  "A failing gh command opens the browser and says the filing failed."
+  (let ((result (ecb-help-test-submit-problem-report
+                 '("ECB-test -- crash" "the layout breaks")
+                 t "/usr/bin/gh"
+                 1)))
+    (should (nth 0 result))
+    (should (string-match-p "issues/new\\?title=" (nth 1 result)))
+    (should (cl-some (lambda (m)
+                       (string-match-p "could not file the issue" m))
+                     (nth 2 result)))
+    (should (string-match-p "the layout breaks" (nth 4 result)))))
+
+(ert-deftest ecb-problem-report-truncate-limits-body ()
+  "A short report is unchanged, and a long one is cut to the GitHub limit."
+  (should (string= (ecb-problem-report-truncate "short") "short"))
+  (let ((exact (make-string ecb-problem-report-body-limit ?b)))
+    (should (string= (ecb-problem-report-truncate exact) exact)))
+  (let ((out (ecb-problem-report-truncate
+              (make-string (1+ ecb-problem-report-body-limit) ?a))))
+    (should (<= (length out) ecb-problem-report-body-limit))
+    (should (string-suffix-p
+             "[Report truncated to fit GitHub's issue body limit.]\n"
+             out))))
 
 (ert-deftest ecb-help-problem-report-post-hook-appends-messages ()
   (with-temp-buffer
