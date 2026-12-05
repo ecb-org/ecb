@@ -512,15 +512,22 @@ index threw out of `ecb-get-tags-for-non-semantic-files'."
                        menu)))))
 
 (ert-deftest ecb-buffertab-make-menu-is-a-valid-keymap ()
-  "Known bug: the APPEND argument of `add-to-list' is outside the call's
-parens, so entries are prepended and the result no longer starts with
-`keymap'."
-  :expected-result :failed
+  "Menu entries are appended, so the result stays a keymap.
+Regression test: APPEND sat outside `add-to-list', entries were
+prepended, and the list no longer started with `keymap'."
   (ecb-test-with-ecb proj
     (ignore proj)
+    (get-buffer-create "*Help*")
     (let ((menu (ecb-buffertab-make-menu "Compilation")))
       (should (keymapp menu))
       (should (equal (cadr menu) "Compilation")))))
+
+(ert-deftest ecb-buffertab-map-is-a-keymap-variable ()
+  "`ecb-buffertab-map' is a keymap variable, not a user option."
+  (should (keymapp ecb-buffertab-map))
+  (should (eq (lookup-key ecb-buffertab-map [header-line down-mouse-2])
+              'ecb-buffertab-popup-menu))
+  (should-not (custom-variable-p 'ecb-buffertab-map)))
 
 (defun ecb-misc-test-run-in-subprocess (form)
   "Evaluate FORM in a fresh batch Emacs with ECB on the load-path.
