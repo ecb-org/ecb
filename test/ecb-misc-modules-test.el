@@ -242,6 +242,35 @@ Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
       (should (equal (plist-get light :background) "gray")))
     (should (equal (plist-get (cadr (nth 1 spec)) :foreground) "white"))))
 
+(ert-deftest ecb-sources-general-face-has-one-customize-type ()
+  "The sources general face option has one radio type, like the other buffers."
+  (require 'ecb-face)
+  (let ((types
+         (with-temp-buffer
+           (insert-file-contents
+            (expand-file-name "ecb-face.el" ecb-test-root-dir))
+           (goto-char (point-min))
+           (re-search-forward "^(defcustom ecb-sources-general-face ")
+           (goto-char (match-beginning 0))
+             (let ((form (read (current-buffer)))
+                 (found nil))
+             (while form
+               (when (eq (car form) :type)
+                 (let ((value (cadr form)))
+                   (push (if (eq (car-safe value) 'quote)
+                             (cadr value)
+                           value)
+                         found)))
+               (setq form (cdr form)))
+             (nreverse found)))))
+    (should (equal types
+                   '((radio (const :tag "Use ecb-default-general-face"
+                                   :value ecb-default-general-face)
+                            (face :tag "Special face"
+                                  :value ecb-sources-general-face)))))
+    (should (equal (get 'ecb-sources-general-face 'custom-type)
+                   (car types)))))
+
 (ert-deftest ecb-face-all-faces-defined-and-options-point-to-faces ()
   (dolist (face '(ecb-default-general-face ecb-default-highlight-face
                   ecb-directory-face ecb-source-face ecb-method-face ecb-history-face

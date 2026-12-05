@@ -4,10 +4,13 @@
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -151,7 +154,6 @@ ECB-tree-buffers can be changed by modifying only the face
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
   :group 'ecb-sources
-  :type 'face
   :type '(radio (const :tag "Use ecb-default-general-face"
                        :value ecb-default-general-face)
                 (face :tag "Special face"
