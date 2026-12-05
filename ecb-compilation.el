@@ -8,6 +8,8 @@
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
@@ -42,7 +44,8 @@
 ;;; Code:
 
 (eval-when-compile
-  (require 'silentcomp))
+  (require 'silentcomp)
+  (require 'cl-lib))
 
 (silentcomp-defun comint-check-proc)
 
@@ -219,11 +222,13 @@ either
           ;;else test if this is a regular compilation buffer
           (if (compilation-buffer-p buffer)
             buffer
-            ;; we do not use run-hook-with-args-until-success because we have
-            ;; to check if the functions are bound!!
-            (if (dolist (p ecb-comp-predicates)
-                  (if (and (fboundp p) (funcall p buffer))
-                      t))
+            ;; A plain `dolist' returns nil, so a matching predicate was
+            ;; ignored. `fboundp' also signals on a lambda, which this
+            ;; option allows. `functionp' accepts a symbol or a lambda and
+            ;; skips an unbound symbol.
+            (if (cl-some (lambda (p)
+                           (and (functionp p) (funcall p buffer)))
+                         ecb-comp-predicates)
                 buffer
               nil)))))))
 
