@@ -17,4 +17,6 @@ For a file header, add `;; Assisted-by: AGENT:MODEL` under the `;; Author:` line
 
 When adding that line, ensure the author list contains exactly one `Ryan Ware <ware@opensourceware.me>` line, immediately above the new `Assisted-by` line. If that name is already there with a different address, replace the address. Do not add a second author line.
 
+If the file has a `Maintainer:` line and it is not `Ryan Ware <ware@opensourceware.me>`, replace that line with `;; Maintainer: Ryan Ware <ware@opensourceware.me>`. Put that line above the `Assisted-by` line.
+
 `Co-authored-by: Cursor <cursoragent@cursor.com>` is added by the local commit hook. It is not a substitute for `Assisted-by`.
