@@ -457,12 +457,9 @@ Remove :expected-result once it is deleted."
       (unless existed (kill-buffer ecb-sources-buffer-name)))))
 
 (ert-deftest ecb-window-select-with-window-object ()
-  "KNOWN BUG: `ecb-window-select' documents a buffer-or-name argument but
-`ecb-maximize-ecb-buffer' and friends pass the window object
-`ecb-compile-window'.  Either the callers or this function need to change;
-this test pins the behaviour the callers rely on.  Remove :expected-result
-once fixed."
-  :expected-result :failed
+  "A live window on `ecb-frame' is selected and returned.
+Regression test: maximizing from the compile window passes the window
+object `ecb-compile-window', which `get-buffer-window' used to reject."
   (ecb-test-prepare-frame)
   (let ((ecb-frame (selected-frame)))
     (split-window)

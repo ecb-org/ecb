@@ -1706,10 +1706,19 @@ point will stay on POINT."
 
 (defun ecb-window-select (buffer-or-name)
   "Select that window which displays in the `ecb-frame' the buffer
-BUFFER-OR-NAME which can be either a buffer-object or a buffer-name. Return
-the window-object. If that buffer is not displayed in the `ecb-frame' then
-nothing happens and nil is returned."
-  (let ((window (get-buffer-window buffer-or-name ecb-frame)))
+BUFFER-OR-NAME which can be either a buffer-object or a buffer-name.
+BUFFER-OR-NAME may also be a window; a live window on `ecb-frame' is
+selected as-is. Return the window-object. If that buffer is not displayed
+in the `ecb-frame' then nothing happens and nil is returned."
+  ;; Maximizing from the compile window passes the window object
+  ;; `ecb-compile-window'. `get-buffer-window' rejects a window, so that
+  ;; call used to signal `wrong-type-argument' and abort the command.
+  (let ((window (if (windowp buffer-or-name)
+                    (and (window-live-p buffer-or-name)
+                         (eq (window-frame buffer-or-name)
+                             (or ecb-frame (selected-frame)))
+                         buffer-or-name)
+                  (get-buffer-window buffer-or-name ecb-frame))))
     (if window
 	(select-window window)
       nil)))
