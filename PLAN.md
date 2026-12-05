@@ -38,8 +38,8 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 533 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 6 tests
+holds an ERT suite of 534 tests across 17 files; `make test` runs it in
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 5 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -57,7 +57,7 @@ cannot regress silently.
 | `ecb-upgrade-test.el` | 47 | 1 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
 | `ecb-compilation-test.el` | 17 | 0 |
-| `ecb-navigate-test.el` | 17 | 1 |
+| `ecb-navigate-test.el` | 18 | 0 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 1 |
 | `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 52 | 3 |
@@ -94,8 +94,9 @@ each is assigned to a fix in Step 2 or Step 3):
   `ecb-compilation-predicates` never matched, and a lambda entry errored on
   `fboundp` (Step 2, item 5).
 - `ecb-navigate`: **fixed.** `ecb-nav-remove-node` dropped the tail when
-  removing a middle node (Step 2, item 6). Still open:
-  `ecb-nav-dump-history` calls `int-to-string` on the sentinel.
+  removing a middle node (Step 2, item 6). **Fixed** the history dump,
+  which called `int-to-string` on the sentinel, and `ecb-nav-jump-to-tag`,
+  which passed a `:tag` initarg the class does not have (Step 3).
 - `ecb-upgrade`: layout number 20 maps to the nonexistent "speedbar1".
 - `ecb-symboldef`: `ecb-symboldef-get-doc-for-vsymbol` returns "".
 - `ecb-buffertab`: `ecb-buffertab-make-menu` has the `add-to-list` APPEND
@@ -702,10 +703,11 @@ Finishing this step closes the ledger from Step 0.
   single-buffer creator, so `ecb-maximize-ecb-buffer` no longer records a
   maximized buffer the screen does not show
   (`ecb-layout-defs-maximize-state-consistent-in-left-right-layouts`).
-- `ecb-navigate.el`: `ecb-nav-dump-history` calls `int-to-string` on the
-  sentinel's string position (`ecb-nav-dump-history-lists-items`);
-  `ecb-nav-jump-to-tag` passes an invalid `:tag` initarg (unused today,
-  will error under stricter eieio).
+- `ecb-navigate.el`: **Done.** `ecb-nav-to-string` prints the sentinel's
+  string position instead of calling `int-to-string` on it
+  (`ecb-nav-dump-history-lists-items`). `ecb-nav-jump-to-tag` records the
+  tag through `ecb-nav-tag-history-item-new` instead of the removed `:tag`
+  initarg (`ecb-nav-jump-to-tag-records-tag-fields`).
 - `ecb-upgrade.el`: `ecb-upgrade-layout-nr2name` maps 20 to "speedbar1";
   should be "left-dir-plus-speedbar"
   (`ecb-upgrade-layout-nr-20-maps-to-missing-layout`).

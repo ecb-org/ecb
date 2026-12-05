@@ -212,14 +212,37 @@ and the following `ecb-set-previous' then unlinked the tail."
       (should (= (ecb-nav-get-pos (ecb-get-data ecb-nav-current-node)) 1)))))
 
 (ert-deftest ecb-nav-dump-history-lists-items ()
-  "Known bug: the sentinel item stores the string \"First item\" as pos, and
-`ecb-nav-to-string' calls `int-to-string' on it, so dumping always signals."
-  :expected-result :failed
+  "Dumping history lists real items and the sentinel's string position.
+Regression test: `ecb-nav-to-string' called `int-to-string' on the
+sentinel position \"First item\" and the dump always signaled."
   (ecb-nav-test-with-fresh-history
     (ecb-nav-add-item (ecb-nav-history-item :pos 1 :window-start 0))
     (with-temp-buffer
       (ecb-nav-dump-history)
+      (should (string-match-p "First item:0" (buffer-string)))
       (should (string-match-p "1:0" (buffer-string))))))
+
+(ert-deftest ecb-nav-jump-to-tag-records-tag-fields ()
+  "Jumping to a tag stores its name, buffer, and bounds.
+Regression test: the call passed the removed `:tag' initarg."
+  (ecb-test-with-temp-project proj
+    (let* ((file (expand-file-name "src/gamma.c" proj))
+           (tag nil))
+      (with-current-buffer (find-file-noselect file)
+        (setq tag (car (semantic-find-tags-by-name
+                        "helper" (semantic-fetch-tags)))))
+      (should tag)
+      (ecb-nav-test-with-fresh-history
+        (ecb-nav-jump-to-tag file tag t)
+        (let ((item (ecb-get-data ecb-nav-current-node)))
+          (should (equal (ecb-nav-get-tag-name item) "helper"))
+          (should (eq (ecb-nav-get-tag-buffer item) (get-file-buffer file)))
+          (should (markerp (ecb-nav-get-tag-start item)))
+          (should (markerp (ecb-nav-get-tag-end item)))
+          (should (eq (marker-buffer (ecb-nav-get-tag-start item))
+                      (get-file-buffer file)))
+          (should (eq (ecb-nav-get-narrow item) t))))
+      (when (get-file-buffer file) (kill-buffer (get-file-buffer file))))))
 
 ;;; ----------------------------------------------------------------------
 ;;; Navigation inside ECB
