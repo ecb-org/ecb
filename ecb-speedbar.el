@@ -290,16 +290,8 @@ future this could break."
   (add-hook 'dframe-after-select-attached-frame-hook
             'ecb-speedbar-dframe-select-attached-window)
 
-  ;;disable automatic speedbar updates... let the ECB handle this with
-  ;;its sync-mechanism
-  (speedbar-disable-update)
-
-  ;;always stay in the current frame
-  ;; save the old value but only first time!
-  (if (null ecb-speedbar-select-frame-method-old)
-      (setq ecb-speedbar-select-frame-method-old speedbar-select-frame-method))
-  (setq speedbar-select-frame-method 'attached)
-
+  ;; `speedbar-disable-update' calls `speedbar-set-timer', and since Emacs 31
+  ;; that must run inside `speedbar-buffer'. Create the buffer first.
   (when (not (buffer-live-p speedbar-buffer))
     (save-excursion
       (setq speedbar-buffer (get-buffer-create ecb-speedbar-buffer-name))
@@ -310,6 +302,16 @@ future this could break."
       (if dframe-track-mouse-function
           (set (make-local-variable 'track-mouse) t)) ;this could be messy.
     ))
+
+  ;;disable automatic speedbar updates... let the ECB handle this with
+  ;;its sync-mechanism
+  (speedbar-disable-update)
+
+  ;;always stay in the current frame
+  ;; save the old value but only first time!
+  (if (null ecb-speedbar-select-frame-method-old)
+      (setq ecb-speedbar-select-frame-method-old speedbar-select-frame-method))
+  (setq speedbar-select-frame-method 'attached)
 
   ;;Start up the timer
   (speedbar-reconfigure-keymaps)

@@ -89,11 +89,10 @@
                       ecb-layout-defs-test-goldens)))
 
 (ert-deftest ecb-layout-defs-speedbar-layout-draws ()
-  "Known bug (Emacs >= 31): `ecb-speedbar-activate' calls
-`speedbar-disable-update' before the speedbar buffer exists, and
-`speedbar-set-timer' now requires `speedbar-buffer', so the
-left-dir-plus-speedbar layout cannot be drawn."
-  :expected-result (if (ecb-test-speedbar-layout-broken-p) :failed :passed)
+  "The left-dir-plus-speedbar layout draws its golden window tree.
+Regression test: `ecb-speedbar-activate' used to call
+`speedbar-disable-update' before `speedbar-buffer' existed, and since
+Emacs 31 `speedbar-set-timer' requires that buffer, so drawing signalled."
   (ecb-test-with-ecb _proj
     (ecb-layout-switch "left-dir-plus-speedbar")
     (should (equal ecb-layout-name "left-dir-plus-speedbar"))

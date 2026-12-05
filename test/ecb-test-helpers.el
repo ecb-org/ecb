@@ -394,29 +394,11 @@ Restores all customize-related symbol properties afterwards."
      ,@body
      ecb-test-call-log))
 
-;;; ----------------------------------------------------------------------
-;;; Emacs-version specific breakage (known ECB bugs, see PLAN.md)
-;;; ----------------------------------------------------------------------
-
-(defun ecb-test-speedbar-layout-broken-p ()
-  "Non-nil if ECB's speedbar integration cannot start in this Emacs.
-Since Emacs 31 `speedbar-set-timer' runs inside `speedbar-buffer', but
-`ecb-speedbar-activate' calls `speedbar-disable-update' before that buffer
-exists, so any layout containing the speedbar window errors while drawing.
-Probed at runtime rather than by version so the skip disappears when
-either side is fixed."
-  (require 'speedbar)
-  (let ((speedbar-buffer nil))
-    (condition-case nil
-        (progn (speedbar-set-timer nil) nil)
-      (error t))))
-
 (defun ecb-test-usable-layouts (&optional type)
-  "`ecb-available-layouts-of-type' minus layouts known to be broken here."
-  (let ((all (ecb-available-layouts-of-type type)))
-    (if (ecb-test-speedbar-layout-broken-p)
-        (remove "left-dir-plus-speedbar" all)
-      all)))
+  "Return the built-in layouts of TYPE that tests may draw.
+Every registered layout is usable; the argument is passed to
+`ecb-available-layouts-of-type'."
+  (ecb-available-layouts-of-type type))
 
 
 (provide 'ecb-test-helpers)

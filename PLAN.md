@@ -7,8 +7,7 @@ fix work and have been re-planned from the findings of the suite.
 Baseline: all 33 files byte-compile with no errors (116 warnings) on Emacs
 30.2 and 31.1, autoloads generate, `ecb-activate`/`ecb-deactivate` work, and
 `make test` reports 525 tests with 0 unexpected results on both versions.
-25 of the 26 built-in layouts draw on Emacs 31 (see Step 2 for the one that
-does not).
+All 26 built-in layouts draw on Emacs 31.
 
 The steps below are ordered so that each one is independently reviewable and
 leaves the tree green. Every step ends with `make ecb autoloads test` green
@@ -40,9 +39,8 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 25 tests
-are marked `:expected-result :failed` (one of them only on Emacs >= 31,
-decided by a runtime probe rather than a version check); each one
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 24 tests
+are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
 cannot regress silently.
@@ -53,7 +51,7 @@ cannot regress silently.
 | `ecb-util-test.el` | 51 | 2 |
 | `ecb-common-browser-test.el` | 39 | 3 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 1 |
-| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 2 / 2 |
+| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 2 / 1 |
 | `ecb-file-browser-test.el` | 55 | 2 |
 | `ecb-method-browser-test.el` | 51 | 0 |
 | `ecb-upgrade-test.el` | 47 | 1 |
@@ -112,10 +110,11 @@ changes):
   the symbol `all` (not the default, which is `smart`, but the value the
   upgrade from `ecb-other-window-jump-behavior` produces) got
   `wrong-number-of-arguments` from `C-x o` (Step 2, item 1).
-- `ecb-speedbar`: `ecb-speedbar-activate` calls `speedbar-disable-update`
-  before the speedbar buffer exists; Emacs 31's `speedbar-set-timer` runs
-  inside `speedbar-buffer`, so the `left-dir-plus-speedbar` layout (and any
-  user layout with a speedbar window) fails to draw (Step 2, item 4).
+- `ecb-speedbar`: **fixed.** `ecb-speedbar-activate` called
+  `speedbar-disable-update` before the speedbar buffer existed; Emacs 31's
+  `speedbar-set-timer` runs inside `speedbar-buffer`, so the
+  `left-dir-plus-speedbar` layout (and any user layout with a speedbar
+  window) failed to draw (Step 2, item 4).
 
 Emacs 31 also changed `cl-block`'s expansion, so the `cl-return` bug in
 `ecb-get-tags-for-non-semantic-files` now surfaces as `void-variable`
@@ -593,7 +592,7 @@ Follow-ups once the first run is green:
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
 Steps 2 and 3 together clear every `:expected-result :failed` marker in the
-suite (25 as of Emacs 31.1, after Step 2 item 1); when both are done, `make test` should report
+suite (24 as of Emacs 31.1, after Step 2 items 1 and 4); when both are done, `make test` should report
 "0 expected failures". They are split only by severity so the worst bugs
 ship first.
 
@@ -621,9 +620,10 @@ test(s). Suggested order is by how many users hit it.
    Tests: `ecb-window-select-with-window-object`,
    `ecb-maximize-with-compile-window-from-compile-window`.
 4. **Speedbar layouts fail on Emacs 31** (`ecb-speedbar.el`,
-   `ecb-speedbar-activate`). `speedbar-disable-update` is called before the
-   speedbar buffer exists and `speedbar-set-timer` now needs it. Create or
-   check the buffer first. Test: `ecb-layout-defs-speedbar-layout-draws`.
+   `ecb-speedbar-activate`). **Done.** `speedbar-disable-update` calls
+   `speedbar-set-timer`, which since Emacs 31 must run inside
+   `speedbar-buffer`; the buffer is now created first.
+   Test: `ecb-layout-defs-speedbar-layout-draws`.
 5. **`ecb-compilation-predicates` never work** (`ecb-compilation.el`,
    `ecb-compilation-buffer-p`). The predicate branch is a `dolist` with no
    result form, so it always returns nil, and a lambda entry errors on
