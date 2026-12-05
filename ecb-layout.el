@@ -1489,28 +1489,6 @@ either not activated or it behaves exactly like the original version!"
                    (when (window-live-p w)
                      (select-window w))))))))))
 
-;; We need this advice only because the ugly implementation of Emacs:
-;; `scroll-other-window' uses per default not the function
-;; `other-window-for-scrolling'.
-(defecb-advice scroll-other-window around ecb-layout-basic-adviced-functions
-  "See the advice-documentation of `other-window-for-scrolling' to get all
-details which window will be scrolled."
-  (if (or (not ecb-minor-mode)
-          (not (equal (selected-frame) ecb-frame))
-          (and (equal (selected-window) (minibuffer-window ecb-frame))
-               minibuffer-scroll-window))
-      (ecb-with-original-basic-functions
-       ad-do-it)
-    (let* ((o-w (other-window-for-scrolling))
-           (o-w-s-b (window-buffer o-w))
-           (other-window-scroll-buffer (if (or (equal (current-buffer) o-w-s-b)
-                                               (equal (minibuffer-window ecb-frame)
-                                                      o-w))
-                                           nil
-                                         o-w-s-b)))
-      ad-do-it)))
-
-
 (defun ecb-toggle-scroll-other-window-scrolls-compile (&optional arg)
   "Toggle the state of `ecb-scroll-other-window-scrolls-compile-window'.
 With prefix argument ARG, set it to t, otherwise to nil. For all details about
@@ -1593,7 +1571,7 @@ for current layout."
      ad-do-it))
 
 (defecb-advice shrink-window-if-larger-than-buffer around ecb-layout-basic-adviced-functions
-   "Makes the function compatible with ECB."
+  "Makes the function compatible with ECB."
    (or (ad-get-arg 0) (ad-set-arg 0 (selected-window)))
    (ecb-layout-debug-error "shrink-window-if-larger-than-buffer: window: %s"
                            (ad-get-arg 0))
