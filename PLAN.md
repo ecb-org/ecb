@@ -39,7 +39,7 @@ and needs a look before merging.
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
 holds an ERT suite of 525 tests across 17 files; `make test` runs it in
-about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 14 tests
+about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 12 tests
 are marked `:expected-result :failed`; each one
 documents a real bug in its docstring and flips to an unexpected *pass* when
 the bug is fixed, so the suite stays green today and the fix steps below
@@ -48,7 +48,7 @@ cannot regress silently.
 | File | Tests | Known-bug tests |
 |---|---|---|
 | `tree-buffer-test.el` | 53 | 0 |
-| `ecb-util-test.el` | 51 | 2 |
+| `ecb-util-test.el` | 51 | 0 |
 | `ecb-common-browser-test.el` | 39 | 2 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 49 / 10 | 0 / 1 |
@@ -77,8 +77,8 @@ each is assigned to a fix in Step 2 or Step 3):
   state.
 - `ecb-common-browser`: `ecb-add-to-advice-set` mutates before rejecting an
   illegal class; `ecb-enable-ecb-advice` logs on every call.
-- `ecb-util`: `ecb-some` ignores extra sequences; `ecb-merge-face-into-text`
-  returns the text without the face.
+- `ecb-util`: **fixed.** `ecb-some` ignored sequences after the first, and
+  `ecb-merge-face-into-text` returned the text without the face (Step 3).
 - `ecb-file-browser`: `ecb-cache-directory-contents-not` does not accept a
   regexp list as documented; unsorted history is not most-recent-first.
 - `ecb-speedbar`: **fixed.** `ecb-get-tags-for-non-semantic-files` used
@@ -673,9 +673,10 @@ test(s). Suggested order is by how many users hit it.
 Each is a few lines and has a test; batch into two or three PRs by file.
 Finishing this step closes the ledger from Step 0.
 
-- `ecb-util.el`: `ecb-some` ignores sequences after the first
-  (`ecb-some-with-multiple-sequences`); `ecb-merge-face-into-text` never
-  applies the face (`ecb-merge-face-into-text-adds-face`).
+- `ecb-util.el`: **Done.** `ecb-some` now uses `cl-some` for a vector or
+  more than one sequence (`ecb-some-with-multiple-sequences`).
+  `ecb-merge-face` again merges the face with
+  `add-face-text-property` (`ecb-merge-face-into-text-adds-face`).
 - `ecb-common-browser.el`: `ecb-add-to-advice-set` validates the class after
   mutating the set, and the error message prints the literal symbol
   `advice-class` (`ecb-add-to-advice-set-rejects-illegal-class-without-mutating`);

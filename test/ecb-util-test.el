@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -70,10 +71,9 @@
   (should-not (ecb-some #'cl-evenp '(1 3 5))))
 
 (ert-deftest ecb-some-with-multiple-sequences ()
-  "KNOWN BUG: the multi-sequence branch of `ecb-some' calls `map', which
-does not exist in GNU Emacs (it is `cl-map').  No caller in ECB uses that
-branch today, so this is latent.  Remove :expected-result once fixed."
-  :expected-result :failed
+  "PREDICATE can be applied across several sequences, or to a vector.
+Regression test: that branch called `map', which is not a GNU Emacs
+function."
   (should (ecb-some #'< '(1 2) '(2 3)))
   (should (ecb-some #'identity [nil t])))
 
@@ -308,11 +308,9 @@ branch today, so this is latent.  Remove :expected-result once fixed."
   (should-not (ecb-merge-face-into-text nil 'bold)))
 
 (ert-deftest ecb-merge-face-into-text-adds-face ()
-  "KNOWN REGRESSION: commit e147547 reduced `ecb-merge-face' to a no-op
-while stripping XEmacs code, so bucket/tag/VC faces are no longer applied
-to tree-buffer text.  Remove :expected-result once the GNU Emacs branch
-(`alter-text-property' or `add-face-text-property') is restored."
-  :expected-result :failed
+  "FACE is merged onto TEXT, in front of a face already there.
+Regression test: stripping the XEmacs branch of `ecb-merge-face' left
+the function returning TEXT unchanged."
   (let ((s (ecb-merge-face-into-text (copy-sequence "hello") 'bold)))
     (should (memq 'bold (let ((f (get-text-property 0 'face s)))
                           (if (listp f) f (list f))))))
