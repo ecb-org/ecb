@@ -526,7 +526,10 @@ Return NODE."
       ;; not, but imenu will do this sometimes - e.g. with cperl) then we do not
       ;; regrouping with the speedbar-methods of
       ;; `speedbar-tag-hierarchy-method'!
-      (when (dolist (tag tag-list t)
+      ;; `cl-return' needs the block `cl-dolist' establishes. A plain
+      ;; `dolist' lets the throw escape, so a grouped imenu index aborts
+      ;; the caller and the methods buffer stays empty.
+      (when (cl-dolist (tag tag-list t)
               (if (or (speedbar-generic-list-positioned-group-p tag)
                       (speedbar-generic-list-group-p tag))
                   (cl-return nil)))
