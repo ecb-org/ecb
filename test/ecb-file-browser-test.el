@@ -2,6 +2,7 @@
 
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -76,11 +77,9 @@ only the option is consulted."
       (should-not (ecb-check-directory-for-caching proj 500)))))
 
 (ert-deftest ecb-cache-directory-contents-not-accepts-regexp-list ()
-  "KNOWN BUG: `ecb-cache-directory-contents-not' is declared as a plain list
-of regexps (see its :type), but `ecb-check-directory-for-caching' calls
-`car' on every element, so any customized value signals
-wrong-type-argument."
-  :expected-result :failed
+  "A list of regexp strings excludes matching directories from the cache.
+Regression test: each element was passed to `car', which signals on a
+string."
   (ecb-test-with-temp-project proj
     (let ((ecb-cache-directory-contents '((".*" . 0)))
           (ecb-cache-directory-contents-not '("project-a$")))
@@ -524,11 +523,9 @@ according to `ecb-add-path-for-not-matching-files'."
                        '("alpha.el" "beta.el" "gamma.c")))))))
 
 (ert-deftest ecb-history-unsorted-is-most-recent-first ()
-  "KNOWN BUG: `ecb-history-sort-method' nil promises the most recently used
-buffers on top, but `ecb-add-buffers-to-history-new' calls
-`(reverse (buffer-list))' -- `buffer-list' is already most-recent-first, so
-the history ends up least-recent-first."
-  :expected-result :failed
+  "With no history sort, the most recently used buffer is on top.
+Regression test: the history reversed `buffer-list', which is already
+most-recent-first."
   (ecb-test-with-ecb proj
     (find-file (expand-file-name "src/beta.el" proj))
     (find-file (expand-file-name "src/gamma.c" proj))

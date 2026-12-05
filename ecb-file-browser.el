@@ -6,7 +6,9 @@
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
 
@@ -1872,10 +1874,13 @@ representing PATH."
 related threshold."
   (and (not (catch 'exit
               (dolist (elem ecb-cache-directory-contents-not)
-                (let ((case-fold-search t))
+                (let ((regexp (if (consp elem) (car elem) elem))
+                      (case-fold-search t))
                   (save-match-data
-                    (if (string-match (car elem) dir)
-                        (throw 'exit (car elem))))
+                    ;; The option is a list of regexps. Older values used a
+                    ;; cons, so `car' is still accepted.
+                    (if (and (stringp regexp) (string-match regexp dir))
+                        (throw 'exit regexp)))
                   nil))))
        (catch 'exit
          (dolist (elem ecb-cache-directory-contents)
@@ -2527,9 +2532,9 @@ Returns t if the current history filter has been applied otherwise nil."
                                              indirect-buffer-base)
                                        nil)
                                    (cons (buffer-name buf) file-name))))))
-                        ;; we call reverse to get the most recently used
-                        ;; buffers first; usefull when no sorting takes place
-                        (reverse (buffer-list)))))
+                        ;; `buffer-list' is already most-recent-first, which
+                        ;; is the order `ecb-history-sort-method' nil promises.
+                        (buffer-list))))
          (additonal-dead-history-buffer-alist
           (if no-dead-buffers
               nil
