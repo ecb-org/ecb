@@ -82,6 +82,15 @@
   ;; to avoid compiler grips
   (require 'cl-lib))
 
+;; Speedbar's list shapes have predicates but no `cl-deftype'. The
+;; non-semantic tree's `cl-typecase' uses the predicate names.
+(cl-deftype speedbar-generic-list-tag ()
+  '(satisfies speedbar-generic-list-tag-p))
+(cl-deftype speedbar-generic-list-group ()
+  '(satisfies speedbar-generic-list-group-p))
+(cl-deftype speedbar-generic-list-positioned-group ()
+  '(satisfies speedbar-generic-list-positioned-group-p))
+
 
 ;; imenu
 (defvar imenu--rescan-item)
