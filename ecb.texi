@@ -4,9 +4,12 @@
 @c                           Klaus Berndl,
 @c                           Kevin A. Burton,
 @c                           Free Software Foundation, Inc.
+@c Copyright (C) 2026 Ryan Ware
 
 @c Author: Klaus Berndl <klaus.berndl@sdm.de>
-@c Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+@c         Ryan Ware <ware@opensourceware.me>
+@c Maintainer: Ryan Ware <ware@opensourceware.me>
+@c Assisted-by: Grok:grok-4.7
 @c Keywords: browser, code, programming, tools
 @c Created: 2001
 
@@ -13788,21 +13791,23 @@ powerful advice-backbone which allows defining sets of adviced
 functions whereas a set means, that all advices of a certain set are
 always enabled or disabled together.
 
-For this ECB contains four macros:
+For this ECB contains these macros and one function:
 
 @itemize @minus
 @item @code{defecb-advice-set}
-@item @code{defecb-advice}
+@item @code{ecb-add-to-advice-set}
 @item @code{ecb-with-original-adviced-function-set}
 @item @code{ecb-with-ecb-advice} (for this one see below)
 @end itemize
 
-For a detailed explanation of each macro read the documentation with
+For a detailed explanation of each one read the documentation with
 @code{describe-function}!
 
-An advice in ECB must not being defined by @code{defadvice} but only
-with @code{defecb-advice} which in turn needs a previously defined
-advice-set defined by @code{defecb-advice-set}.
+An advice in ECB must not being defined by @code{defadvice} or
+@code{advice-add} on its own. Register a named function with
+@code{ecb-add-to-advice-set}, which in turn needs a previously defined
+advice-set defined by @code{defecb-advice-set}. The class is one of
+@code{:before}, @code{:after}, or @code{:around}.
 
 So ECB has always full control of all advices. For example ECB
 automatically disables all advices of all advice-sets at load-time of
@@ -15234,13 +15239,15 @@ If this is true then you you can add the following code to your
 
 @example
 @group
-(defecb-advice XXX before ecb-compatibility-advices
+(defun ecb-my-advice-xxx (&rest _args)
   "Ensures `XXX' works well when called from another window
 as an edit-window. Does nothing if called in another frame
 as the `ecb-frame'."
   (when (equal (selected-frame) ecb-frame)
     (unless (ecb-point-in-edit-window)
       (ecb-select-edit-window))))
+(ecb-add-to-advice-set 'XXX :before 'ecb-my-advice-xxx
+                       'ecb-compatibility-advices)
 @end group
 @end example
 
@@ -15250,11 +15257,13 @@ window is not an edit-window. It does nothing if called for another
 frame as the ecb-frame.
 
 @strong{Please note}: You have to define such compatibility advices exactly as
-demonstrated in the example above, i.e. you must use the macro
-@code{defecb-advice} and you have to use the advice-set
-@code{ecb-compatibility-advices} (see the documentation of this macro)! The
-advice-class is not necessary @code{before}, it can be @code{after} or
-@code{around} too. Never use @code{defadvice} for ECB-advices!
+demonstrated in the example above, i.e. you must register the function
+with @code{ecb-add-to-advice-set} and you have to use the advice-set
+@code{ecb-compatibility-advices}! The advice-class is not necessary
+@code{:before}, it can be @code{:after} or @code{:around} too. Never use
+@code{advice-add} or @code{defadvice} directly for ECB-advices! If ECB is
+already active, enable the new advice with @code{ecb-enable-advices};
+otherwise ECB enables the set the next time it is activated.
 
 If such an advice solves the problem then please send a note with the
 solution to the ECB-mailing-list or direct to the ECB-maintainer so

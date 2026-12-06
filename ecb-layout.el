@@ -1611,7 +1611,7 @@ for current layout."
    (if (and ecb-minor-mode
             (equal (selected-frame) ecb-frame)
             (not (ecb-windows-all-hidden))
-            ;; See comment of defecb-advice for mouse-drag-mode-line
+            ;; Same window-fix check as `ecb-advice-mouse-drag-mode-line'.
             (ecb-get-window-fix-type ecb-layout-name)
             (member (selected-window) (ecb-canonical-ecb-windows-list)))
        (ecb-do-with-unfixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))

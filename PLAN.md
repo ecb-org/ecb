@@ -283,17 +283,16 @@ Rendering layer, uses a real buffer in batch:
 #### `ecb-common-browser.el` (P1)
 
 - Advice-set machinery (**the gate for step 4**):
-  `defecb-advice-set`, `defecb-advice` (legacy), `ecb-add-to-advice-set`
-  (new), `ecb-enable-advices`, `ecb-disable-advices`,
-  `ecb-with-original-adviced-function-set`, `ecb-with-ecb-advice`,
-  permanent sets, `ecb-always-disabled-advices` refusal to enable, nested
-  `with-original` calls (the "outmost-caller" bookkeeping). Assert via
-  `advice-member-p` / `ad-is-active` rather than parsing messages.
+  `defecb-advice-set`, `ecb-add-to-advice-set`, `ecb-enable-advices`,
+  `ecb-disable-advices`, `ecb-with-original-adviced-function-set`,
+  `ecb-with-ecb-advice`, permanent sets, `ecb-always-disabled-advices`
+  refusal to enable, nested `with-original` calls (the "outmost-caller"
+  bookkeeping). Assert via `advice-member-p` rather than parsing messages.
 - Error cases: unknown advice set, illegal advice class (must *not* mutate
-  the set before erroring — currently it does).
-- Mixed-format sets: a set containing both a legacy `(fn . class)` entry and
-  a new `(fn :class advice-fn)` entry enables/disables both. This is what
-  keeps step 4 safe while it is half done.
+  the set before erroring), and a bare class symbol passed to
+  `ecb-enable-ecb-advice`.
+- Entries are proper lists `(fn :class advice-fn)`. The old `(fn . class)`
+  form went away with `defecb-advice`.
 - `ecb-fix-filename` lives here too; see above.
 - Buffer registry: `defecb-tree-buffer-creator`, `ecb-ecb-buffer-registry-*`
   (name lookup, set-fcn lookup, tree-buffer-p), `ecb-buffer-is-ecb-buffer-of-current-layout-p`.
@@ -447,7 +446,8 @@ Everything runs in the batch frame (80x24; override with
 
 - Port each `LOC-n` block of the existing script into an `ert-deftest` that
   asserts the sequence of calls via a recording list instead of `message`.
-  Keep the legacy transcript test until step 4 is complete, then delete it.
+  The original script was deleted in Step 4. The scenario lives in
+  `test/ecb-advice-scenario-test.el`.
 
 #### `ecb-semantic-wrapper.el`, `ecb-semantic.el`, `ecb-cedet-wrapper.el` (P2)
 
@@ -601,8 +601,8 @@ Follow-ups once the first run is green:
   31 `all` regression shows that new builtins can break ECB silently, and a
   snapshot job would have caught it months earlier.
 - `ecb-advice-test.el` was removed from `ecb_LISP_EL` in `ecb-makedef.mk`
-  because its scenario now lives in `test/ecb-advice-scenario-test.el`; the
-  file itself can be deleted in step 6.
+  because its scenario now lives in `test/ecb-advice-scenario-test.el`. The
+  file itself was deleted in Step 4.
 
 ## Step 2: Fix the known-bug tests, part 1 (user-visible breakages)
 
@@ -752,13 +752,14 @@ Finishing this step closes the ledger from Step 0.
   The class is checked before the set changes, the error prints the class
   value, and enabling does not print "Advice enable" (Step 3).
   Registration no longer reports a `calling` debug event
-  (`ecb-add-to-advice-set-does-not-report-a-call`). `defecb-advice` still
-  reports `calling` when the advice runs.
+  (`ecb-add-to-advice-set-does-not-report-a-call`). Nothing reports
+  `calling` automatically; `ecb-advices-debug-error` still logs it when a
+  caller asks.
 - Convert the remaining ~70 `defadvice` forms to named functions plus
   `ecb-add-to-advice-set`, in this order: `ecb-compatibility.el` (**Done.**
   Each advised command is a named function. `ecb-with-ecb-advice` enables
-  either a legacy entry or an `ecb-add-to-advice-set` entry, which
-  `one-window-p` needs. Gate: `test/ecb-compatibility-test.el`.),
+  an `ecb-add-to-advice-set` entry, which `one-window-p` needs. Gate:
+  `test/ecb-compatibility-test.el`.),
   `ecb-speedbar.el` (**Done.** The five speedbar and dframe advices are
   named functions. Gate: the speedbar-advice tests in
   `test/ecb-misc-modules-test.el`.),
@@ -782,13 +783,14 @@ Finishing this step closes the ledger from Step 0.
   an argument or read the return value. `walk-windows` stays on
   `ecb-always-disabled-advices`. Gate: the layout-advice tests in
   `test/ecb-layout-test.el`.).
-- `ecb-with-original-adviced-function-set` and `ecb-with-ecb-advice` must
-  keep handling both entry formats until the last file is converted; the
-  mixed-format test from step 0 is the gate.
-- Then delete `defecb-advice` and the legacy branch of `ecb-enable-ecb-advice`.
-  `ecb-advice-test.el` is already ported (`test/ecb-advice-scenario-test.el`
-  replays Klaus Berndl's manual scenario and asserts the exact event order);
-  the original file can be deleted at that point.
+- `ecb-with-original-adviced-function-set` and `ecb-with-ecb-advice`
+  accept only `ecb-add-to-advice-set` entries. **Done.** `defecb-advice`
+  and the `ad-enable-advice` branch of `ecb-enable-ecb-advice` are gone.
+  A bare class symbol is an error
+  (`ecb-enable-ecb-advice-rejects-a-bare-class`). The scenario test's
+  advices are named functions and the event order is unchanged. Gate:
+  `test/ecb-common-browser-test.el` and `test/ecb-advice-scenario-test.el`.
+  The original `ecb-advice-test.el` is deleted.
 - The suite gives this step real coverage: `ecb-test-advised-p` checks after
   every activation/deactivation, the advice-set registry tests, and the
   integration test that activates three times and asserts no advices or
@@ -816,8 +818,8 @@ Finishing this step closes the ledger from Step 0.
 ## Step 6: Repo hygiene
 
 - Delete `make.bat` (hardcoded to Emacs 22.3 and self-described as unusable),
-  `ecb2/` (unfinished `jn-*` rewrite), the obsolete `html/` site, and
-  `ecb-advice-test.el` (ported to `test/`); update `TODO` / `TODO.org`.
+  `ecb2/` (unfinished `jn-*` rewrite), and the obsolete `html/` site;
+  update `TODO` / `TODO.org`. `ecb-advice-test.el` was deleted in Step 4.
 - Decide the fate of `ecb-multiframe.el`: it is not required by `ecb.el`,
   redefines `ecb-deactivate-internal` to a no-op at load time, and its own
   header says deactivation is unsupported. Either remove it or move it to a
@@ -853,7 +855,7 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | Faces must not `:inherit` and also override attributes | `ecb-face.el` has 13 `:inherit` uses | Audit; split into pure-inherit faces, or drop the overrides |
 | Prefer `#'` for function references | Mixed | Mechanical pass with `package-lint`/`elisp-lint` guidance; do it per file in Step 5 |
 | No README/ChangeLog in the package | Recipe already excludes them | Keep; `ecb.texi` is fine (info files are the allowed exception) |
-| Recipe `:files` minimal | Includes `ecb2/` (unfinished rewrite) and would pick up `ecb-advice-test.el`, `ecb-examples.el` | After Step 6 removes `ecb2/` and `ecb-advice-test.el`, open a MELPA PR updating the recipe to `("*.el" "ecb-images" "ecb.texi")` minus examples, and confirm the texi still builds to info in the sandbox |
+| Recipe `:files` minimal | Includes `ecb2/` (unfinished rewrite) and would pick up `ecb-examples.el`. `ecb-advice-test.el` was removed in Step 4 | After Step 6 removes `ecb2/`, open a MELPA PR updating the recipe to `("*.el" "ecb-images" "ecb.texi")` minus examples, and confirm the texi still builds to info in the sandbox |
 | Tagged release for MELPA stable (`version-to-list`-compatible tag) | `v2.52` exists; nothing since | Tag `v2.53` when Steps 2-3 are merged (bug-fix release), then follow with tags per step |
 | Official repository, active maintainer, 1 month public history | Satisfied; recipe should point at the canonical repo, not a fork | Confirm the `:repo` in the recipe is the repo you consider canonical; fix in the same recipe PR if not |
 | AI policy: human first reviewer, `Assisted-by:` lines | `test/` files have the line; no shipped file has AI-generated code yet | Enforced per PR (see the policy note at the top). MELPA's stance on AI-generated *packages* is under review; disclosure and first-reviewer-is-human apply to every AI-assisted change, whatever its size |

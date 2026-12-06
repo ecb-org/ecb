@@ -651,7 +651,7 @@ ECB. This variable is only set by `defecb-advice-set'.
 DO NOT CHANGE THIS!")
 
 (defvar ecb-adviced-functions nil
-  "A list of all advices defined with `defecb-advice'.
+  "A list of all advices registered with `ecb-add-to-advice-set'.
 This list is the set union of the values of all function-sets of
 `ecb-adviced-function-sets'.
 
@@ -688,8 +688,8 @@ This defines a variable which will contain adviced functions defined by
 Before defining a new advice-set it's recommended to take a look at the value
 of `ecb-adviced-function-sets' if there is already a suitable advice-set.
 
-IMPORTANT: Each advice in ECB must be defined by `defecb-advice' and must
-belong to an advice-set previously defined by `defecb-advice-set'!
+IMPORTANT: Each advice in ECB must be registered with `ecb-add-to-advice-set'
+and must belong to an advice-set previously defined by `defecb-advice-set'!
 
 All advice-sets of ECB will be automatically(!) disabled at load-time of the
 ecb-library and at deactivation-time of ECB. But: Enabling of a certain
@@ -738,53 +738,10 @@ Do not quote ADVICE-CLASS."
     (add-to-list advice-set fun-class-sym)
     (add-to-list 'ecb-adviced-functions fun-class-sym)))
 
-
-(defmacro defecb-advice (adviced-function advice-class advice-set advice-docstring &rest body)
-  "Defines an advice for ADVICED-FUNCTION with ADVICE-CLASS for ADVICE-SET.
-ADVICED-FUNCTION must be an advicable object (e.g. a function, a subr
-etc...). ADVICE-CLASS must be one of around, after or before. ADVICE-SET must
-ba an advice-set previously defined by `defecb-advice-set'. ADVICE-DOCSTRING
-ist the docstring for the advice. BODY is the program-code for the advice as
-it would be written with `defadvice'.
-
-Do not quote ADVICED-FUNCTION, ADVICE-CLASS and ADVICE-SET.
-
-Example:
-
-(defecb-advice delete-frame around ecb-layout-basic-adviced-functions
-  \"If FRAME is equal to the ECB frame then...\"
-  (let ((frame (or (ad-get-arg 0) (selected-frame))))
-    (if (and ecb-minor-mode
-             (equal frame ecb-frame))
-        (when (ecb-confirm \"Attempt to delete the ECB-frame....Proceed? \")
-	  (ecb-deactivate-internal)
-	  ad-do-it)
-      ad-do-it)))"
-  `(progn
-     (if (assoc (quote ,advice-set) ecb-adviced-function-sets)
-         (add-to-list (quote ,advice-set)
-                      (cons (quote ,adviced-function) (quote ,advice-class)))
-       (error "The advice-set %s does not exist!"
-              (symbol-name (quote ,advice-set))))
-     (if (not (member (quote ,advice-class)
-                      '(around after before)))
-         (error "The advice-class %s is not allowed - only around, after and before!"
-                (symbol-name (quote ,advice-class))))
-     (add-to-list 'ecb-adviced-functions (cons (quote ,adviced-function) (quote ,advice-class)))
-     (eval-and-compile
-       (defadvice ,adviced-function (,advice-class ecb)
-         ,advice-docstring
-         (ecb-advices-debug-error (quote ,adviced-function)
-                                  (quote ,advice-class)
-                                  'calling)
-         ,@body))))
-
-(put 'defecb-advice 'lisp-indent-function 3)
-
 (defun ecb-enable-ecb-advice2 (func-sym ad-class ad-func arg)
   "If ARG is greater or equal zero then enable the adviced version of
 FUNC-SYM. Otherwise disable the adviced version. The advice must be
-defined with class ADVICE-CLASS by `defecb-advice'.
+registered with AD-CLASS by `ecb-add-to-advice-set'.
 
 IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
 `ecb-disable-advices' or `ecb-with-original-adviced-function-set'!."
@@ -799,27 +756,18 @@ IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
 
 (defun ecb-enable-ecb-advice (function-symbol advice-class arg)
   "If ARG is greater or equal zero then enable the adviced version of
-FUNCTION-SYMBOL. Otherwise disable the adviced version. The advice must be
-defined with class ADVICE-CLASS by `defecb-advice'.
+FUNCTION-SYMBOL. Otherwise disable the adviced version. ADVICE-CLASS is
+the cdr of an `ecb-add-to-advice-set' entry, \(:CLASS ADVICE-FUNCTION).
 
 IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
 `ecb-disable-advices' or `ecb-with-original-adviced-function-set'!."
-
-  (if (and (listp advice-class)
-           (string-prefix-p ":" (symbol-name (car advice-class))))
-      (let ((ad-class) (ad-func))
-        (setq ad-class (car advice-class))
-        (setq ad-func  (nth 1 advice-class))
-        (ecb-enable-ecb-advice2 function-symbol ad-class ad-func arg))
-
-     (if (< arg 0)
-        (progn
-          (ad-disable-advice function-symbol advice-class 'ecb)
-          (ad-activate function-symbol)
-          (ecb-advices-debug-error function-symbol advice-class 'disabling))
-      (ad-enable-advice function-symbol advice-class 'ecb)
-      (ad-activate function-symbol)
-      (ecb-advices-debug-error function-symbol advice-class 'enabling))))
+  (unless (and (consp advice-class)
+               (keywordp (car advice-class))
+               (symbolp (nth 1 advice-class)))
+    (error "The advice entry %s is not an ecb-add-to-advice-set entry!"
+           advice-class))
+  (ecb-enable-ecb-advice2 function-symbol (car advice-class)
+                          (nth 1 advice-class) arg))
 
 
 (defun ecb-enable-advices (adviced-function-set-var)
@@ -870,28 +818,23 @@ be disabled regardless if permanent or not."
 
 (defun ecb-registered-advice-spec (function-symbol advice-class advice-set)
   "Return how to enable FUNCTION-SYMBOL's ADVICE-CLASS advice in ADVICE-SET.
-ADVICE-CLASS is a bare symbol such as `around'. A legacy `defecb-advice'
-entry yields that symbol. An `ecb-add-to-advice-set' entry yields
-\(:around ADVICE-FUNCTION). Return nil when nothing is registered."
+ADVICE-CLASS is a bare symbol such as `around'. The return value is
+\(:around ADVICE-FUNCTION), or nil when nothing is registered."
   (let ((keyword (intern (concat ":" (symbol-name advice-class)))))
     (catch 'found
       (dolist (elem (and (boundp advice-set) (symbol-value advice-set)))
-        (cond ((equal elem (cons function-symbol advice-class))
-               (throw 'found advice-class))
-              ;; A legacy entry is a dotted pair, so `nth' on it signals.
-              ;; Only a proper list can be an `ecb-add-to-advice-set' entry.
-              ((and (consp elem)
-                    (consp (cdr elem))
-                    (eq (car elem) function-symbol)
-                    (eq (nth 1 elem) keyword))
-               (throw 'found (cdr elem))))))))
+        (when (and (consp elem)
+                   (consp (cdr elem))
+                   (eq (car elem) function-symbol)
+                   (eq (nth 1 elem) keyword))
+          (throw 'found (cdr elem)))))))
 
 ;; for the outmost-caller-stuff see ecb-with-original-adviced-function-set
 (defmacro ecb-with-ecb-advice (function-symbol advice-class &rest body)
   "Evaluates BODY with the adviced version of FUNCTION-SYMBOL. The advice must
-be defined by `defecb-advice' or `ecb-add-to-advice-set' with class
-ADVICE-CLASS for the advice-set `ecb-always-disabled-advices'. Otherwise an
-error occurs. The advice is only active during BODY.
+be registered by `ecb-add-to-advice-set' with class ADVICE-CLASS for the
+advice-set `ecb-always-disabled-advices'. Otherwise an error occurs. The
+advice is only active during BODY.
 
 BODY is protected by `unwind-protect' so in each case the advice
 will be disabled after finishing this macro unless it is nested
@@ -906,7 +849,7 @@ Returns the value of BODY.
 Example where this macro is used for `walk-windows' within another advice:
 
 (ecb-with-ecb-advice 'walk-windows 'around
-   ad-do-it)"
+  (walk-windows proc))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p"))
         (advice-spec (make-symbol "advice-spec")))
     ;; we have to check if we are the outmost-caller of this macro for this
@@ -955,8 +898,8 @@ disabled after finishing. So full BODY is guaranted being evaluated with
 disabled advices of ADVICED-FUNCTION-SET-VAR.
 
 ADVICED-FUNCTION-SET-VAR must be defined by `defecb-advice-set' and all
-advices of this set must be defined by `defecb-advice'. Otherwise an error
-occurs.
+advices of this set must be registered with `ecb-add-to-advice-set'.
+Otherwise an error occurs.
 
 Example:
 
