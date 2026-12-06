@@ -45,10 +45,8 @@
 ;;; Code:
 
 (eval-when-compile
-  (require 'silentcomp)
   (require 'cl-lib))
 
-(silentcomp-defun comint-check-proc)
 
 (require 'ecb-util)
 ;; `defecb-autocontrol/sync-function' is defined here. A fresh native-compile
@@ -311,6 +309,6 @@ compilation buffers see `ecb-compilation-buffer-p'."
       (error nil)))))
 
 
-(silentcomp-provide 'ecb-compilation)
+(provide 'ecb-compilation)
 
 ;;; ecb-compilation.el ends here

@@ -43,30 +43,16 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (eval-when-compile
   ;; to avoid compiler grips
   (require 'cl-lib))
 
 ;; Emacs
-(silentcomp-defvar header-line-format)
-(silentcomp-defvar message-log-max)
-(silentcomp-defvar message-truncate-lines)
-(silentcomp-defun posn-window)
-(silentcomp-defun window-fringes)
-(silentcomp-defun frame-parameter)
-(silentcomp-defun frame-char-width)
-(silentcomp-defun event-start)
-(silentcomp-defun posn-point)
-(silentcomp-defun event-basic-type)
-(silentcomp-defun display-images-p)
-(silentcomp-defun image-type-available-p)
-(silentcomp-defun count-screen-lines)
-(silentcomp-defun tmm-prompt)
-(silentcomp-defun font-lock-add-keywords)
-(silentcomp-defvar cursor-in-non-selected-windows)
+(defvar header-line-format)
+(defvar message-log-max)
+(defvar message-truncate-lines)
+(defvar cursor-in-non-selected-windows)
 
 ;; miscellaneous differences
 
@@ -3272,6 +3258,6 @@ tree-buffer-name is not alive or if it is not a tree-buffer created with
   )
 
 
-(silentcomp-provide 'tree-buffer)
+(provide 'tree-buffer)
 
 ;;; tree-buffer.el ends here

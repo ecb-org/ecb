@@ -39,12 +39,10 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 
-(silentcomp-defvar ecb-tod-cursor)
+(defvar ecb-tod-cursor)
 
 (defcustom ecb-tip-of-the-day t
   "*Show tip of the day at start time of ECB."
@@ -147,6 +145,6 @@
                         (1+ cursor)
                       0)))))
 
-(silentcomp-provide 'ecb-tod)
+(provide 'ecb-tod)
 
 ;; ecb-tod.el ends here

@@ -859,9 +859,12 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   is `beginning-of-line`. `view-mode-disable` is `(view-mode -1)`.
   `ecb-custom-file` reads the variable `custom-file`. `ecb-function-at-point`
   and the Tramp and ange-ftp paths stay.
-- Each removal lets a `silentcomp-defun` go, which lets the byte-compiler
-  start reporting real missing functions. Goal: `silentcomp.el` shrinks to
-  near nothing.
+- Drop `silentcomp`. **Done.** Every `silentcomp-defun` is gone, so the
+  byte compiler reports calls that live in another file or an optional
+  package. Each `silentcomp-defvar` is a bare `defvar`, so a `let` of that
+  name stays dynamic. `silentcomp-provide` is `provide`. `silentcomp.el`
+  is deleted. The `declare-function` list below is what silences the
+  reports for calls that stay.
 - Calls that stay get `declare-function`, because the callee is real and
   lives in another file or an optional package.
   - Another ECB file: `ecb-activate` and `ecb-deactivate` in
@@ -952,7 +955,7 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | `package.el` metadata in the main file | `ecb.el` has `Author`, `Maintainer` (Klaus Berndl, inactive since 2009), `Keywords`, `Created`; **no `Version`, `Package-Requires`, or `URL`** | Add `;; Version: 2.53` (next release), `;; Package-Requires: ((emacs "29.1"))`, `;; URL: https://github.com/ecb-org/ecb`; set `Maintainer:` to the current maintainer; keep the original authors. Remove the stray `Version: 1.0.0` headers from `ecb-buffertab.el` and `ecb-multiframe.el` |
 | `-*- lexical-binding: t -*-` in every file | 3 of 33 shipped files; `ecb.el` explicitly says `lexical-binding: nil` | Step 5 |
 | Byte-compiles cleanly | 0 errors, 116 warnings | Step 5; then flip the lint job to blocking |
-| `package-lint` clean | Not yet run; expect findings for: multiple symbol prefixes (`tree-buffer-`, `silentcomp-` alongside `ecb-`), `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` and `silentcomp.el` are the hard cases: either document them as separate internal libraries (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases |
+| `package-lint` clean | Not yet run; expect findings for: the `tree-buffer-` prefix alongside `ecb-`, `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` is the hard case: either document it as a separate internal library (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases. `silentcomp.el` is deleted |
 | `checkdoc` clean | Not yet run; expect many docstring findings in a 2000-era codebase | Run per file as part of Step 5's file-by-file pass; fix the first-line and argument-case rules, leave prose alone |
 | Faces must not `:inherit` and also override attributes | `ecb-face.el` has 13 `:inherit` uses | Audit; split into pure-inherit faces, or drop the overrides |
 | Prefer `#'` for function references | Mixed | Mechanical pass with `package-lint`/`elisp-lint` guidance; do it per file in Step 5 |

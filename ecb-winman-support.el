@@ -97,8 +97,6 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 (require 'ecb-common-browser)
@@ -110,7 +108,7 @@
 (defvar ecb-frame)
 (defvar ecb-split-edit-window-after-start)
 
-(silentcomp-defvar escreen-current-screen-number)
+(defvar escreen-current-screen-number)
 
 (defgroup ecb-winman-support nil
   "Settings for supporting several window-managers.
@@ -334,6 +332,6 @@ ecb-frame. This advice is a permanent advice set!"
 (ecb-disable-advices 'ecb-winman-escreen-adviced-functions t)
 (ecb-disable-advices 'ecb-winman-not-supported-function-advices t)
 
-(silentcomp-provide 'ecb-winman-support)
+(provide 'ecb-winman-support)
 
 ;;; ecb-winman-support.el ends here

@@ -53,8 +53,6 @@
   ;; to avoid compiler grips
   (require 'cl-lib))
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (semanticdb-enable-gnu-global-databases 'python-mode t)
 (semanticdb-enable-gnu-global-databases 'perl-mode t)
@@ -63,17 +61,12 @@
 (semanticdb-enable-gnu-global-databases 'c-mode t)
 (semanticdb-enable-gnu-global-databases 'c++-mode t)
 
-(silentcomp-defun hs-minor-mode)
-(silentcomp-defun hs-show-block)
-(silentcomp-defun hs-hide-block)
-(silentcomp-defvar hs-minor-mode)
-(silentcomp-defvar hs-block-start-regexp)
-(silentcomp-defvar imenu--index-alist)
+(defvar hs-minor-mode)
+(defvar hs-block-start-regexp)
+(defvar imenu--index-alist)
 
-(silentcomp-defvar semantic-idle-scheduler-mode)
+(defvar semantic-idle-scheduler-mode)
 
-(silentcomp-defun ecb-get-tags-for-non-semantic-files)
-(silentcomp-defun ecb-create-non-semantic-tree)
 
 ;; Defined later in this file or in ecb.el and ecb-upgrade.el.
 (defvar ecb-methods-user-filter-alist)
@@ -4770,7 +4763,7 @@ Returns always the newly created indirect buffer."
 
 (ecb-disable-advices 'ecb-methods-browser-advices t)
 
-(silentcomp-provide 'ecb-method-browser)
+(provide 'ecb-method-browser)
 
 ;;; ecb-method-browser.el end here
 

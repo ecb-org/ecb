@@ -49,8 +49,6 @@
 (require 'loaddefs-gen)
 (require 'ecb-util)
 
-(eval-when-compile
-  (require 'silentcomp))
 
 
 (when (ecb-noninteractive)
@@ -85,6 +83,6 @@ Autoloads file name is defined in variable `ecb-autogen-file'."
     (loaddefs-generate "." ecb-autogen-file))
 
 
-(silentcomp-provide 'ecb-autogen)
+(provide 'ecb-autogen)
 
 ;;; ecb-autogen.el ends here

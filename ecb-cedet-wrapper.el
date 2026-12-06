@@ -2,12 +2,14 @@
 ;;; ecb-cedet-wrapper.el -- define wrappers for all cedet funcs/vars
 
 ;; Copyright (C) 2000 - 2015 Klaus Berndl,
-;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;;         Ryan Ware <ryan.r.ware@intel.com>
-;; Maintainer: Ryan Ware <ryan.r.ware@intel.com>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2009
 
@@ -41,8 +43,6 @@
 ;; In addition this file defines all requirements ECB needs of CEDET.
 
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (eval-when-compile
   ;; to avoid compiler grips
@@ -259,6 +259,6 @@ is loaded or the value of `cedet-version' at ECB-compilation time.")
 (dolist (f-elem  (append ecb--cedet-function-list ecb--semantic-format-function-list))
   (defalias (intern (concat "ecb--" (symbol-name f-elem))) f-elem))
 
-(silentcomp-provide 'ecb-cedet-wrapper)
+(provide 'ecb-cedet-wrapper)
 
 ;;; ecb-cedet-wrapper.el end here

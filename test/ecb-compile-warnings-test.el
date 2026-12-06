@@ -17,10 +17,9 @@
 ;;   warnings enabled.
 ;;
 ;; The test is `:expected-result :failed' until the remaining Step 5
-;; cleanups land (dead branches, `declare-function', `cl-deftype', and
-;; the docstring warnings) and Step 6 removes `ecb2/'. Remove the marker
-;; when both compiles are clean. An unexpected pass means the marker is
-;; stale.
+;; cleanups land (`declare-function', `cl-deftype', and the docstring
+;; warnings) and Step 6 removes `ecb2/'. Remove the marker when both
+;; compiles are clean. An unexpected pass means the marker is stale.
 
 ;;; Code:
 
@@ -46,7 +45,7 @@ generated `ecb-autoloads.el' is not part of the set."
   "Return the subset of RECIPE-FILES that `make ecb' compiles."
   (cl-remove-if-not
    (lambda (file)
-     (string-match-p "\\`\\(silentcomp\\|tree-buffer\\|ecb.*\\)\\.el\\'"
+     (string-match-p "\\`\\(tree-buffer\\|ecb.*\\)\\.el\\'"
                      (file-name-nondirectory file)))
    recipe-files))
 
