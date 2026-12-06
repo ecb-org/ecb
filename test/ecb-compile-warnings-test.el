@@ -16,11 +16,9 @@
 ;;   hides the warnings. This test byte-compiles the same files with
 ;;   warnings enabled.
 ;;
-;; The test is `:expected-result :failed' until Step 6 removes `ecb2/'
-;; and the remaining root warnings are gone: free variables, unused
-;; arguments, and one macro defined after its use. Remove the marker
-;; when both compiles are clean. An unexpected pass means the marker
-;; is stale.
+;; The test is `:expected-result :failed' until Step 6 removes `ecb2/'.
+;; Remove the marker when both compiles are clean. An unexpected pass
+;; means the marker is stale.
 
 ;;; Code:
 
@@ -145,10 +143,8 @@ The make compile is `ecb-byte-compile' of the root libraries. The MELPA
 compile is every root `*.el' plus `ecb2/'. Warnings are enabled, which
 `package--compile' does not do.
 
-Expected to fail until Step 6 removes `ecb2/' and the remaining
-root warnings are gone: free variables, unused arguments, and one
-macro defined after its use. Remove `:expected-result' when both
-compiles are clean."
+Expected to fail until Step 6 removes `ecb2/'. Remove
+`:expected-result' when both compiles are clean."
   :expected-result :failed
   (should (equal (ecb-compile-warnings-test-result) nil)))
 

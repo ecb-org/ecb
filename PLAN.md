@@ -898,9 +898,9 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   `byte-recompile-directory` of the MELPA set (root `*.el` plus
   `ecb2/`). `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
   fails on any error or warning and is `:expected-result :failed`
-  until Step 6 removes `ecb2/`. The root libraries still warn about
-  free variables, unused arguments, and one macro defined after its
-  use.
+  until Step 6 removes `ecb2/`. The root libraries no longer warn
+  about free variables, unused arguments, or a macro used before it
+  is defined.
   Remove the marker when that test passes.
 
 ## Step 6: Repo hygiene
