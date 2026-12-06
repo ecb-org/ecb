@@ -21,13 +21,17 @@ When adding that line, ensure the author list contains exactly one `Ryan Ware <w
 
 If the file has a `Maintainer:` line and it is not `Ryan Ware <ware@opensourceware.me>`, replace that line with `;; Maintainer: Ryan Ware <ware@opensourceware.me>`. Put that line above the `Assisted-by` line.
 
-If a file being changed has a Copyright statement and `Ryan Ware` is not its only copyright owner, leave that statement's years and holders as they are. Do not add `Ryan Ware` to that list, and do not change its year. Add a separate copyright line immediately after that statement, with no email address:
+If a file being changed has a Copyright statement and `Ryan Ware` is not its only copyright owner, do not change that statement's years. The years in the file are the years to keep. Do not look through git history for an older range, and do not restore one.
+
+If `Ryan Ware` is named on that shared statement, remove only that name. Leave every other holder as it is. Do not add `Ryan Ware` to a statement that names anyone else.
+
+Add a separate copyright line immediately after that statement, with no email address:
 
 ```
 ;; Copyright (C) 2026 Ryan Ware
 ```
 
-Replace 2026 with the current year. Use the same comment prefix as the file's existing copyright line. If that separate line is already present, do not add it again. If an earlier edit added `Ryan Ware` to the existing holder list or changed that statement's year, restore the original years and holders, then add the separate line.
+Replace 2026 with the current year. Use the same comment prefix as the file's existing copyright line. If that separate line is already present, do not add it again.
 
 If a file being changed has no Copyright statement, add one after the first line and before the `;; Author:` line. Use the current year and only `Ryan Ware` as the copyright owner, with no email address. Do not add the Free Software Foundation:
 
