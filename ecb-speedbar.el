@@ -237,24 +237,9 @@ speedbar-window is active, then select the edit-window."
 (ecb-add-to-advice-set 'speedbar-get-focus :around 'ecb-advice-speedbar-get-focus
                        'ecb-speedbar-adviced-functions)
 
-;; Klaus Berndl <klaus.berndl@sdm.de>: This implementation is done to make
-;; clear where the bug is fixed...a better impl. can be seen in
-;; tree-buffer-mouse-set-point (does the same but better code - IMHO).
 (defun ecb-advice-dframe-mouse-set-point (_orig-fun e)
-  "Fixes a bug in the original implementation: if clicked onto an image then
-the point was not set by `mouse-set-point'."
-  (if (and (fboundp 'event-over-glyph-p) (event-over-glyph-p e))
-      ;; We are in XEmacs, and clicked on a picture
-      (let ((ext (event-glyph-extent e)))
-        ;; This position is back inside the extent where the
-        ;; junk we pushed into the property list lives.
-        (if (extent-end-position ext)
-            (progn
-              (mouse-set-point e)
-              (goto-char (1- (extent-end-position ext))))
-          (mouse-set-point e)))
-    ;; We are not in XEmacs, OR we didn't click on a picture.
-    (mouse-set-point e)))
+  "Set point from the mouse event E."
+  (mouse-set-point e))
 
 (ecb-add-to-advice-set 'dframe-mouse-set-point :around
                        'ecb-advice-dframe-mouse-set-point

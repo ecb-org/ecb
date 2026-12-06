@@ -846,18 +846,19 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   the not-known-to-be-defined warnings that belong to the `declare-function`
   pass. `html/ecb-html.el` and `html/html-helper.el` are outside the package
   and still have no cookie.
-- Remove dead guarded branches for functions that no longer exist in Emacs:
-  `eieio-help-mode-augmentation-maybee` (`ecb-symboldef.el:297`),
-  `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path` (the
-  `ecb-remote-path` branch already prefers `tramp-file-name-localname`),
-  `set-face-parent`, XEmacs-only `modeline-map`, `vertical-divider-map`,
-  `function-at-point`, `event-glyph-extent`, and `extent-end-position`
-  (`ecb-advice-dframe-mouse-set-point`), and `efs-ftp-path`. Replace
-  obsolete `eshell-bol` (`ecb-eshell.el:286`) with `beginning-of-line`.
-  `view-mode-disable` in `ecb-compatibility.el` is gone; disable the mode
-  with `(view-mode -1)`. `ecb-custom-file` calls `(custom-file)`, and
-  `custom-file` is a variable, so the call never returns the file name.
-  Read the variable.
+- Remove dead guarded branches for functions that no longer exist in Emacs.
+  **Done.** The calls and the compiler stubs are gone:
+  `eieio-help-mode-augmentation-maybee`, `find-tag-internal`,
+  `vc-load-vc-hooks`, `tramp-file-name-path` (the local name is
+  `tramp-file-name-localname`), `set-face-parent` and the unused
+  `make-face`, `make-face-bold`, and `set-face-foreground` declarations
+  in `ecb-face.el`, XEmacs `modeline-map` and `vertical-divider-map`
+  (and the unread saved copies in `ecb-create-layout.el`),
+  `function-at-point`, the image-click branch of
+  `ecb-advice-dframe-mouse-set-point`, and `efs-ftp-path`. `eshell-bol`
+  is `beginning-of-line`. `view-mode-disable` is `(view-mode -1)`.
+  `ecb-custom-file` reads the variable `custom-file`. `ecb-function-at-point`
+  and the Tramp and ange-ftp paths stay.
 - Each removal lets a `silentcomp-defun` go, which lets the byte-compiler
   start reporting real missing functions. Goal: `silentcomp.el` shrinks to
   near nothing.

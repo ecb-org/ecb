@@ -44,11 +44,6 @@
 (eval-when-compile
   (require 'silentcomp))
 
-(silentcomp-defun set-face-parent)
-(silentcomp-defun make-face-bold)
-(silentcomp-defun make-face)
-(silentcomp-defun set-face-foreground)
-
 (defgroup ecb-face-options nil
   "Settings for all faces used in ECB."
   :group 'ecb

@@ -73,7 +73,9 @@
 (silentcomp-defun display-images-p)
 (silentcomp-defun count-screen-lines)
 
-(silentcomp-defun custom-file)
+;; `custom-file' is a variable in cus-edit.el. A bare defvar keeps the
+;; reference dynamic under lexical binding.
+(defvar custom-file)
 
 ;;; ----- Some constants -----------------------------------
 
@@ -187,12 +189,11 @@
 ;;; ----- Customize stuff ----------------------------------
 
 (defun ecb-custom-file ()
-  "Filename of that file which is used by Emacs to store the
-customize-options. If no custom-file can be computed or if Emacs reports an
-error \(e.g. GNU Emacs complains when calling `custom-file' and Emacs has been
-started with -q) nil is returned."
+  "Filename of the file Emacs uses to store customize options.
+Return nil if `custom-file' is nil or if reading it signals. Emacs
+leaves the variable nil when started with -q."
   (require 'cus-edit)
-  (ignore-errors (custom-file)))
+  (ignore-errors custom-file))
 
 (defun ecb-option-get-value (option &optional type)
   "Return the value of a customizable ECB-option OPTION with TYPE, where TYPE
