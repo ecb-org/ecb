@@ -801,21 +801,47 @@ Finishing this step closes the ledger from Step 0.
 
 ## Step 5: Lexical binding and dead code
 
+A MELPA install byte-compiles every shipped file and prints this step's
+warnings. The `ecb2/` lines marked `Error` are Step 6, not this one.
+
+- Fix the `ecb-key-map` setter before the lexical-binding pass. Its `:set`
+  lambda binds `keq-string` and assigns `key-string`, so the first
+  customization signals `void-variable`. The compiler warning is that
+  assignment. One name, and a test that setting the option builds the keymap.
 - Add `lexical-binding: t` to the 21 remaining files one at a time, fixing
-  free-variable warnings as they surface. `ecb-analyse.el` first: its
+  free-variable warnings as they surface (`ecb-minor-mode`, `ecb-version`,
+  `ecb-debug-mode`, `ecb-mode-map`, `ecb-all-options`, and
+  `ecb-activated-window-configuration` are defined in another file; declare
+  them, do not defvar a second value). `ecb-analyse.el` first: its
   `cl-defmethod` use is unsupported without it.
+- In that same per-file pass, fix the byte-compiler's docstring warnings:
+  a single quote used as an apostrophe or a quote mark (write it as an
+  escaped apostrophe, or as Emacs doc quoting), and the docstrings wider than 80
+  columns in `tree-buffer.el` (`tree-node-search-subtree-by-data`,
+  `tree-node-search-subtree-by-id`, `tree-buffer-create`). Leave the wording
+  alone. This is what makes "warnings as errors" possible; checkdoc's
+  prose nits stay in Step 7.
 - Remove dead guarded branches for functions that no longer exist in Emacs:
   `eieio-help-mode-augmentation-maybee` (`ecb-symboldef.el:297`),
   `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path`,
   `set-face-parent`, and XEmacs-only `modeline-map`, `vertical-divider-map`,
-  `function-at-point`. Replace obsolete `eshell-bol` (`ecb-eshell.el:286`)
-  with `beginning-of-line`.
+  `function-at-point`, `event-glyph-extent`, and `extent-end-position`
+  (`ecb-advice-dframe-mouse-set-point` in `ecb-speedbar.el`). Replace
+  obsolete `eshell-bol` (`ecb-eshell.el:286`) with `beginning-of-line`.
 - Each removal lets a `silentcomp-defun` go, which lets the byte-compiler
   start reporting real missing functions. Goal: `silentcomp.el` shrinks to
-  near nothing.
+  near nothing. Functions that stay because they live in an optional
+  library get `declare-function`: `winring-set-name` and
+  `winring-name-of-current` in `ecb-winman-support.el`. `ecb-deactivate`
+  is the same warning there and wants a `declare-function` too; that file
+  cannot require `ecb.el`.
 - Register `ecb--semantic-tag` with `cl-deftype` (or use `semantic-tag`
   directly) to remove the unknown-type warnings in `ecb-analyse.el` and
-  `ecb-method-browser.el`.
+  `ecb-method-browser.el`. `speedbar-generic-list-tag`,
+  `speedbar-generic-list-positioned-group`, and `speedbar-generic-list-group`
+  are not types either: speedbar defines `speedbar-generic-list-*-p`
+  predicates. `ecb-create-non-semantic-tree` should call those predicates
+  instead of naming them in `cl-typecase`.
 - Flip CI to treat warnings as errors.
 
 ## Step 6: Repo hygiene
@@ -823,6 +849,12 @@ Finishing this step closes the ledger from Step 0.
 - Delete `make.bat` (hardcoded to Emacs 22.3 and self-described as unusable),
   `ecb2/` (unfinished `jn-*` rewrite), and the obsolete `html/` site;
   update `TODO` / `TODO.org`. `ecb-advice-test.el` was deleted in Step 4.
+  Do not teach `ecb2/` to byte-compile. A MELPA install reports `Error`
+  there because `package.el` compiles each file with the package root on
+  `load-path` (`Cannot open load file` for `jn-tree-node`, `jn-utils`,
+  `jn-window`, `jn-tree-view`) and because `jn-window.el` calls `defmethod`
+  without `eieio`. Deleting the directory removes those errors. The recipe
+  change is the Step 7 row for `:files`.
 - Decide the fate of `ecb-multiframe.el`: it is not required by `ecb.el`,
   redefines `ecb-deactivate-internal` to a no-op at load time, and its own
   header says deactivation is unsupported. Either remove it or move it to a
@@ -854,7 +886,7 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | `-*- lexical-binding: t -*-` in every file | 3 of 33 shipped files; `ecb.el` explicitly says `lexical-binding: nil` | Step 5 |
 | Byte-compiles cleanly | 0 errors, 116 warnings | Step 5; then flip the lint job to blocking |
 | `package-lint` clean | Not yet run; expect findings for: multiple symbol prefixes (`tree-buffer-`, `silentcomp-` alongside `ecb-`), `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` and `silentcomp.el` are the hard cases: either document them as separate internal libraries (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases |
-| `checkdoc` clean | Not yet run; expect many docstring findings in a 2000-era codebase | Run per file as part of Step 5's file-by-file pass; fix the first-line and argument-case rules, leave prose alone |
+| `checkdoc` clean | Not yet run; expect many docstring findings in a 2000-era codebase | Run per file as part of Step 5's file-by-file pass; fix the first-line and argument-case rules, leave wording alone. The byte-compiler's unescaped-`'` and over-wide docstring warnings are fixed in Step 5, not here |
 | Faces must not `:inherit` and also override attributes | `ecb-face.el` has 13 `:inherit` uses | Audit; split into pure-inherit faces, or drop the overrides |
 | Prefer `#'` for function references | Mixed | Mechanical pass with `package-lint`/`elisp-lint` guidance; do it per file in Step 5 |
 | No README/ChangeLog in the package | Recipe already excludes them | Keep; `ecb.texi` is fine (info files are the allowed exception) |

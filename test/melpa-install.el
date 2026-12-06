@@ -15,9 +15,11 @@
 ;; `install' copies the files from the MELPA recipe
 ;; (https://github.com/melpa/melpa/blob/master/recipes/ecb:
 ;; "*.el", "ecb-images", "ecb2", "ecb.texi"), installs that directory
-;; with `package-install-file', and activates ECB in the same Emacs.
-;; That is the session in which package.el byte-compiles every library.
-;; `activate' loads only the installed package, as a restarted Emacs does.
+;; with `package-install-file', and calls `ecb-activate' in the same
+;; Emacs.  That is the session in which package.el byte-compiles every
+;; library.  `activate' loads only the installed package and calls
+;; `ecb-activate' again, as a restarted Emacs does.  Either command
+;; fails when basic setup or layout setup signals.
 ;;
 ;; PARENT is a temporary `user-emacs-directory'.  Nothing is written
 ;; under "~".
@@ -92,47 +94,26 @@ uses to find `ecb-pkg.el'."
     lib))
 
 (defun ecb-melpa-install-activate ()
-  "Activate the installed ECB.  Layout setup must not signal.
+  "Call `ecb-activate' the way a fresh MELPA install does.
+`ecb-source-path' stays nil.  Point is at the end of the installed
+`ecb.el', which is the large-buffer case that produced
+`args-out-of-range' during basic setup.  A signal from basic setup or
+layout setup fails this process.
 The option bindings are dynamic.  Declare them before `require' so this
 file's lexical binding does not capture the `setq'."
-  (defvar ecb-source-path)
   (defvar ecb-create-layout-file)
   (defvar ecb-tip-of-the-day-file)
-  (defvar ecb-compile-window-height)
-  (defvar ecb-compile-window-width)
-  (defvar ecb-layout-name)
   (defvar ecb-tip-of-the-day)
-  (defvar ecb-auto-compatibility-check)
-  (defvar ecb-version-check)
-  (defvar ecb-stealthy-tasks-delay)
-  (defvar ecb-basic-buffer-sync-delay)
-  (defvar ecb-highlight-tag-with-point-delay)
-  (defvar ecb-split-edit-window-after-start)
-  (defvar ecb-clear-caches-before-activate)
-  (defvar ecb-windows-width)
-  (defvar ecb-windows-height)
   (defvar ecb-minor-mode)
   (defvar ecb-version)
   (defvar ecb-autocontrol/sync-fcn-register)
   (let ((project (make-temp-file "ecb-melpa-project-" t)))
-    (setq ecb-source-path (list project)
-          ecb-create-layout-file (make-temp-file "ecb-melpa-layouts-")
+    ;; Keep writes out of "~".  Leave the activation options at their
+    ;; defaults, including a nil `ecb-source-path'.
+    (setq ecb-create-layout-file (make-temp-file "ecb-melpa-layouts-")
           ecb-tip-of-the-day-file (make-temp-file "ecb-melpa-tip-")
-          ecb-compile-window-height nil
-          ecb-compile-window-width 'frame
-          ecb-layout-name "left8"
-          ecb-tip-of-the-day nil
-          ecb-auto-compatibility-check nil
-          ecb-version-check nil
-          ecb-stealthy-tasks-delay 1000
-          ecb-basic-buffer-sync-delay nil
-          ecb-highlight-tag-with-point-delay nil
-          ecb-split-edit-window-after-start nil
-          ecb-clear-caches-before-activate t
-          ecb-windows-width 0.25
-          ecb-windows-height 0.33)
+          ecb-tip-of-the-day nil)
     (set-frame-size (selected-frame) 120 50)
-    (switch-to-buffer (get-buffer-create "*ecb-melpa-scratch*"))
     (setq default-directory (file-name-as-directory project))
     (require 'ecb)
     (let ((lib (ecb-melpa-install-assert-loaded-from-package)))
@@ -143,10 +124,12 @@ file's lexical binding does not capture the `setq'."
         (ecb-melpa-install-fail
          "Byte-compile registered the examples sync function before %s existed"
          'ecb-examples-bufferinfo-buffer-name))
+      (find-file (concat (file-name-sans-extension lib) ".el"))
+      (goto-char (point-max))
       (ecb-activate)
       (unless ecb-minor-mode
-        (ecb-melpa-install-fail "ECB did not stay active"))
-      (message "melpa-install: ECB %s active from %s on Emacs %s"
+        (ecb-melpa-install-fail "ecb-activate did not leave ECB active"))
+      (message "melpa-install: ecb-activate left ECB %s active from %s on Emacs %s"
                ecb-version lib emacs-version))))
 
 (let* ((args (cdr (member "--" command-line-args)))
