@@ -46,6 +46,8 @@
 (require 'ecb-util)
 (require 'ecb-layout)
 
+(declare-function ecb-set-symboldef-buffer "ecb-symboldef" ())
+
 ;; ========= Current available layouts ===============================
 
 ;; Here come all the index layout-functions:

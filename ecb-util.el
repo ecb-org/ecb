@@ -1215,6 +1215,9 @@ If string STR1 is greater, the value is a positive number N;
                 (t)))
       )))
 
+(declare-function ecb-compare-strings "ecb-util"
+                  (str1 start1 end1 str2 start2 end2 &optional ignore-case))
+
 (defsubst ecb-string= (str1 str2 &optional ignore-case)
   (let ((s1 (or (and (stringp str1) str1) (symbol-name str1)))
         (s2 (or (and (stringp str2) str2) (symbol-name str2))))

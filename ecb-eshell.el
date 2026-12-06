@@ -91,6 +91,10 @@
 
 (defvar eshell-buffer-name)
 
+(declare-function eshell/cd "em-dirs" (&rest args))
+(declare-function eshell-send-input "esh-mode"
+                  (&optional use-region queue-p no-newline))
+
 (defgroup ecb-eshell nil
   "Settings for eshell integration within the ECB."
   :group 'ecb

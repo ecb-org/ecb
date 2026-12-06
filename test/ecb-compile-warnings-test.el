@@ -17,9 +17,9 @@
 ;;   warnings enabled.
 ;;
 ;; The test is `:expected-result :failed' until the remaining Step 5
-;; cleanups land (`declare-function', `cl-deftype', and the docstring
-;; warnings) and Step 6 removes `ecb2/'. Remove the marker when both
-;; compiles are clean. An unexpected pass means the marker is stale.
+;; cleanups land (`cl-deftype' and the docstring warnings) and Step 6
+;; removes `ecb2/'. Remove the marker when both compiles are clean. An
+;; unexpected pass means the marker is stale.
 
 ;;; Code:
 
@@ -144,10 +144,10 @@ The make compile is `ecb-byte-compile' of the root libraries. The MELPA
 compile is every root `*.el' plus `ecb2/'. Warnings are enabled, which
 `package--compile' does not do.
 
-Expected to fail until the remaining Step 5 cleanups land: dead
-branches, `declare-function', `cl-deftype', and the docstring warnings.
-`ecb2/' stays in the MELPA set until Step 6 removes it. Remove
-`:expected-result' when both compiles are clean."
+Expected to fail until the remaining Step 5 cleanups land:
+`cl-deftype' and the docstring warnings. `ecb2/' stays in the MELPA
+set until Step 6 removes it. Remove `:expected-result' when both
+compiles are clean."
   :expected-result :failed
   (should (equal (ecb-compile-warnings-test-result) nil)))
 

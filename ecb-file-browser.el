@@ -58,6 +58,14 @@
 
 (defvar dired-directory)
 
+(declare-function tramp-tramp-file-p "tramp" (name))
+(declare-function tramp-dissect-file-name "tramp" (name &optional nodefault))
+(declare-function tramp-file-name-host "tramp" (vec))
+(declare-function tramp-file-name-localname "tramp" (vec))
+(declare-function ange-ftp-ftp-name "ange-ftp" (name))
+(declare-function ecb-jde-gen-class-buffer "ecb-jde" (dir filename))
+(declare-function ecb-customize-save-variable "ecb-upgrade" (option value))
+
 ;;====================================================
 ;; Customization
 ;;====================================================

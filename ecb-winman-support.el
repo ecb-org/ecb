@@ -110,6 +110,11 @@
 
 (defvar escreen-current-screen-number)
 
+(declare-function ecb-activate "ecb" ())
+(declare-function ecb-deactivate "ecb" ())
+(declare-function winring-name-of-current "winring" ())
+(declare-function winring-set-name "winring" (name))
+
 (defgroup ecb-winman-support nil
   "Settings for supporting several window-managers.
 Currently winring and escreen are supported."
