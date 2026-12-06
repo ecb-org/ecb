@@ -11,6 +11,7 @@
 ;;         Ryan Ware <ware@opensourceware.me>
 ;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2002
 
@@ -177,9 +178,9 @@ could slow down dramatically!"
 (defun ecb-speedbar-buffer-selected ()
   (equal (current-buffer) (ecb-buffer-obj ecb-speedbar-buffer-name)))
 
-(defecb-advice speedbar-click around ecb-speedbar-adviced-functions
+(defun ecb-advice-speedbar-click (orig-fun &rest args)
   "Makes the function compatible with ECB. If ECB is active and the window of
-`ecb-speedbar-buffer-name' is visible \(means a layouts uses the
+`ecb-speedbar-buffer-name' is visible (means a layouts uses the
 speedbar-integration) and the clicked node in speedbar is a file then the
 ECB-edit-window is selected at the end. So always the edit-window is selected
 after clicking onto a filename in the speedbar."
@@ -190,7 +191,7 @@ after clicking onto a filename in the speedbar."
   ;; file if a clicked directory contains any.
   (let ((item (and (fboundp 'speedbar-line-file)
                    (speedbar-line-file))))
-    ad-do-it
+    (apply orig-fun args)
     (if (and ecb-minor-mode
              (equal (selected-frame) ecb-frame)
              (window-live-p (get-buffer-window ecb-speedbar-buffer-name))
@@ -199,16 +200,24 @@ after clicking onto a filename in the speedbar."
                   (not (ecb-file-directory-p item))))
         (ecb-select-edit-window))))
 
+(ecb-add-to-advice-set 'speedbar-click :around 'ecb-advice-speedbar-click
+                       'ecb-speedbar-adviced-functions)
 
-(defecb-advice speedbar-frame-mode around ecb-speedbar-adviced-functions
+(defun ecb-advice-speedbar-frame-mode (orig-fun &rest args)
   "During running speedbar within ECB this command is disabled!"
+  ;; `called-interactively-p' with `interactive' is nil inside an nadvice
+  ;; function. `any' is non-nil when the command was invoked as a command
+  ;; and nil for a direct Lisp call, which is the split this advice needs.
   (if ecb-minor-mode
-      (when (called-interactively-p 'interactive)
+      (when (called-interactively-p 'any)
         (ecb-info-message "speedbar-frame-mode takes no effect when running within ECB!"))
-    ad-do-it))
+    (apply orig-fun args)))
 
+(ecb-add-to-advice-set 'speedbar-frame-mode :around
+                       'ecb-advice-speedbar-frame-mode
+                       'ecb-speedbar-adviced-functions)
 
-(defecb-advice speedbar-get-focus around ecb-speedbar-adviced-functions
+(defun ecb-advice-speedbar-get-focus (orig-fun &rest args)
   "During running speedbar within ECB this function behaves like follows:
 Change window focus to or from the ECB-speedbar-window. If the selected window
 is not speedbar-window, then the speedbar-window is selected. If the
@@ -217,12 +226,15 @@ speedbar-window is active, then select the edit-window."
       (if (ecb-speedbar-buffer-selected)
           (ecb-select-edit-window)
         (ecb-speedbar-select-speedbar-window))
-    ad-do-it))
+    (apply orig-fun args)))
+
+(ecb-add-to-advice-set 'speedbar-get-focus :around 'ecb-advice-speedbar-get-focus
+                       'ecb-speedbar-adviced-functions)
 
 ;; Klaus Berndl <klaus.berndl@sdm.de>: This implementation is done to make
 ;; clear where the bug is fixed...a better impl. can be seen in
 ;; tree-buffer-mouse-set-point (does the same but better code - IMHO).
-(defecb-advice dframe-mouse-set-point around ecb-speedbar-adviced-functions
+(defun ecb-advice-dframe-mouse-set-point (_orig-fun e)
   "Fixes a bug in the original implementation: if clicked onto an image then
 the point was not set by `mouse-set-point'."
   (if (and (fboundp 'event-over-glyph-p) (event-over-glyph-p e))
@@ -238,16 +250,24 @@ the point was not set by `mouse-set-point'."
     ;; We are not in XEmacs, OR we didn't click on a picture.
     (mouse-set-point e)))
 
+(ecb-add-to-advice-set 'dframe-mouse-set-point :around
+                       'ecb-advice-dframe-mouse-set-point
+                       'ecb-speedbar-adviced-functions)
+
 ;; Klaus Berndl <klaus.berndl@sdm.de>: we can not advice
 ;; speedbar-select-attached-frame because this is a defsubst and is therefore
 ;; inline compiled into all users of this function. So our advice would never
 ;; take effect. But dframe-select-attached-frame is a defun so we can advice
 ;; it!
-(defecb-advice dframe-select-attached-frame after ecb-speedbar-adviced-functions
+(defun ecb-advice-dframe-select-attached-frame (&rest _args)
   "Run `ecb-speedbar-dframe-select-attached-window' but only if
 `dframe-after-select-attached-frame-hook' is not available."
   (unless (boundp 'dframe-after-select-attached-frame-hook)
     (ecb-speedbar-dframe-select-attached-window)))
+
+(ecb-add-to-advice-set 'dframe-select-attached-frame :after
+                       'ecb-advice-dframe-select-attached-frame
+                       'ecb-speedbar-adviced-functions)
 
 (defun ecb-speedbar-dframe-select-attached-window ()
   (when (and ecb-last-edit-window-with-point

@@ -10,7 +10,8 @@
 ;;
 ;; Covers the modules that have little batch-testable surface of their
 ;; own: ecb-help, ecb-face, ecb-tod, ecb-speedbar (the non-semantic tag
-;; helpers), ecb-compatibility, ecb-winman-support, ecb-create-layout
+;; helpers and the speedbar-integration advices), ecb-compatibility,
+;; ecb-winman-support, ecb-create-layout
 ;; (pure helpers), ecb-buffertab, ecb-multiframe, ecb-jde, ecb-eshell,
 ;; ecb-semantic-wrapper / ecb-cedet-wrapper and ecb-autogen.
 ;;
@@ -422,6 +423,221 @@ index threw out of `ecb-get-tags-for-non-semantic-files'."
 
 (ert-deftest ecb-speedbar-active-p-without-speedbar ()
   (should-not (ecb-speedbar-active-p)))
+
+;;; ----------------------------------------------------------------------
+;;; ecb-speedbar advices
+;;; ----------------------------------------------------------------------
+
+(defconst ecb-speedbar-test-adviced-functions
+  '(speedbar-click speedbar-frame-mode speedbar-get-focus
+    dframe-mouse-set-point dframe-select-attached-frame)
+  "Functions advised while the ECB speedbar integration is active.")
+
+(defun ecb-speedbar-test-mouse-event (&optional position)
+  "A mouse event at POSITION, or point, in the selected window.
+Batch Emacs has no display positions, so this builds the posn list
+`mouse-set-point' reads instead of calling `posn-at-point'."
+  (let ((pos (or position (point))))
+    (list 'down-mouse-1
+          (list (selected-window) pos (cons 0 0) 0 nil pos))))
+
+(defun ecb-speedbar-test-show-item (directory name)
+  "Show a speedbar line for NAME in DIRECTORY and leave point on it.
+`speedbar-line-file' reads the `speedbar-text' property, not the
+visible text."
+  (select-window (get-buffer-window ecb-speedbar-buffer-name))
+  (setq default-directory (file-name-as-directory directory))
+  (let ((inhibit-read-only t))
+    (goto-char (point-max))
+    (unless (bolp) (insert "\n"))
+    (insert "0: [+] ")
+    (let ((beg (point)))
+      (insert name)
+      (put-text-property beg (point) 'speedbar-text name))
+    (insert "\n")
+    (forward-line -1)
+    (beginning-of-line))
+  (should (equal (speedbar-line-file)
+                 (concat (file-name-as-directory directory) name))))
+
+(defun ecb-speedbar-test-remember-edit-window ()
+  "Point the attached-frame helpers at the current edit window."
+  (ecb-select-edit-window)
+  (setq ecb-last-edit-window-with-point (selected-window)
+        ecb-last-source-buffer (current-buffer)))
+
+(ert-deftest ecb-speedbar-advices-follow-speedbar-activation ()
+  "The speedbar advices turn on with a speedbar layout and off again after."
+  (ecb-test-with-ecb _proj
+    (dolist (fn ecb-speedbar-test-adviced-functions)
+      (should-not (ecb-test-advised-p fn)))
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (dolist (fn ecb-speedbar-test-adviced-functions)
+      (should (ecb-test-advised-p fn))))
+  (dolist (fn ecb-speedbar-test-adviced-functions)
+    (should-not (ecb-test-advised-p fn))))
+
+(ert-deftest ecb-speedbar-get-focus-toggles-speedbar-and-edit-window ()
+  (ecb-test-with-ecb proj
+    (find-file (expand-file-name "src/alpha.el" proj))
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-select-edit-window)
+    (let (ran)
+      (cl-letf (((symbol-function 'dframe-get-focus)
+                 (lambda (&rest _) (setq ran t))))
+        (speedbar-get-focus)
+        (should-not ran)
+        (should (equal (buffer-name) ecb-speedbar-buffer-name))
+        (speedbar-get-focus)
+        (should-not ran)
+        (should (ecb-point-in-edit-window-number))))))
+
+(ert-deftest ecb-speedbar-get-focus-not-ecb-runs-original ()
+  (ecb-test-with-ecb _proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-select-edit-window)
+    (let ((ecb-minor-mode nil)
+          (ran nil))
+      (cl-letf (((symbol-function 'dframe-get-focus)
+                 (lambda (&rest _) (setq ran t)))
+                ((symbol-function 'speedbar-timer-fn) #'ignore)
+                ((symbol-function 'speedbar-reset-scanners) #'ignore))
+        (speedbar-get-focus)
+        (should ran)
+        (should (ecb-point-in-edit-window-number))))))
+
+(ert-deftest ecb-speedbar-frame-mode-is-disabled-while-ecb-active ()
+  "A Lisp call is silent. A command invocation explains that it did nothing."
+  (ecb-test-with-ecb _proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (let ((frames (frame-list))
+          (ran nil)
+          (msgs nil))
+      (cl-letf (((symbol-function 'dframe-frame-mode)
+                 (lambda (&rest _) (setq ran t)))
+                ((symbol-function 'message)
+                 (lambda (fmt &rest args)
+                   (push (apply #'format fmt args) msgs))))
+        (speedbar-frame-mode)
+        (should-not ran)
+        (should-not msgs)
+        (call-interactively #'speedbar-frame-mode)
+        (should-not ran)
+        (should (cl-some (lambda (m)
+                           (string-match-p
+                            "takes no effect when running within ECB" m))
+                         msgs))
+        (should (equal (frame-list) frames))
+        (should (eq speedbar-frame ecb-frame))))))
+
+(ert-deftest ecb-speedbar-frame-mode-not-ecb-runs-original ()
+  (ecb-test-with-ecb _proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (let ((ecb-minor-mode nil)
+          (ran nil))
+      (cl-letf (((symbol-function 'dframe-frame-mode)
+                 (lambda (&rest _)
+                   (setq ran t)
+                   (setq speedbar-frame nil))))
+        (speedbar-frame-mode)
+        (should ran)))))
+
+(ert-deftest ecb-speedbar-click-on-file-selects-edit-window ()
+  (ecb-test-with-ecb proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-speedbar-test-show-item (expand-file-name "src" proj) "alpha.el")
+    (speedbar-click (ecb-speedbar-test-mouse-event))
+    (should (ecb-point-in-edit-window-number))))
+
+(ert-deftest ecb-speedbar-click-on-directory-stays-in-speedbar ()
+  (ecb-test-with-ecb proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-speedbar-test-show-item proj "src")
+    (let ((speedbar (selected-window)))
+      (speedbar-click (ecb-speedbar-test-mouse-event))
+      (should (eq (selected-window) speedbar)))))
+
+(ert-deftest ecb-speedbar-click-not-ecb-does-not-select-edit-window ()
+  (ecb-test-with-ecb proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-speedbar-test-show-item (expand-file-name "src" proj) "alpha.el")
+    (let ((ecb-minor-mode nil)
+          (speedbar (selected-window)))
+      (speedbar-click (ecb-speedbar-test-mouse-event))
+      (should (eq (selected-window) speedbar)))))
+
+(ert-deftest ecb-speedbar-mouse-set-point-follows-the-event ()
+  "Without an image click the advice does what `mouse-set-point' does."
+  (ecb-test-with-ecb _proj
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (select-window (get-buffer-window ecb-speedbar-buffer-name))
+    (let ((inhibit-read-only t))
+      (goto-char (point-max))
+      (insert "\n0123456789abcdef\n")
+      (goto-char (1- (point))))
+    (let ((target (point))
+          (event (ecb-speedbar-test-mouse-event)))
+      (goto-char (point-min))
+      (dframe-mouse-set-point event)
+      (should (= (point) target)))))
+
+(ert-deftest ecb-speedbar-mouse-set-point-glyph-branch-moves-inside-the-extent ()
+  "The image-click branch runs only while the advice is enabled.
+`event-over-glyph-p' is an XEmacs function. On Emacs the advice is what
+calls it."
+  (ecb-test-with-ecb _proj
+    (ecb-select-edit-window)
+    (insert "0123456789abcdef")
+    (goto-char (point-min))
+    (cl-letf (((symbol-function 'event-over-glyph-p) (lambda (_) t))
+              ((symbol-function 'event-glyph-extent) (lambda (_) 'ext))
+              ((symbol-function 'extent-end-position) (lambda (_) 8)))
+      ;; advice is off in a layout without speedbar: the event position wins
+      (dframe-mouse-set-point (ecb-speedbar-test-mouse-event))
+      (should (= (point) (point-min)))
+      (ecb-layout-switch "left-dir-plus-speedbar")
+      (ecb-select-edit-window)
+      (goto-char (point-min))
+      ;; advice on: point moves to one before the image extent's end
+      (dframe-mouse-set-point (ecb-speedbar-test-mouse-event))
+      (should (= (point) 7)))))
+
+(ert-deftest ecb-speedbar-attached-frame-advice-skips-when-hook-variable-exists ()
+  "On Emacs the hook variable exists, so the after-advice does nothing.
+The hook ECB installed is what selects the edit window."
+  (ecb-test-with-ecb proj
+    (find-file (expand-file-name "src/alpha.el" proj))
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-speedbar-test-remember-edit-window)
+    (let ((edit (selected-window)))
+      (select-window (get-buffer-window ecb-speedbar-buffer-name))
+      (remove-hook 'dframe-after-select-attached-frame-hook
+                   'ecb-speedbar-dframe-select-attached-window)
+      (unwind-protect
+          (progn
+            (dframe-select-attached-frame)
+            (should (eq (selected-window)
+                        (get-buffer-window ecb-speedbar-buffer-name))))
+        (add-hook 'dframe-after-select-attached-frame-hook
+                  'ecb-speedbar-dframe-select-attached-window))
+      (dframe-select-attached-frame)
+      (should (eq (selected-window) edit)))))
+
+(ert-deftest ecb-speedbar-attached-frame-advice-selects-edit-window-without-hook ()
+  "The after-advice is the fallback for an Emacs that has no such hook."
+  (ecb-test-with-ecb proj
+    (find-file (expand-file-name "src/alpha.el" proj))
+    (ecb-layout-switch "left-dir-plus-speedbar")
+    (ecb-speedbar-test-remember-edit-window)
+    (let ((edit (selected-window))
+          (saved dframe-after-select-attached-frame-hook))
+      (select-window (get-buffer-window ecb-speedbar-buffer-name))
+      (unwind-protect
+          (progn
+            (makunbound 'dframe-after-select-attached-frame-hook)
+            (dframe-select-attached-frame)
+            (should (eq (selected-window) edit)))
+        (setq dframe-after-select-attached-frame-hook saved)))))
 
 ;;; ----------------------------------------------------------------------
 ;;; ecb-compatibility
