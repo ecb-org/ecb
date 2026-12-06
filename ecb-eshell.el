@@ -184,6 +184,18 @@ called with an prefix arg!")
   "These functions of eshell are adviced if ehsell is active during ECB is
 active.")
 
+(defmacro ecb-eshell-save-buffer-history (&rest body)
+  "Protect the buffer-list so that the eshell buffer name is not placed early
+in the buffer list or at all if it currently doesn't exist."
+  (let ((eshell-buffer-list (make-symbol "my-buffer-list")))
+    `(let ((,eshell-buffer-list (ecb-frame-parameter (selected-frame)
+                                                     'buffer-list)))
+       (unwind-protect
+           (progn
+             ,@body)
+         (modify-frame-parameters nil (list (cons 'buffer-list
+                                                  ,eshell-buffer-list)))))))
+
 (defun ecb-advice-eshell (orig-fun &rest args)
   "Ensure that eshell is running in the ECB-compile-window if any."
   ;; we tell ECB to handle the eshell-buffers as compilation-buffers so they
@@ -313,18 +325,6 @@ ECB and if either this function is called interactively or
         ;; good idea in the long term to put it all the way at the end of
         ;; the history list but it is better than leaving it at the top.
         (bury-buffer eshell-buffer-name)))))
-
-(defmacro ecb-eshell-save-buffer-history (&rest body)
-  "Protect the buffer-list so that the eshell buffer name is not placed early
-in the buffer list or at all if it currently doesn't exist."
-  (let ((eshell-buffer-list (make-symbol "my-buffer-list")))
-    `(let ((,eshell-buffer-list (ecb-frame-parameter (selected-frame)
-                                                     'buffer-list)))
-       (unwind-protect
-           (progn
-             ,@body)
-         (modify-frame-parameters nil (list (cons 'buffer-list
-                                                  ,eshell-buffer-list)))))))
 
 (defun ecb-eshell-recenter(&optional display-errors)
   "Recenter the eshell window so that the prompt is at the buffer-end."

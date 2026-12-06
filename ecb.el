@@ -884,6 +884,9 @@ ecb-window."
    )
   "Menu for ECB minor mode.")
 
+(defvar ecb-mode-map nil
+  "Internal key-map for ECB minor mode.")
+
 (defun ecb-add-to-minor-modes ()
   "Does all necessary to add ECB as a minor mode with current values of
 `ecb-mode-map' and `ecb-minor-mode-text'."
@@ -895,9 +898,6 @@ ecb-window."
 		 (cons 'ecb-minor-mode 'ignore)))
   (add-minor-mode 'ecb-minor-mode
                   'ecb-minor-mode-text ecb-mode-map))
-
-(defvar ecb-mode-map nil
-  "Internal key-map for ECB minor mode.")
 
 (defcustom ecb-key-map
   '("C-c ." . ((t "fh" ecb-history-filter)
@@ -1012,7 +1012,7 @@ macro must be written explicitly, as in \"C-c SPC\".
                    (setq ecb-mode-map
                          (let ((km (make-sparse-keymap))
                                (val-list (ecb-copy-list (cdr value)))
-                               keq-string)
+                               key-string)
                            (dolist (elem val-list)
                              (setq key-string (concat (if (nth 0 elem) (car value))
                                                       " " (nth 1 elem)))

@@ -51,6 +51,13 @@
 (declare-function ecb-host-accessible-p "ecb-file-browser" (host))
 (declare-function ecb-show-sources-in-directories-buffer-p "ecb-file-browser" ())
 
+;; Defined in ecb.el and ecb-file-browser.el.
+(defvar ecb-minor-mode)
+(defvar ecb-version)
+(defvar ecb-item-in-tree-buffer-selected)
+(defvar ecb-directories-buffer-name)
+(defvar ecb-directories-nodetype-sourcefile)
+
 (eval-when-compile
   ;; to avoid compiler grips
   (require 'cl-lib))

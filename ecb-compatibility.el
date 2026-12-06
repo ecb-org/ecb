@@ -46,6 +46,13 @@
 (require 'ecb-common-browser)
 (require 'ecb-layout)
 
+;; Defined in ecb.el, view.el, and master.el.
+(defvar ecb-minor-mode)
+(defvar ecb-version)
+(defvar ecb-run-ediff-in-ecb-frame)
+(defvar master-of)
+(defvar view-no-disable-on-exit)
+
 ;; To add compatibilty code for packages just do:
 ;;
 ;; 1. Add the needed advice(s) to `ecb-compatibility-advices'
@@ -60,7 +67,7 @@
 
 ;; package bs.el ----------------------------------------------------------
 
-(defun ecb-advice-bs-show (&rest args)
+(defun ecb-advice-bs-show (&rest _args)
   "Ensures `bs-show' works well when called from another window as an
 edit-window. Does nothing if called in another frame as the `ecb-frame'."
   (when (equal (selected-frame) ecb-frame)
@@ -198,7 +205,7 @@ BUFFER is displayed in an edit-window!"
           (ecb-other-window-behavior 'only-edit))
       ;; return the current number of edit-windows if point is in an edit-window
       ;; and always return 1 if point is not in an edit-window.
-      (cl-flet ((count-windows (&optional minibuf)
+      (cl-flet ((count-windows (&optional _minibuf)
                   (if (ecb-point-in-edit-window-number)
                       (length (ecb-canonical-edit-windows-list))
                     1)))
