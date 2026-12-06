@@ -932,9 +932,9 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 
 | Requirement | Status | Fix |
 |---|---|---|
-| GPL-compatible license, `COPYING`/`LICENSE` detectable by `licensee` | `COPYING` is GPLv2 with an 11-line ECB preamble; headers say "version 2, or (at your option) any later version" | Replace `COPYING` with the verbatim GPL text (v2 or, better, v3 with headers updated to match) so `licensee` detects it; keep the preamble in README |
+| GPL-compatible license, `COPYING`/`LICENSE` detectable by `licensee` | **Done.** `COPYING` is the verbatim GPLv2 text. The program notice that used to precede it is in `README`. Headers stay "version 2, or any later version" | Keep GPLv2. A move to GPLv3 would mean editing every file header |
 | License boilerplate above `;;; Commentary` in every file | Present in the 33 shipped files | Verify in the lint job (`package-lint` checks it) |
-| `package.el` metadata in the main file | `ecb.el` has `Author`, `Maintainer` (Klaus Berndl, inactive since 2009), `Keywords`, `Created`; **no `Version`, `Package-Requires`, or `URL`** | Add `;; Version: 2.53` (next release), `;; Package-Requires: ((emacs "29.1"))`, `;; URL: https://github.com/ecb-org/ecb`; set `Maintainer:` to the current maintainer; keep the original authors. Remove the stray `Version: 1.0.0` header from `ecb-buffertab.el` |
+| `package.el` metadata in the main file | **Done.** `ecb.el` has `Version: 2.53`, `Package-Requires: ((emacs "29.1"))`, `URL: https://github.com/ecb-org/ecb`, and `Maintainer: Ryan Ware`. The original authors stay. `ecb-buffertab.el` has no `Version` header. The runtime `ecb-version` stays `2.52` until the release tag, so existing users are not sent through the options upgrade | Leave `ecb-version` at `2.52` until `v2.53` is tagged |
 | `-*- lexical-binding: t -*-` in every file | 3 of 33 shipped files; `ecb.el` explicitly says `lexical-binding: nil` | Step 5 |
 | Byte-compiles cleanly | 0 errors, 116 warnings | Step 5; then flip the lint job to blocking |
 | `package-lint` clean | Not yet run; expect findings for: the `tree-buffer-` prefix alongside `ecb-`, `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` is the hard case: either document it as a separate internal library (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases. `silentcomp.el` is deleted |
@@ -948,8 +948,8 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | AI policy: human first reviewer, `Assisted-by:` lines | `test/` files have the line; no shipped file has AI-generated code yet | Enforced per PR (see the policy note at the top). MELPA's stance on AI-generated *packages* is under review; disclosure and first-reviewer-is-human apply to every AI-assisted change, whatever its size |
 | Build and install via `package-build` | Not tested | Run `make recipes/ecb` and `make sandbox INSTALL=ecb` from a MELPA checkout before the recipe PR; add it to the release checklist |
 
-Order of work: the metadata and `COPYING` items are a one-evening PR and
-can go first. The lint job in Step 1 follow-ups gives the `package-lint` /
+Order of work: the metadata and `COPYING` items are done. The lint job
+in Step 1 follow-ups gives the `package-lint` /
 `checkdoc` / warnings baseline. The bulk is Step 5 (lexical binding and
 warnings), which this step depends on. The recipe PR to MELPA goes last,
 after Step 6 has removed `ecb2/`.

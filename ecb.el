@@ -13,6 +13,9 @@
 ;;         Ryan Ware <ware@opensourceware.me>
 ;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
+;; Version: 2.53
+;; Package-Requires: ((emacs "29.1"))
+;; URL: https://github.com/ecb-org/ecb
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2000
 
