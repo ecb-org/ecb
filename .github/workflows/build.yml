@@ -40,3 +40,9 @@ jobs:
         # Also run from source so a stale/missing .elc never masks a failure
         # and backtraces stay readable.
         run: make clean && make test
+
+      - name: Install the way MELPA does and activate
+        # package-install byte-compiles every shipped library in this Emacs,
+        # then ECB is activated here and again in a fresh Emacs. Supported
+        # versions are the matrix above.
+        run: make test-melpa-install
