@@ -589,7 +589,10 @@ on pull requests, with a matrix of Emacs 29.4, 30.1 and 31.1 via
 `purcell/setup-emacs`. Each job does `make ecb autoloads` (hard byte-compile
 errors fail the job; warnings are printed but not fatal until step 5), then
 `make test` against the `.elc` files, then `make clean && make test` from
-source. `scorecard.yml` is unchanged.
+source, then `make test-melpa-install`. That target copies the MELPA recipe
+files (`*.el`, `ecb-images`, `ecb2`, `ecb.texi`), installs them with
+`package-install-file`, and activates ECB in that Emacs and again in a fresh
+one. `scorecard.yml` is unchanged.
 
 Follow-ups once the first run is green:
 - If a future Emacs differs, fix the test or add a runtime-probed expected
