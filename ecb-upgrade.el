@@ -351,14 +351,14 @@ alist! Such an option is auto. reset to the current default-value by
 
 Every element of this alist has the following form:
 The car is the old option symbol and the cdr is a 2-element-list with:
-1. elem: The new option symbol \(can be equal with the old option symbol, see
+1. elem: The new option symbol (can be equal with the old option symbol, see
    b) above)
 2. elem: A function which converts the value of the old option to the new
-   option. If the type of the options is identical \(i.e. only the option name
+   option. If the type of the options is identical (i.e. only the option name
    has been changed, see a) above) then this function should be `identity'
-   otherwise a function which gets one argument \(the value of the old option)
+   otherwise a function which gets one argument (the value of the old option)
    and returns either a corresponding value for the new option with the new
-   correct type or the symbol 'ecb-no-upgrade-conversion if no correct
+   correct type or the symbol `ecb-no-upgrade-conversion' if no correct
    conversion can be performed! Maybe the function `ecb-option-get-value' can
    be helpful within such a transforming-function.")
 
@@ -727,16 +727,16 @@ means it is neither a bytecompiled-file nor a read-only-file."
   "Upgrade the old ECB-option OLD-OPTION if the following conditions are ALL
 true:
 1. OLD-OPTION is the key of an element of `ecb-upgradable-option-alist'
-2. 'saved-value of OLD-OPTION is not nil
+2. `saved-value' of OLD-OPTION is not nil
 3. Either
    + the new-option from `ecb-upgradable-option-alist' has the same name
      as OLD-OPTION and
    + the type of the value of OLD-OPTION is not compatible with the current
-     type of OLD-OPTION \(this prevents from doing an upgrade twice!)
+     type of OLD-OPTION (this prevents from doing an upgrade twice!)
    or
    + OLD-OPTION is not a valid option in current ECB and
    + The related new-option `ecb-upgradable-option-alist' is not already
-     customized, i.e. the 'saved-value of new-option is nil.
+     customized, i.e. the `saved-value' of new-option is nil.
 
 If all conditions are true then the value of OLD-OPTION is transformed by the
 transforming-function of the related element of `ecb-upgradable-option-alist'
@@ -745,9 +745,9 @@ value.
 
 Return nil if no upgrade is necessary because at least one of the conditions
 above is not true. Returns the transformed value of OLD-OPTION or
-'ecb-no-upgrade-conversion in form of a list, to distinguish a transformed
+`ecb-no-upgrade-conversion' in form of a list, to distinguish a transformed
 value nil from the nil-result which indicates that no upgrade was necessary
-\(see above). This means the \"real\" new value is the car of this
+(see above). This means the \"real\" new value is the car of this
 result-list!"
   (let ((upgrade-elem (cdr (assoc old-option ecb-upgradable-option-alist)))
         new-value)

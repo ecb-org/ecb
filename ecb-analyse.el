@@ -209,7 +209,7 @@ See also `ecb-analyse-gen-tag-info-fn'."
 (defcustom ecb-analyse-buffer-sync 'basic
   "*Synchronize the analyse buffer automatically with current edit buffer.
 
-If 'always then the synchronization takes place always a buffer changes in the
+If `always' then the synchronization takes place always a buffer changes in the
 edit window, if nil then never. If a list of major-modes then only if the
 `major-mode' of the new buffer belongs NOT to this list.
 
@@ -217,7 +217,7 @@ Normally it's not necessary to exclude some major-modes because with
 not-semantic supported major-modes simply nothing happens. But maybe it can be
 helpful for certain situations...
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync'.
 
 IMPORTANT NOTE: Every time the synchronization is done the hook
@@ -240,7 +240,7 @@ it can be very annoying if more or less after each typing the current context
 is analysed. If set to nil then *each* keyboard hit refreshes the
 analyse-buffer which will make ECB quite unusable!
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync-delay'"
   :group 'ecb-analyse
   :type '(radio (const :tag "Use basic value" :value basic)

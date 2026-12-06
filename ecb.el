@@ -253,7 +253,7 @@ This should only be true if you always want to run `ecb-activate'."
 
 (defcustom ecb-activation-selects-ecb-frame-if-already-active 'ask
   "*Trying to activate an already activated ECB selects the ECB-frame.
-If t then the ECB-frame is selected, if nil then it is not. If 'ask then ECB
+If t then the ECB-frame is selected, if nil then it is not. If `ask' then ECB
 asks if the ECB-frame should be selected if the current-frame is not the
 `ecb-frame'."
   :group 'ecb-general
@@ -364,21 +364,21 @@ ecb-frame but this can also be a newly created frame or any other frame."
 
 (defcustom ecb-activate-before-layout-draw-hook nil
   "*Hook run at the end of activating ECB by `ecb-activate'.
-These hooks run after all the internal setup process but directly before\(!)
-drawing the layout specified in `ecb-layout' \(means before dividing the frame
+These hooks run after all the internal setup process but directly before(!)
+drawing the layout specified in `ecb-layout' (means before dividing the frame
 into several windows). A senseful using of this hook can be maximizing the
 Emacs-frame for example, because this should be done before the layout is
 drawn because ECB computes the size of the ECB-windows with the current frame
 size! If you need a hook-option for the real end of the activating process
-\(i.e. after the layout-drawing) look at `ecb-activate-hook'.
+(i.e. after the layout-drawing) look at `ecb-activate-hook'.
 
 IMPORTANT: The difference between this hook and
 `ecb-redraw-layout-before-hook' is that the latter one is evaluated always
-before the layout is redrawn \(for example after calling `ecb-redraw-layout')
-whereas the former one \(this hook) is only evaluated exactly once during the
+before the layout is redrawn (for example after calling `ecb-redraw-layout')
+whereas the former one (this hook) is only evaluated exactly once during the
 activation-process of ECB. So during the activation process there is the
 following sequence of hooks:
-1. 'ecb-activate-before-layout-draw-hook' \(this one)
+1. `ecb-activate-before-layout-draw-hook' (this one)
 2. `ecb-redraw-layout-before-hook'
 3. <Drawing the layout>
 4. `ecb-redraw-layout-after-hook'
@@ -949,12 +949,12 @@ The value is a cons-cell where the car is a common-prefix key for all the
 key-bindings. The cdr is a list of key-bindings each of them a list again. A
 key-binding has the following form:
 
-  '\(<common-prefix-flag> <keysequence> <function>) where
+  \\='(<common-prefix-flag> <keysequence> <function>) where
 
 <common-prefix-flag>: If t then the common-prefixkey defined as car of the
-                      value \(see above) is used.
+                      value (see above) is used.
 <keysequence>: If the common prefixkey is used then the final key-binding is the
-               concatenation of the common-prefixkey \(see above) and this
+               concatenation of the common-prefixkey (see above) and this
                keysequence.
 <function>: The function to bind to the key. This can also be a
             lambda-expression .
@@ -977,7 +977,7 @@ macro must be written explicitly, as in \"C-c SPC\".
    control characters. The words must be written in uppercase.
 
   * A word in angle brackets, e.g., <return>, <down>, <left> or <f1>, represents
-    a function key. \(Note that in the standard configuration, the function
+    a function key. (Note that in the standard configuration, the function
     key <return> and the control key RET are synonymous.). You can use angle
     brackets on the words RET, SPC, etc., but they are not required there.
 
@@ -985,8 +985,8 @@ macro must be written explicitly, as in \"C-c SPC\".
     to six octal digits. This is the only way to represent keys with codes
     above \377.
 
-  * One or more prefixes M- \(meta), C- \(control), S- \(shift), A- \(alt),
-    H- \(hyper), and s- \(super) may precede a character or key notation. For
+  * One or more prefixes M- (meta), C- (control), S- (shift), A- (alt),
+    H- (hyper), and s- (super) may precede a character or key notation. For
     function keys, the prefixes may go inside or outside of the brackets:
     C-<down> = <C-down>. The prefixes may be written in any order: M-C-x =
     C-M-x.
@@ -1075,9 +1075,9 @@ for modifying this alist.")
 
 (defun ecb-modify-emacs-variable (var action &optional new-value)
   "Stores or restores the old value of the Emacs-variable symbol VAR.
-VAR has to be a bound symbol for a variable. ACTION is either 'store or
-'restore. The optional arg NEW-VALUE is only used when ACTION is 'store and is
-that value VAR should be set to. After calling with ACTION is 'restore the
+VAR has to be a bound symbol for a variable. ACTION is either `store' or
+`restore'. The optional arg NEW-VALUE is only used when ACTION is `store' and is
+that value VAR should be set to. After calling with ACTION is `restore' the
 value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
   (cl-case action
     (store

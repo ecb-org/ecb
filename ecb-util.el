@@ -185,9 +185,9 @@ leaves the variable nil when started with -q."
 
 (defun ecb-option-get-value (option &optional type)
   "Return the value of a customizable ECB-option OPTION with TYPE, where TYPE
-can either be 'standard-value \(the default-value of the defcustom) or
-'saved-value \(the value stored persistent by the user via customize) or
-'customized-value \(the value set but not saved in the customize buffer).
+can either be `standard-value' (the default-value of the defcustom) or
+`saved-value' (the value stored persistent by the user via customize) or
+`customized-value' (the value set but not saved in the customize buffer).
 If TYPE is nil then the most recent set value is returned, means it
 tries the customized-value, then the saved-value and then the standard-value
 in exactly this sequence."
@@ -496,7 +496,7 @@ If START or END is negative, it counts from the end."
 
 (defun ecb-concatenate (type &rest seqs)
   "Concatenate, into a sequence of type TYPE, the argument SEQUENCES.
-TYPE can be 'string, 'vector or 'list."
+TYPE can be `string', `vector' or `list'."
   (cl-case type
     (vector (apply 'vconcat seqs))
     (string (apply 'concat seqs))
@@ -505,7 +505,7 @@ TYPE can be 'string, 'vector or 'list."
 
 (defun ecb-rotate (seq start-elem)
   "Rotate SEQ so START-ELEM is the new first element of SEQ. SEQ is an
-arbitrary sequence. Example: \(ecb-rotate '\(a b c d e f) 'c) results in \(c d
+arbitrary sequence. Example: (ecb-rotate \\='(a b c d e f) `c') results in (c d
 e f a b). If START-ELEM is not contained in SEQ then nil is returned."
   (let ((start-pos (ecb-position start-elem seq)))
     (when start-pos
@@ -541,9 +541,9 @@ are compared with `equal'.
 
 If NTH-NEXT is an integer then the NTH-NEXT element of LIST in the meaning
 described above is returned, i.e. the algorithm above is applied NTH-NEXT
-times. Example: Suppose LIST = '\(a b c d), ELEM is 'c and NTH-NEXT = 3 then
-'b is returned - same result for NTH-NEXT = 7, 11... It works also for
-negative integers, so when NTH-NEXT is -1 in the example above then 'b is
+times. Example: Suppose LIST = \\='(a b c d), ELEM is `c' and NTH-NEXT = 3 then
+`b' is returned - same result for NTH-NEXT = 7, 11... It works also for
+negative integers, so when NTH-NEXT is -1 in the example above then `b' is
 returned."
   (let ((elem-pos (ecb-position elem list))
         (next (or nth-next 1)))
@@ -564,13 +564,13 @@ Please note: SAME-PREDICATE gets the car of an item as argument, whereas
 SORT-PREDICATE gets two complete items as arguments!
 
 Example:
-\(ecb-aggregate-alist
- '((a . a1) (a . a2) (b . b1) (c . c3) (a . a4) (a . a3) (b . b3) (b . b2))
+(ecb-aggregate-alist
+ \\='((a . a1) (a . a2) (b . b1) (c . c3) (a . a4) (a . a3) (b . b3) (b . b2))
  (function string=)
  (lambda (item1 item2)
    (string< (symbol-name (car item1)) (symbol-name (car item2)))))
 results in
-\((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
+((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
   (when (not (null alist))
     (let (same
 	  tmp-old-car
@@ -1267,7 +1267,7 @@ with a single space-character."
 
 (defun ecb-fit-str-to-width (str width from)
   "If STR is longer than WIDTH then fit it to WIDTH by stripping from left or
-right \(depends on FROM which can be 'left or 'right) and prepend \(rsp.
+right (depends on FROM which can be `left' or `right') and prepend (rsp.
 append) \"...\" to signalize that the string is stripped. If WIDTH >= length
 of STR the always STR is returned. If either WIDTH or length of STR is < 5
 then an empty string is returned because stripping makes no sense here."
@@ -1748,7 +1748,7 @@ in the `ecb-frame' then nothing happens and nil is returned."
 (defmacro ecb-exec-in-window (buffer-or-name &rest body)
   "Evaluates BODY in that window which displays the buffer BUFFER-OR-NAME
 which can be either a buffer-object or a buffer-name. If that window is not
-visible then BODY is not evaluated and the symbol 'window-not-visible is
+visible then BODY is not evaluated and the symbol `window-not-visible' is
 returned. Otherwise the return value of BODY is returned. Runs encapsulated in
 `save-selected-window' and `save-excursion'."
   `(save-selected-window
@@ -1899,8 +1899,8 @@ to `throw'. It is recommended to add as FROM the name of the function calling
 this one or a descriptive symbol which indicates part of a code has been
 interrupted..
 
-Example: \(ecb-throw-on-input 'test-inner-loop \"test\") would throw a
-cons-cell \('test-inner-loop . \"test\")"
+Example: (ecb-throw-on-input `test-inner-loop' \"test\") would throw a
+cons-cell ('test-inner-loop . \"test\")"
   `(when (and ecb-current-input-throw-symbol
               (or (input-pending-p) (accept-process-output)))
      (throw ecb-current-input-throw-symbol (cons ,from ,value))))

@@ -94,7 +94,7 @@ It's recommended to define here the font-family, the font-size, the basic
 color etc.
 In GNU Emacs all faces used in the ECB tree-buffers inherit from this face.
 Therefore the default attributes like font etc. of a face used in a
-tree-buffer can be very easily changed with face 'ecb-default-general-face'."
+tree-buffer can be very easily changed with face `ecb-default-general-face'."
   :group 'ecb-faces)
 
 (defface ecb-tree-guide-line-face (ecb-face-default 1.0 nil nil
@@ -118,9 +118,9 @@ color etc."
 (defcustom ecb-directories-general-face 'ecb-default-general-face
   "*Basic face for the ECB directories buffer.
 This defines the basic face the whole directory buffer should displayed with.
-If the face 'ecb-default-general-face' is used then the display of all
+If the face `ecb-default-general-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-general-face'.
+`ecb-default-general-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -140,9 +140,9 @@ color etc."
 (defcustom ecb-sources-general-face 'ecb-default-general-face
   "*Basic face for the ECB sources buffer.
 This defines the basic face the whole sources buffer should displayed with. If
-the face 'ecb-default-general-face' is used then the display of all
+the face `ecb-default-general-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-general-face'.
+`ecb-default-general-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -162,9 +162,9 @@ color etc."
 (defcustom ecb-methods-general-face 'ecb-default-general-face
   "*Basic face for the ECB methods buffer.
 This defines the basic face the whole methods buffer should displayed with. If
-the face 'ecb-default-general-face' is used then the display of all
+the face `ecb-default-general-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-general-face'.
+`ecb-default-general-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -184,9 +184,9 @@ color etc."
 (defcustom ecb-history-general-face 'ecb-default-general-face
   "*Basic face for the ECB history buffer.
 This defines the basic face the whole history buffer should displayed with. If
-the face 'ecb-default-general-face' is used then the display of all
+the face `ecb-default-general-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-general-face'.
+`ecb-default-general-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -200,7 +200,7 @@ Changes take first effect after finishing and reactivating ECB!"
                                                         'ecb-bucket-node-face)
   "*Face used for displaying a bucket-node in the ECB-history-buffer.
 
-This face inherits from the face 'ecb-bucket-node-face'."
+This face inherits from the face `ecb-bucket-node-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-history-bucket-node-face 'ecb-history-bucket-node-face
@@ -222,14 +222,14 @@ Changes take first effect after finishing and reactivating ECB!"
                                                                        "DarkMagenta"
                                                                        "DarkMagenta")
   "*Face used for displaying the source-path part in a directory-bucket.
-This face inherits from the face 'ecb-history-bucket-node-face'."
+This face inherits from the face `ecb-history-bucket-node-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-history-bucket-node-dir-soure-path-face 'ecb-history-bucket-node-dir-soure-path-face
   "*Basic face for displaying the source-path part in a directory bucket.
 This defines the face for the source-path part in a bucket-node of the
 history-buffer if `ecb-history-make-buckets' is set to
-'directory-with-source-path. For all other values of
+`directory-with-source-path'. For all other values of
 `ecb-history-make-buckets' this option takes no effect.
 
 Changes take first effect after finishing and reactivating ECB!"
@@ -244,7 +244,7 @@ Changes take first effect after finishing and reactivating ECB!"
                                                             'ecb-history-general-face)
   "*Define a face for displaying indirect buffers in the history buffer.
 
-This face inherits from the face 'ecb-history-general-face'."
+This face inherits from the face `ecb-history-general-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-history-indirect-buffer-face 'ecb-history-indirect-buffer-face
@@ -264,7 +264,7 @@ This face inherits from the face 'ecb-history-general-face'."
                                                         nil "gray60")
   "*Define a face for history entries pointing to dead buffers.
 
-This face inherits from the face 'ecb-history-general-face'."
+This face inherits from the face `ecb-history-general-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-history-dead-buffer-face 'ecb-history-dead-buffer-face
@@ -286,7 +286,7 @@ This face inherits from the face 'ecb-history-general-face'."
 In GNU Emacs all highlighting faces in the ECB tree-buffers inherit from
 this face. Therefore the default attributes like font etc. of a face used in a
 tree-buffer for highlighting the current tag can be very easily changed with
-face 'ecb-default-highlight-face'.
+face `ecb-default-highlight-face'.
 "
   :group 'ecb-faces)
 
@@ -300,9 +300,9 @@ face 'ecb-default-highlight-face'.
 
 (defcustom ecb-directory-face 'ecb-default-highlight-face
   "*Face used for highlighting current directory in the directories-buffer.
-If the face 'ecb-default-highlight-face' is used then the display of all
+If the face `ecb-default-highlight-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-highlight-face'.
+`ecb-default-highlight-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -322,9 +322,9 @@ Changes take first effect after finishing and reactivating ECB!"
 
 (defcustom ecb-source-face 'ecb-default-highlight-face
   "*Face used for highlighting current source in the sources buffer.
-If the face 'ecb-default-highlight-face' is used then the display of all
+If the face `ecb-default-highlight-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-highlight-face'.
+`ecb-default-highlight-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -344,9 +344,9 @@ Changes take first effect after finishing and reactivating ECB!"
 
 (defcustom ecb-method-face 'ecb-default-highlight-face
   "*Face used for highlighting current tag in the methods buffer.
-If the face 'ecb-default-highlight-face' is used then the display of all
+If the face `ecb-default-highlight-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-highlight-face'.
+`ecb-default-highlight-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -384,9 +384,9 @@ Changes take first effect after finishing and reactivating ECB!"
 
 (defcustom ecb-history-face 'ecb-default-highlight-face
   "*Face used for highlighting current entry in the history buffer.
-If the face 'ecb-default-highlight-face' is used then the display of all
+If the face `ecb-default-highlight-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-highlight-face'.
+`ecb-default-highlight-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -406,9 +406,9 @@ Changes take first effect after finishing and reactivating ECB!"
 
 (defcustom ecb-analyse-face 'ecb-default-highlight-face
   "*Face used for highlighting current entry in the analyse buffer.
-If the face 'ecb-default-highlight-face' is used then the display of all
+If the face `ecb-default-highlight-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-highlight-face'.
+`ecb-default-highlight-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -428,9 +428,9 @@ color etc."
 (defcustom ecb-analyse-general-face 'ecb-default-general-face
   "*Basic face for the ECB analyse buffer.
 This defines the basic face the whole history buffer should displayed with. If
-the face 'ecb-default-general-face' is used then the display of all
+the face `ecb-default-general-face' is used then the display of all
 ECB-tree-buffers can be changed by modifying only the face
-'ecb-default-general-face'.
+`ecb-default-general-face'.
 
 Changes take first effect after finishing and reactivating ECB!"
   :group 'ecb-face-options
@@ -445,7 +445,7 @@ Changes take first effect after finishing and reactivating ECB!"
                                                            "brown")
   "*Face used for displaying elements of buckets in the ECB-analyse-buffer.
 
-This face inherits from the face 'ecb-default-general-face'."
+This face inherits from the face `ecb-default-general-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-analyse-bucket-element-face 'ecb-analyse-bucket-element-face
@@ -465,7 +465,7 @@ Changes take first effect after finishing and reactivating ECB!"
                                                         'ecb-bucket-node-face)
   "*Face used for displaying a bucket-node in the ECB-analyse-buffer.
 
-This face inherits from the face 'ecb-bucket-node-face'."
+This face inherits from the face `ecb-bucket-node-face'."
   :group 'ecb-faces)
 
 (defcustom ecb-analyse-bucket-node-face 'ecb-analyse-bucket-node-face
@@ -490,9 +490,9 @@ Changes take first effect after finishing and reactivating ECB!"
 (defcustom ecb-symboldef-symbol-face 'use-font-lock-face
   "*Which face should be used for the symbol itself in the symboldef-buffer.
 
-There are two choices: Either a face or the special symbol 'use-font-lock-face
+There are two choices: Either a face or the special symbol `use-font-lock-face'
 whereas the latter one means that ECB uses that face font-lock uses for
-fontifying the symbol \(e.g. font-lock-function-name-face for a function
+fontifying the symbol (e.g. font-lock-function-name-face for a function
 symbol or font-lock-variable-name-face for a variable symbol)."
   :group 'ecb-face-options
   :group 'ecb-symboldef
@@ -613,7 +613,7 @@ jumping to it by clicking onto a node in the methods buffer."
   "*Face used for displaying bucket-nodes in the ECB-buffers.
 See also `ecb-bucket-node-display'.
 
-This face inherits from the face 'ecb-default-general-face'."
+This face inherits from the face `ecb-default-general-face'."
   :group 'ecb-faces)
 
 ;; - mode-line faces-------------------------------------------

@@ -74,8 +74,8 @@ This option defines how bucket-node should be displayed. The name of the
 bucket-node is computed by ECB but you can define a prefix, a suffix and a
 special face for the bucket-node
 
-The default are empty prefix/suffix-strings and 'ecb-bucket-node-face'. But
-an alternative can be for example '(\"[\" \"]\" nil) which means no special
+The default are empty prefix/suffix-strings and `ecb-bucket-node-face'. But
+an alternative can be for example \\='(\"[\" \"]\" nil) which means no special
 face and a display like \"[+] [<bucket-name>]\"."
   :group 'ecb-tree-buffer
   :set (function (lambda (symbol value)
@@ -104,7 +104,7 @@ This option can have four valid values:
 - method: Use speedbar instead of the standard methods-buffer
 
 Note: For directories and sources a similar effect and usability is available
-by setting this option to nil (or 'method) and setting
+by setting this option to nil (or `method') and setting
 `ecb-show-sources-in-directories-buffer' to not nil, because this combination
 displays also directories and sources in one window.
 
@@ -149,7 +149,7 @@ used.
 A special remark for the `ecb-directories-buffer-name': Of course here the
 value of this option is only relevant if the name of the current layout is
 contained in `ecb-show-sources-in-directories-buffer' or if the value of
-`ecb-show-sources-in-directories-buffer' is 'always and the clicked ot hitted
+`ecb-show-sources-in-directories-buffer' is `always' and the clicked ot hitted
 node represents a sourcefile (otherwise this would not make any sense)!
 
 The setting in this option is only the default for each tree-buffer. With the
@@ -207,15 +207,15 @@ the tree-buffer has to be horizontal scrolled to expand an item."
   "*The style of the tree-buffers.
 There are three different styles available:
 
-Image-style (value 'image):
+Image-style (value `image'):
 Very nice and modern - just try it. For this style the options
 `ecb-tree-indent' and `ecb-tree-expand-symbol-before' have no effect!
-The value 'image means use image-style if images can be displayed with current
-Emacs-setup (otherwise auto. 'ascii-style is used).
+The value `image' means use image-style if images can be displayed with current
+Emacs-setup (otherwise auto. `ascii-style' is used).
 Note: GNU Emacs <= 21.3.X for Windows does not support image-display so ECB
-uses always 'ascii-guides even when here 'image is set!
+uses always `ascii-guides' even when here `image' is set!
 
-Ascii-style with guide-lines (value 'ascii-guides):
+Ascii-style with guide-lines (value `ascii-guides'):
 [-] ECB
  |  [+] code-save
  `- [-] ecb-images
@@ -232,7 +232,7 @@ Ascii-style with guide-lines (value 'ascii-guides):
      |  [x] methods
      `- [x] sources
 
-Ascii-style without guide-lines (value 'ascii-no-guides) - this is the style
+Ascii-style without guide-lines (value `ascii-no-guides') - this is the style
 used by ECB <= 1.96:
 [-] ECB
     [+] code-save
@@ -496,8 +496,8 @@ ECB again to take effect!"
   "*When the tree-buffer mouse-action should be triggered.
 This option determines the moment a mouse-action in a tree-buffer is
 triggered. This can be either direct after pressing a mouse-button (value
-'button-press) or not until releasing the mouse-button (value:
-'button-release).
+`button-press') or not until releasing the mouse-button (value:
+`button-release').
 
 If you change this during ECB is activated you must deactivate and activate
 ECB again to take effect!"
@@ -557,7 +557,7 @@ The following keys must not be rebind in all tree-buffers:
 The basic ECB-buffers are the buffers for directories, sources, methods and
 history.
 
-If 'always then the synchronization takes place always a buffer changes in the
+If `always' then the synchronization takes place always a buffer changes in the
 edit window, if nil then never. If a list of major-modes then only if the
 `major-mode' of the new buffer belongs NOT to this list.
 
@@ -663,8 +663,8 @@ DO NOT CHANGE THIS!")
 (defun ecb-advices-debug-error (advice class action &rest args)
   "Run ARGS through `format' and write it to the *Messages*-buffer.
 ADVICE is the adviced-function-symbol, CLASS is the advice-class (after,
-around or before) and ACTION is one of the symbols 'calling, 'enabling,
-'disabling or 'reporting.
+around or before) and ACTION is one of the symbols `calling', `enabling',
+`disabling' or `reporting'.
 
 This will build up a message string like:
 ECB <version>: debug <ACTION> of '<CLASS>' advice ADVICE: ARGS.
@@ -848,7 +848,7 @@ Returns the value of BODY.
 
 Example where this macro is used for `walk-windows' within another advice:
 
-(ecb-with-ecb-advice 'walk-windows 'around
+(ecb-with-ecb-advice `walk-windows' `around'
   (walk-windows proc))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p"))
         (advice-spec (make-symbol "advice-spec")))
@@ -903,7 +903,7 @@ Otherwise an error occurs.
 
 Example:
 
-(ecb-with-original-adviced-function-set 'ecb-layout-basic-adviced-functions
+(ecb-with-original-adviced-function-set `ecb-layout-basic-adviced-functions'
    (do-something..))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p")))
     `(let ((,outmost-caller-p
@@ -945,7 +945,7 @@ Example:
 (defecb-advice-set ecb-always-disabled-advices
   "These advices are always disabled.
 This advice-set can not be enabled by `ecb-enable-advices' but such an
-advice has to be activated 'on demand' by the caller. Such an advice must be
+advice has to be activated `on demand' by the caller. Such an advice must be
 used with the macro `ecb-with-ecb-advice'.")
 
 
@@ -1020,10 +1020,10 @@ For a description of FILENAME and BUFFER see `ecb-source-make'."
 
 (defun ecb-path-selected-source (&optional type)
   "Get the value of the internal variable `ecb-path-selected-source'.
-If optional arg TYPE is the symbol 'file then the filename-part
-is returned as string, if it is the symbol 'buffername then the
+If optional arg TYPE is the symbol `file' then the filename-part
+is returned as string, if it is the symbol `buffername' then the
 stored buffername is returned if there is any and and if it is the
-symbol 'buffer then the buffer-object of the stored buffername is
+symbol `buffer' then the buffer-object of the stored buffername is
 returned if there is any or nil.
 
 In all other cases of TYPE always that value is returned
@@ -1167,7 +1167,7 @@ See `defecb-window-dedicator-to-ecb-buffer' for more details and an example.")
   "All callback-functions for the tree-buffers of ECB.
 This list contains two items of the form:
 (<callback-type> .(<buffer-callback-alist>))
-where <callback-type> is 'select and 'expand and
+where <callback-type> is `select' and `expand' and
 <buffer-callback-alist> is an alist where each item is a cons
 like (<buffer-name-symbol> . <callback-symbol>)."
   )
@@ -1202,7 +1202,7 @@ the symbol TREE-BUFFER-NAME-SYMBOL. Do not quote CALLBACK and
 TREE-BUFFER-NAME-SYMBOL and CALLBACK-TYPE. DOCSTRING is the
 docstring for CALLBACK. BODY is all the program-code of CALLBACK.
 
-CALLBACK-TYPE must be either 'expand or 'select, whereas the
+CALLBACK-TYPE must be either `expand' or `select', whereas the
 former one defines a callback for handling expanding a node and
 the latter one for clicking onto a node.
 
@@ -1228,7 +1228,7 @@ described above. Do not quote OPTIONAL-ARG-LIST!
 
 The defined CALLBACK automatically hides the ecb-windows after
 selecting a node in case META-MODE is not nil and if the CALLBACK
-is of type 'select; this is a must for every tree-buffer. Do not
+is of type `select'; this is a must for every tree-buffer. Do not
 do this within BODY! But: During the evaluation of BODY the local
 variable no-meta-hiding is bound and set to nil per default. If
 BODY sets it to not nil then the hiding of the ecb-windows is
@@ -1324,7 +1324,7 @@ Currently there are the following subcaches managed within this cache:
   checked.
   In case of a directory with
      key: <dirname> of a directory
-     value: <vc-state-fcn> or 'NO-VC
+     value: <vc-state-fcn> or `NO-VC'
   <vc-state-fcn> is the function used to get the VC-state if <check-timestamp>
   is older than the most recent modification-timestamp of <filename>.
 
@@ -1339,7 +1339,7 @@ Currently there are the following subcaches managed within this cache:
 
   Cache if a path is a remote path and store its components if yes.
      key: a path
-     value: 'NOT-REMOTE if not a remote path otherwise the result of
+     value: `NOT-REMOTE' if not a remote path otherwise the result of
      `ecb-remote-path'.
 
   HOST-ACCESSIBLE:
@@ -1347,7 +1347,7 @@ Currently there are the following subcaches managed within this cache:
   Cache if a host is accessible or not.
      key: a host (e.g. ecb.sourceforge.net)
      value: (<timestamp> . <value>) whereas <timestamp> is the cache time of
-     <value> and <value> is either 'NOT-ACCESSIBLE if host is not accessible
+     <value> and <value> is either `NOT-ACCESSIBLE' if host is not accessible
      or t if accessible.
 ")
 
@@ -1386,7 +1386,8 @@ function-entry and a trace-message on function exit is writen.")
 
 (defvar ecb-bodytrace-autocontrol/sync-functions nil
   "Allows a body tracing of the internal autocontrol/synchronisations of ECB.
-For allowed values for this variable see `ecb-autotrace-autocontrol/sync-functions'
+For allowed values for this variable see
+`ecb-autotrace-autocontrol/sync-functions'.
 
 Body-tracing means calls to `ecb-bodytrace-autocontrol/sync-fcn-error'
 somewhere within the BODY of functions defined by
@@ -1458,10 +1459,10 @@ buffer-name of a special ECB-buffer or nil.")
 
 (defun ecb-activate-ecb-autocontrol-function (value func)
   "Adds function FUNC to `ecb-idle-timer-alist' and activates an idle-timer
-with idle-time VALUE if VALUE is a number. If nil or 'post the
+with idle-time VALUE if VALUE is a number. If nil or `post' the
 FUNC is added to `post-command-hook' and `ecb-post-command-hooks'
 and removed from the idle-list (if it has been contained). If
-'pre the FUNC is added to `pre-command-hook' and
+`pre' the FUNC is added to `pre-command-hook' and
 `ecb-pre-command-hooks' and removed from the idle-list (if it
 has been contained)."
   (unless (assoc func ecb-autocontrol/sync-fcn-register)
@@ -1520,17 +1521,18 @@ If BUFFER-SYNC-OPTION-SYMBOL is not nil and a valid symbol then the generated
 function encapsulates BODY in a when-statement whereas the condition-clause is
 exactly true when either:
 - force is not nil or
-- The value of BUFFER-SYNC-OPTION-SYMBOL is t or 'always or
+- The value of BUFFER-SYNC-OPTION-SYMBOL is t or `always' or
 - The major-mode of current buffer is not contained in the list-value of
   BUFFER-SYNC-OPTION-SYMBOL or
-- The value of BUFFER-SYNC-OPTION-SYMBOL is 'basic and the conditions above
+- The value of BUFFER-SYNC-OPTION-SYMBOL is `basic' and the conditions above
   are true for `ecb-basic-buffer-sync'.
 
 If call-interactive-p is not nil then FCN will be defined as an interactice
 command, i.e. it will contain the clause (interactive \"P\").
 
 The defined function is automatically prepared for tracing its calls when
-`ecb-autotrace-autocontrol/sync-functions' is either set to t or the symbol of FCN
+`ecb-autotrace-autocontrol/sync-functions' is either set to t or the
+symbol of FCN
 is contained in the list of this variable. In this case a trace-statemant with
 time-details is reported to the message-buffer directly before and after BODY.
 
@@ -1693,7 +1695,7 @@ cache-entries are not dumped. This command is not intended for end-users of ECB.
 filename (i.e. without directory part) will be concatenated to PATH. The
 result will never end with the directory-separator! If SUBSTITUTE-ENV-VARS is
 not nil then in both PATH and FILENAME env-var substitution is done. If the
-`system-type' is 'cygwin32 then the path is converted to win32-path-style!"
+`system-type' is `cygwin32' then the path is converted to win32-path-style!"
   (when (stringp path)
     (or (ecb-fixed-filename-cache-get path filename)
         (let ((remote-path (ecb-remote-path path))
@@ -1745,7 +1747,7 @@ not nil then in both PATH and FILENAME env-var substitution is done. If the
 If optional arg IGNORE-PREFIX-SUFFIX is not nil then
 these settings of `ecb-bucket-node-display' are ignored. If IGNORE-BUCKET-FACE
 it t then the face of `ecb-bucket-node-display' is completely ignored, if it
-is 'only-name then the face of `ecb-bucket-node-display' is only ignored for
+is `only-name' then the face of `ecb-bucket-node-display' is only ignored for
 NAME but not for a prefix or suffix of `ecb-bucket-node-display' (if any)."
   (let ((formated-prefix (unless ignore-prefix-suffix
                            (if (eq ignore-bucket-face t)
@@ -1928,10 +1930,10 @@ combination is invalid (see `ecb-interpret-mouse-click')."
 no mouse-button but the keys RET or TAB) to ECB-mouse-buttons: either primary
 or secondary mouse-button depending on the value of CONTROL-PRESSED and the
 setting in `ecb-primary-secondary-mouse-buttons'. Returns a list
-'(<ECB-button> <shift-mode> <meta-mode> <device>) where <ECB-button> is
+\\='(<ECB-button> <shift-mode> <meta-mode> <device>) where <ECB-button> is
 either 1 (= primary) or 2 (= secondary) and <shift-mode> and <meta-mode> are
 non nil if SHIFT-PRESSED rsp. META-PRESSED is non nil. <device> is either
-'mouse or 'keyboard dependent if the uses has used the mouse rsp. the keyboard
+`mouse' or `keyboard' dependent if the uses has used the mouse rsp. the keyboard
 in the tree-buffer. For an invalid and not accepted click combination nil is
 returned.
 
@@ -2011,7 +2013,7 @@ stealthy function FCN. Return STATE."
 stealthy function then only the state of this function is reset - otherwise
 all stealthy functions of `ecb-stealthy-function-list' are reset. If second
 optional arg STATE is nil then the state will be reset to the special state
-'restart - otherwise to the value STATE."
+`restart' - otherwise to the value STATE."
   (if (and fcn (ecb-stealthy-function-p fcn))
       (ecb-stealthy-function-state-set fcn (or state 'restart))
     (dolist (f ecb-stealthy-function-list)
@@ -2024,18 +2026,18 @@ registered by this macro in `ecb-stealthy-function-list' and
 variable `state' will be bound and initialized with the stealthy state. BODY
 can use and modify `state'. After evaluating BODY `state' will be
 automatically saved so its available at the runtime of this stealthy function.
-BODY will only be evaluated if `state' is not 'done. BODY should be designed
+BODY will only be evaluated if `state' is not `done'. BODY should be designed
 to be interruptable by the user, so its recommended to use for this
 `ecb-exit-on-input' ans `ecb-throw-on-input' (see example in
 `ecb-test-throw-on-input'). If BODY completes then BODY has to set `state' to
-the special value 'done! If BODY has been interrupted then `state' can have an
+the special value `done'! If BODY has been interrupted then `state' can have an
 arbitrary value which will be autom. stored and at next runtime of the
 stealthy function NAME `state' will be initialized with this stored value. If
-`state' is initialized with the special value 'restart then this means the
+`state' is initialized with the special value `restart' then this means the
 stealthy function should start from scratch because an eventually stored state
-is not longer valid. If the stealthy function sets `state' to 'done then this
+is not longer valid. If the stealthy function sets `state' to `done' then this
 function will first being called after the state for this function has been
-reset to something else than 'done (mostly to 'restart)\; such a reset of the
+reset to something else than `done' (mostly to `restart'); such a reset of the
 state for a stealthy function can be done by any code and must be done via
 `ecb-stealthy-function-state-init'!"
   `(progn
@@ -2058,7 +2060,7 @@ state for a stealthy function can be done by any code and must be done via
 
 (defecb-autocontrol/sync-function ecb-stealthy-updates nil nil nil
   "Run all functions in the stealthy function list.
-Each function returns 'done if it completes successfully, or something else if
+Each function returns `done' if it completes successfully, or something else if
 interrupted by the user (i.e. the function has been interrupted by the
 user). If a function is interrupted then `ecb-stealthy-function-list' is
 rotated so the interrupted function is the first element so the next stealthy
@@ -2092,8 +2094,8 @@ returned. NAME-OF-BUFFER is the name of the tree-buffer where the resulting
 node-name will be displayed.
 
 If an image is added then two text-properties are added to the FIRST-CHARS of
-the returned string: 'tree-buffer-image-start which holds 0 as value and
-'tree-buffer-image-length which holds the absolute value of FIRST-CHARS
+the returned string: `tree-buffer-image-start' which holds 0 as value and
+`tree-buffer-image-length' which holds the absolute value of FIRST-CHARS
 value."
   (let ((image nil)
         (ret nil))

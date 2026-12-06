@@ -298,7 +298,7 @@ A tree-node can have the following slots:
   \"-->\") - if nil then \"...\" is used. The third element is
   the number of chars of the node-name which should remain as
   visible (counted from the end of node-name) - if nil then 5 is
-  used. This slot is ignored if SHRINK-NAME is 'end or nil.
+  used. This slot is ignored if SHRINK-NAME is `end' or nil.
 
   CHILDREN: List of children tree-nodes.
 
@@ -366,7 +366,7 @@ will not be displayed. Only the root-node is allowed to have as TYPE -1!"
 (defun tree-node-update (node name type data expandable shrink-name)
   "Update NODE with setable datas.
 Each of the arguments NAME, SHRINK-NAME, TYPE, DATA and EXPANDABLE can have
-the special value 'use-old-value\; this means that this attribute/slot of NODE
+the special value `use-old-value'; this means that this attribute/slot of NODE
 will not be updated."
   (unless (eq name 'use-old-value)
     (setf (tree-node->name node) name))
@@ -460,7 +460,8 @@ CHILD-NAME and must match."
 ;; is too slow reuse the following code
 ;; (defun tree-node-search-subtree-by-data (start-node data)
 ;;   "Search the full subtree of START-NODE for the first (sub-)node with DATA.
-;; The \"full subtree\" means the START-NODE itself, its children, their grandchildren
+;; The \"full subtree\" means the START-NODE itself, its children, their
+;; grandchildren
 ;; etc. The search is done by a depth-first-search. Data-comparison is performed
 ;; with `tree-buffer-node-data-equal-p'."
 ;;   (if (tree-buffer-node-data-equal-p data (tree-node->data start-node))
@@ -473,7 +474,8 @@ CHILD-NAME and must match."
 
 (defun tree-node-search-subtree-by-data (start-node data)
   "Search the full subtree of START-NODE for the first (sub-)node with DATA.
-The \"full subtree\" means the START-NODE itself, its children, their grandchildren
+The \"full subtree\" means the START-NODE itself, its children, their
+grandchildren
 etc. The search is done by a depth-first-search. Data-comparison is performed
 with `tree-buffer-node-data-equal-p'."
   (car (delq nil
@@ -489,7 +491,8 @@ with `tree-buffer-node-data-equal-p'."
 ;; is too slow reuse the following code
 ;; (defun tree-node-search-subtree-by-id (start-node node-id)
 ;;   "Search the full subtree of START-NODE for the first (sub-)node with NODE-ID.
-;; The \"full subtree\" means the START-NODE itself, its children, their grandchildren
+;; The \"full subtree\" means the START-NODE itself, its children, their
+;; grandchildren
 ;; etc. The search is done by a depth-first-search."
 ;;   (if (= node-id (tree-node->id start-node))
 ;;       start-node
@@ -501,7 +504,8 @@ with `tree-buffer-node-data-equal-p'."
 
 (defun tree-node-search-subtree-by-id (start-node node-id)
   "Search the full subtree of START-NODE for the first (sub-)node with NODE-ID.
-The \"full subtree\" means the START-NODE itself, its children, their grandchildren
+The \"full subtree\" means the START-NODE itself, its children, their
+grandchildren
 etc. The search is done by a depth-first-search."
   (car (delq nil
              (tree-node-map-subtree start-node
@@ -802,7 +806,7 @@ the header-line of the tree-buffer.")
   "Creates and returns a new specification object for current tree-buffer.
 
 The arguments are key-arguments of the form :arg-name arg-value, so for
-example a call looks like (tree-buffer-spec-new :menu-creator 'creator...)
+example a call looks like (tree-buffer-spec-new :menu-creator `creator'...)
 The key-arguments can be arranged in any arbitrary order but all of them are
 not-optional! The key-arg-name is always a : followed by the lowercase version
 of the mentioned argument (e.g. MENU-CREATOR --> :menu-creator)
@@ -961,12 +965,12 @@ Image types are symbols like `xbm' or `jpeg'."
   (image-type-available-p type))
 
 (defun tree-buffer-real-style (&optional style)
-  "Return the currently used style of the tree-buffer. If \X)Emacs allows
+  "Return the currently used style of the tree-buffer. If X)Emacs allows
 displaying images then this is simply the value of the slot STYLE of
-`tree-buffer-spec'. Otherwise the style 'image is replaced by 'ascii-guides.
+`tree-buffer-spec'. Otherwise the style `image' is replaced by `ascii-guides'.
 If the optional arg STYLE is not nil then this is used instead of the slot
-STYLE of `tree-buffer-spec'. Allowed values of STYLE are nil, 'image,
-'ascii-guides, ascii-no-guides."
+STYLE of `tree-buffer-spec'. Allowed values of STYLE are nil, `image',
+`ascii-guides', ascii-no-guides."
   (let ((my-style (or style (tree-buffer-spec->style tree-buffer-spec))))
     (if (tree-buffer-images-can-be-used)
         my-style
@@ -1003,10 +1007,10 @@ IMAGE-ICON is not nil (which must be an image-object in the sense of
 Emacs) then add this image to STR otherwise do nothing. Normally
 IMAGE-ICON should be either nil or an image-object returned by
 `tree-buffer-find-image'. Always return STR. If IMAGE-ICON is nil or
-`tree-buffer-real-style' returns not 'image then START and LEN are ignored!
+`tree-buffer-real-style' returns not `image' then START and LEN are ignored!
 If an image is added then two text-properties are added to the full length of
-STR: 'tree-buffer-image-start which holds START as value and
-'tree-buffer-image-length which holds LEN as value."
+STR: `tree-buffer-image-start' which holds START as value and
+`tree-buffer-image-length' which holds LEN as value."
   (when (equal 'image (tree-buffer-real-style))
     ;; Regular images (created with `insert-image' are intangible
     ;; which (I suppose) make them more compatible with XEmacs 21.
@@ -1186,7 +1190,7 @@ NODE-COLLAPSED-FN is called (for parameters see again `tree-buffer-create').
 None of these callbacks must modify the slot EXPANDED of the passed node
 because this is done automatically by this function.
 ADDITIONAL-KEY-LIST is either nil or a list of additonal keys pressed. If not
-nil only the symbols 'shift, 'control and 'meta are recognized."
+nil only the symbols `shift', `control' and `meta' are recognized."
   (unless (not (equal (selected-frame) tree-buffer-frame))
     (let ((shift-pressed (member 'shift additional-key-list))
           (control-pressed (member 'control additional-key-list))
@@ -1777,7 +1781,7 @@ end-guide."
   "This function updates the NODE with the new datas NAME, SHRINK-NAME, TYPE,
 DATA and EXPANDABLE. If NODE is nil then the node at current point will be
 updated. Each of the arguments NAME, SHRINK-NAME, TYPE, DATA and EXPANDABLE
-can have the special value 'use-old-value\; this means that attribute of NODE
+can have the special value `use-old-value'; this means that attribute of NODE
 will not be updated. If first optional arg REDISLAY is not nil then NODE will
 be completely redisplayed according to its new data. Nil for REDISLAY makes
 sense for example if the caller wants to update a bunch of nodes but wants to
@@ -2596,11 +2600,11 @@ buffer, and `count-lines' then signals `args-out-of-range'."
 (defun tree-buffer-create-mouse-key (button trigger &optional modifier key-qualifier)
   "Create a mouse-key which can be bound to a command via `define-key'.
 BUTTON is the number of the mouse-button which can be 1, 2 or 3. TRIGGER
-determines when the command is triggered, values can be 'button-press and
-'button-release. The third optional modifier can be one of the symbols 'shift,
-'control or 'meta. The fourth optional argument KEY-QUALIFIER is only used by
-GUN Emacs and can be an additional key-qualifier symbol like 'mode-line or
-'header-line."
+determines when the command is triggered, values can be `button-press' and
+`button-release'. The third optional modifier can be one of the symbols `shift',
+`control' or `meta'. The fourth optional argument KEY-QUALIFIER is only used by
+GUN Emacs and can be an additional key-qualifier symbol like `mode-line' or
+`header-line'."
   (let ((mouse-button (format "%smouse-%d"
                          (if (equal trigger 'button-press)
                            "down-"
@@ -2656,7 +2660,8 @@ GUN Emacs and can be an additional key-qualifier symbol like 'mode-line or
                             after-update-hook)
   "Creates a new tree buffer and returns the newly created buffer.
 This function creates also a special data-storage for this tree-buffer which
-can be accessed via `tree-buffer-set-data-store' and `tree-buffer-get-data-store'.
+can be accessed via `tree-buffer-set-data-store' and
+`tree-buffer-get-data-store'.
 The user of this tree-buffer can store any arbitrary data in this storage.
 Before using the accessor-functions above the tree-buffer has to be the
 current buffer!
@@ -2674,7 +2679,7 @@ FRAME: Frame in which the tree-buffer is displayed and valid. All key-bindings
        and interactive functions of the tree-buffer work only if called in
        FRAME otherwise nothing is done!
 MOUSE-ACTION-TRIGGER: When a mouse-action is triggered. Allowed values:
-                      'button-release and 'button-press.
+                      `button-release' and `button-press'.
 IS-CLICK-VALID-FN: `tree-buffer-create' rebinds mouse-1, mouse-2, RET (and
                    TAB) and also in combination with shift and control (not
                    with TAB). IS-CLICK-VALID-FN is called first if a node or
@@ -2808,13 +2813,14 @@ STICKY-PARENT-FN: Function used to get that parent node which should be sticky.
 TRUNC-LINES: Should lines in this tree buffer be truncated (not nil).
 READ-ONLY: Should the treebuffer be read-only (not nil).
 TREE-INDENT: Spaces subnodes should be indented. Ignored if TREE-STYLE is
-             'image (see below).
+             `image' (see below).
 INCR-SEARCH-P: Should the incremental search be enabled in the tree-buffer.
-               Three choices: 'prefix, 'substring, nil. See the command
+               Three choices: `prefix', `substring', nil. See the command
                `tree-buffer-incremental-node-search'.
 INCR-SEARCH-ADDITIONAL-PATTERN: Every search-pattern is prefixed at least with
                                 `tree-buffer-incr-searchpattern-indent-prefix'
-                                and `tree-buffer-incr-searchpattern-expand-prefix'
+                                 and
+                                 `tree-buffer-incr-searchpattern-expand-prefix'
                                 to jump over not important stuff. If this
                                 argument is not nil then it must be a
                                 cons-cell where car is a string which should
@@ -2848,9 +2854,11 @@ REDUCE-TREE-FOR-INCR-SEARCH-FN: Nil or a function which is called
                                 the empty string (means no filter has been
                                 applied). Current buffer is the tree-buffer.
 ARROW-NAVIGATION: If not nil then a smart navigation with arrow keys is offered.
-HOR-SCROLL-STEP: Number of columns a hor. scroll in the tree-buffer should scroll.
+HOR-SCROLL-STEP: Number of columns a hor. scroll in the tree-buffer
+                 should scroll.
                  If not nil then M-mouse-1 and M-mouse-2 scroll left and right
-                 and also M-<left-arrow> and M-<right-arrow>. Ignored with XEmacs.
+                 and also M-<left-arrow> and M-<right-arrow>. Ignored
+                 with XEmacs.
 DEFAULT-IMAGES-DIR: Full path where the default images for the tree-buffer can
                     be found. It should contain an image for every name of
                     `tree-buffer-tree-image-names'.
@@ -2862,12 +2870,12 @@ ADDITIONAL-IMAGES-DIR: Additional image-dir which should be searched first for
 IMAGE-FILE-PREFIX: Common prefix for all image-files for this tree-buffer,
                    e.g. \"ecb-\".
 TREE-STYLE: There are three different styles available:
-            Image-style (value 'image): Very nice and modern because
+            Image-style (value `image'): Very nice and modern because
             image-icons are used to display the tree-buffer. For this style
             the arguments TREE-INDENT and EXPAND-SYMBOL-BEFORE-P have no
             effect!
 
-            Ascii-style with guide-lines (value 'ascii-guides):
+            Ascii-style with guide-lines (value `ascii-guides'):
             [-] ECB
              |  [+] code-save
              `- [-] ecb-images
@@ -2884,7 +2892,7 @@ TREE-STYLE: There are three different styles available:
                  |  [x] methods
                  `- [x] sources
 
-            Ascii-style without guide-lines (value 'ascii-no-guides):
+            Ascii-style without guide-lines (value `ascii-no-guides'):
             [-] ECB
                 [+] code-save
                 [-] ecb-images
@@ -2903,7 +2911,7 @@ TREE-STYLE: There are three different styles available:
 
             Both ascii-styles are affected by the args TREE-INDENT and
             EXPAND-SYMBOL-BEFORE-P..
-ASCII-GUIDE-FACE: If TREE-STYLE is 'ascii-guides then this defines the face
+ASCII-GUIDE-FACE: If TREE-STYLE is `ascii-guides' then this defines the face
                   the guides should be displayed with.
 TYPE-FACER: Nil or a list of one or more conses, each cons for a node-type (a
             node-type is an integer which must be set for `tree-node-new').
@@ -2917,7 +2925,7 @@ TYPE-FACER: Nil or a list of one or more conses, each cons for a node-type (a
               does nothing then inserting the node-text, if the tree-buffer is
               updated.
 EXPAND-SYMBOL-BEFORE-P: If not nil then the expand-symbol is displayed before
-                        the node-text. Ignored when TREE-STYLE is 'image and
+                        the node-text. Ignored when TREE-STYLE is `image' and
                         Emacs can display images.
 HIGHLIGHT-NODE-FACE: Face used for highlighting current selected node in this
                      tree-buffer.

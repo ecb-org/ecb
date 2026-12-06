@@ -233,14 +233,14 @@ If set the user can easily jump back."
 This functionality is set on major-mode base, i.e. for every major-mode a
 different function can be used. The value of this option is a list of
 cons-cells:
-- The car is either a major-mode symbol or the special symbol 'default which
+- The car is either a major-mode symbol or the special symbol `default' which
   means if no function for a certain major-mode is defined then the cdr of
-  the 'default cons-cell is used.
+  the `default' cons-cell is used.
 - The cdr is the function used for displaying a tag in the related
   major-mode.
 Every function is called with 3 arguments:
 1. The tag
-2. The parent-tag of tag \(can be nil)
+2. The parent-tag of tag (can be nil)
 3. The value of the function `ecb-font-lock-tags'.
 Every function must return the display of the tag as string, colorized if
 the third argument is not nil.
@@ -257,26 +257,26 @@ The following functions are predefined:
   \"semantic-XYZ\" a function with name \"ecb-XYC\" is predefined. The
   differences between the semantic- and the ECB-version are:
   + The ECB-version displays for type tags only the type-name and nothing
-    else \(exceptions: In c++-mode a template specifier is appended to the
+    else (exceptions: In c++-mode a template specifier is appended to the
     type-name if a template instead a normal class. If the tag-name of a
-    type-tag is the empty-string \(tag has no name) then always the
+    type-tag is the empty-string (tag has no name) then always the
     type-specifier is displayed - see `ecb-type-tag-display'.).
   + The ECB-version displays type-tags according to the setting in
     `ecb-type-tag-display'. This is useful for better recognizing
     different classes, structs etc. in the ECB-method window.
   For all tags which are not types the display of the ECB-version is
   identical to the semantic version. Example: For
-  `ecb--semantic-format-tag-name' \(the builtin semantic formatter) the
+  `ecb--semantic-format-tag-name' (the builtin semantic formatter) the
   pendant is `ecb-format-tag-name'.
 
 This functionality also allows the user to display tags as UML. To enable
-this functionality set the function for a major-mode \(e.g. `jde-mode') to
+this functionality set the function for a major-mode (e.g. `jde-mode') to
 `ecb--semantic-format-tag-uml-concise-prototype',
 `ecb--semantic-format-tag-uml-prototype', or
 `ecb--semantic-format-tag-uml-abbreviate' the ECB-versions of these functions.
 
 If the value is nil, i.e. neither a function for a major-mode is defined nor
-the special 'default, then `ecb--semantic-format-tag-prototype' is used for
+the special `default', then `ecb--semantic-format-tag-prototype' is used for
 displaying the tags.
 
 This options takes only effect for semantic-sources - means sources supported
@@ -315,7 +315,7 @@ by semantic!"
   "*How to display semantic type-tags in the methods buffer.
 Normally all tag displaying, colorizing and facing is done by semantic
 according to the value of `ecb--semantic-format-face-alist' and the semantic
-display-function \(e.g. one from `ecb--semantic-format-function-list'). But
+display-function (e.g. one from `ecb--semantic-format-function-list'). But
 sometimes a finer distinction in displaying the different type specifiers of
 type-tags can be useful. For a description when this option is evaluated look
 at `ecb-tag-display-function'!
@@ -323,30 +323,30 @@ at `ecb-tag-display-function'!
 This functionality is set on a major-mode base, i.e. for every major-mode a
 different setting can be used. The value of this option is a list of
 cons-cells:
-- The car is either a major-mode symbol or the special symbol 'default which
+- The car is either a major-mode symbol or the special symbol `default' which
   means if no setting for a certain major-mode is defined then the cdr of
-  the 'default cons-cell is used.
+  the `default' cons-cell is used.
 - The cdr is a list of 3-element-lists:
   1. First entry is a semantic type specifier in string-form. Current
      available type specifiers are for example \"class\", \"interface\",
      \"struct\", \"typedef\", \"union\" and \"enum\". In addition to these
      ones there is also a special ECB type specifier \"group\" which is
-     related to grouping tags \(see `ecb-post-process-semantic-taglist' and
+     related to grouping tags (see `ecb-post-process-semantic-taglist' and
      `ecb-group-function-tags-with-parents'). Any arbitrary specifier can be
      set here but if it is not \"group\" or not known by semantic it will be
      useless.
   2. Second entry is a flag which indicates if the type-specifier string from
-     \(1.) itself should be removed \(if there is any) from the display.
+     (1.) itself should be removed (if there is any) from the display.
   3. Third entry is the face which is used in the ECB-method window to display
      type-tags with this specifier. ECB has some predefined faces for this
-     \(`ecb-type-tag-class-face', `ecb-type-tag-interface-face',
+     (`ecb-type-tag-class-face', `ecb-type-tag-interface-face',
      `ecb-type-tag-struct-face', `ecb-type-tag-typedef-face',
      `ecb-type-tag-union-face', `ecb-type-tag-enum-face' and
      `ecb-type-tag-group-face') but any arbitrary face can be set here. This
      face is merged with the faces semantic already uses to display a tag,
      i.e. the result is a display where all face-attributes of the ECB-face
      take effect plus all face-attributes of the semantic-faces which are not
-     set in the ECB-face \(with XEmacs this merge doesn't work so here the
+     set in the ECB-face (with XEmacs this merge doesn't work so here the
      ECB-face replaces the semantic-faces; this may be fixed in future
      versions).
 
@@ -354,16 +354,16 @@ The default value is nil means there is no special ECB-displaying of
 type-tags in addition to the displaying and colorizing semantic does. But a
 value like the following could be a useful setting:
 
-  \(\(default
-     \(\"class\" t ecb-type-tag-class-face)
-     \(\"group\" nil ecb-type-tag-group-face))
-    \(c-mode
-     \(\"struct\" nil ecb-type-tag-struct-face)
-     \(\"typedef\" nil ecb-type-tag-typedef-face)))
+  ((default
+     (\"class\" t ecb-type-tag-class-face)
+     (\"group\" nil ecb-type-tag-group-face))
+    (c-mode
+     (\"struct\" nil ecb-type-tag-struct-face)
+     (\"typedef\" nil ecb-type-tag-typedef-face)))
 
 This means that in `c-mode' only \"struct\"s and \"typedef\"s are displayed
-with special faces \(the specifiers itself are not removed) and in all other
-modes \"class\"es and grouping-tags \(see `ecb-tag-display-function',
+with special faces (the specifiers itself are not removed) and in all other
+modes \"class\"es and grouping-tags (see `ecb-tag-display-function',
 `ecb-group-function-tags-with-parents') have special faces and the \"class\"
 specifier-string is removed from the display.
 
@@ -424,7 +424,7 @@ current major-mode and TYPE-SPECIFIER or nil."
 Semantic groups type-tags into different type-specifiers. Current available
 type specifiers are for example \"class\", \"interface\", \"struct\",
 \"typedef\", \"union\" and \"enum\". In addition to these ones there is also a
-special ECB type specifier \"group\" which is related to grouping tags \(see
+special ECB type specifier \"group\" which is related to grouping tags (see
 `ecb-post-process-semantic-taglist').
 
 This option defines which type-specifiers should be expanded at
@@ -434,11 +434,11 @@ file-open-time. Any arbitrary specifier can be set here but if it is not
 This functionality is set on a major-mode base, i.e. for every major-mode a
 different setting can be used. The value of this option is a list of
 cons-cells:
-- The car is either a major-mode symbol or the special symbol 'default which
+- The car is either a major-mode symbol or the special symbol `default' which
   means if no setting for a certain major-mode is defined then the cdr of
-  the 'default cons-cell is used.
+  the `default' cons-cell is used.
 - The cdr is either a list of type-specifiers which should be expanded at
-  file-open-time or the symbol 'all-specifiers \(then a type-tag is always
+  file-open-time or the symbol `all-specifiers' (then a type-tag is always
   expanded regardless of its type-specifier).
 
 This options takes only effect for semantic-sources - means sources supported
@@ -583,7 +583,7 @@ type under a special bucket \"Parents\". Languages like C++, CLOS
 and Eieio allow to define the implementation of a method outside
 of the class definition and even in another file. In the
 methods-buffer of ECB such externaly defined methods are
-collected and displayed under a 'virtual' faux type-tag named as
+collected and displayed under a `virtual' faux type-tag named as
 the class-qualifier of the methods. This faux-tag is virtual
 because it does not extist in the parsed buffer.
 
@@ -601,12 +601,12 @@ find-functions and tell ECB to uses them.
 This functionality is set on a `major-mode' base, i.e. for every
 `major-mode' a different setting can be used. The value of this
 option is a list of cons-cells:
-- The car is either a `major-mode' symbol or the special symbol 'default.
+- The car is either a `major-mode' symbol or the special symbol `default'.
 - The cdr is a list of find-functions or nil.
 
 ECB first performs all find-functions defined for current
-`major-mode' \(if any) anf then all find-functions defined for
-the special symbol 'default \(if any).
+`major-mode' (if any) anf then all find-functions defined for
+the special symbol `default' (if any).
 
 ECB offers some predefined senseful finding-functions. Currently there are:
 - `ecb-search-type-tag-by-semantic-analyzer' (most powerful)
@@ -618,17 +618,17 @@ See the documentation of these function for details how they work.
 But you can add any arbitrary function if the following conditions are
 fulfilled:
 - The function gets a semantic tag representing the external type which should
-  be found. This is a positionless-tag \(otherwise it would not be hard to go
-  to it) and it's either a faux-tag \(for which `ecb--semantic-faux-tag-p' is
+  be found. This is a positionless-tag (otherwise it would not be hard to go
+  to it) and it's either a faux-tag (for which `ecb--semantic-faux-tag-p' is
   not nil; the function can use this check if necessary) or a simple tag
-  containing only a name an a tag-class. The tag-class for both is 'type.
+  containing only a name an a tag-class. The tag-class for both is `type'.
 - The return value of the function must be one of:
   + nil: No tag is found
-  + t: A tag has been found and also be displayed in the edit-window \(this
+  + t: A tag has been found and also be displayed in the edit-window (this
     prevents ECB from running further function of this option because the
     searched tag is already displayed. So a function should only return t if
     all is fine and no further actions are needed.
-  + A positioned semantic tag \(for which `ecb--semantic-tag-with-position-p'
+  + A positioned semantic tag (for which `ecb--semantic-tag-with-position-p'
     returns not nil) which represents the found external type-tag.
   It's strongly recommended for the function not to display the found
   location for itself but to return a positioned semantic tag! But sometimes
@@ -659,7 +659,7 @@ Current point depends on the clicked tag:
 (defcustom ecb-display-image-icons-for-semantic-tags t
   "*Display nice and pretty icons for semantic-tags in the Methods-buffer.
 A non nil value takes only effect if Emacs can display images and if
-`ecb-tree-buffer-style' is set to 'image."
+`ecb-tree-buffer-style' is set to `image'."
   :group 'ecb-methods
   :type 'boolean)
 
@@ -823,25 +823,25 @@ This functionality is set on a major-mode base, i.e. for every major-mode a
 different setting can be used. The value of this option is a list of
 cons-cells:
 
-The car is either a major-mode symbol or the special symbol 'default which
+The car is either a major-mode symbol or the special symbol `default' which
 means if no setting for a certain major-mode is defined then the cdr of
-the 'default cons-cell is used. This option should always contain a
+the `default' cons-cell is used. This option should always contain a
 default-setting!
 
 The cdr is a list where each element represents a type of tags:
 
-\(<tag type> <display type> <sort method>)
+(<tag type> <display type> <sort method>)
 
 There can be more than 1 element for a certain <tag type>. This is for example
 useful for C++ and C because these languages distinct between a
-method-prototype \(rsp. function-prototype for C) and the method \(rsp.
+method-prototype (rsp. function-prototype for C) and the method (rsp.
 function for C) itself. The default value of these option contains two entries
-for <tag type> is 'function whereas the first one is responsible for the
-\"real\" methods \(rsp. functions) and the second one for the prototypes. So
+for <tag type> is `function' whereas the first one is responsible for the
+\"real\" methods (rsp. functions) and the second one for the prototypes. So
 if the methods should be flattened and the prototypes collapsed the
 show-tags-list for C++ and C must contain two entries for <tag type>
-'function, the first one defined as 'flattened and the second one defined as
-'collapsed. See also `ecb-methods-separate-prototypes'.
+`function', the first one defined as `flattened' and the second one defined as
+`collapsed'. See also `ecb-methods-separate-prototypes'.
 
 The tags in the methods buffer are displayed in the order as they appear in
 this list.
@@ -849,15 +849,15 @@ this list.
 Tag Type
 ----------
 
-A Semantic tag type symbol \(for all possible type symbols see documentation
+A Semantic tag type symbol (for all possible type symbols see documentation
 of semantic):
 - include
 - type
 - variable
 - function
 - rule
-- section \(chapters and sections in `info-mode')
-- def \(definitions in `info-mode')
+- section (chapters and sections in `info-mode')
+- def (definitions in `info-mode')
 
 or one of the following:
 
@@ -915,15 +915,15 @@ by semantic!"
 (defcustom ecb-methods-separate-prototypes t
   "*Separate function-prototypes from the real functions.
 This is for example useful for C++ and C because these languages distinct
-between a method-prototype \(rsp. function-prototype for C) and the method
-\(rsp. function for C) itself. If this option is not nil then ECB separates
+between a method-prototype (rsp. function-prototype for C) and the method
+(rsp. function for C) itself. If this option is not nil then ECB separates
 the prototypes from the real function/methods. Then with `ecb-show-tags' the
 user can define different display-settings for each of them. If this option is
 nil then the prototypes and the real functions are filled in the same bucket
 and displayed plain and there is no sorting between prototypes and functions
 possible. If this option is switched on then it is senseful that
 `ecb-show-tags' contains for all modes which distinct between prototypes and
-real functions/methods two entries for the tag-type 'function - see the
+real functions/methods two entries for the tag-type `function' - see the
 documentation of this option."
   :group 'ecb-methods
   :type 'boolean)
@@ -931,15 +931,15 @@ documentation of this option."
 (defcustom ecb-methods-filter-replace-existing 'never
   "*How the methods-filter should be applied to existing filters.
 There are three different choices:
-- 'never: This is the default and means that calling `ecb-methods-filter'
+- `never:' This is the default and means that calling `ecb-methods-filter'
   always adds the new filter on top of already existing filters. So you can
-  combine several filter to one combined like this example: 'Display only all
+  combine several filter to one combined like this example: `Display' only all
   public methods having the string \"test\" in its name.' With this setting
   the filters can only be cleared by calling `ecb-methods-filter' and then
   choosing \"nothing\".
-- 'always: This means that `ecb-methods-filter' always clears a previous
+- `always:' This means that `ecb-methods-filter' always clears a previous
   filter before applying the new one.
-- 'ask: ECB asks if the new filter should replace the existing ones."
+- `ask:' ECB asks if the new filter should replace the existing ones."
   :group 'ecb-methods
   :type '(radio (const :tag "Do not replace" :value never)
                 (const :tag "Always replace" :value always)
@@ -948,21 +948,21 @@ There are three different choices:
 (defcustom ecb-methods-nodes-expand-spec '(type variable function section
                                                 nonterminal keyword token)
   "*Semantic tag-types expanded by `ecb-expand-methods-nodes'.
-The value of this option is either the symbol 'all \(all tags are expanded
+The value of this option is either the symbol `all' (all tags are expanded
 regardless of their type) or a list of symbols where each symbol is a valid
 semantic tag-type. For a description of semantic tag types see option
 `ecb-show-tags'.
 
-But this option also defines if bucket-nodes in the ECB-method-buffer \(e.g.
-\"\[Variables\]\") should be expanded. Therefore valid symbols for this list
+But this option also defines if bucket-nodes in the ECB-method-buffer (e.g.
+\"[Variables]\") should be expanded. Therefore valid symbols for this list
 are also all cars of the variable `semantic-symbol->name-assoc-list'.
 
-If there is a bucket-name \(the node-name stripped of the settings in
+If there is a bucket-name (the node-name stripped of the settings in
 `ecb-bucket-node-display') which is not contained as cdr in
 `semantic-symbol->name-assoc-list' then the symbol with this bucket-name as
 name is also a valid symbol for this list. Example: In ECB there are buckets
-\"\[Parents\]\". The bucket-name is \"Parents\" and the valid symbol-name is
-then 'Parents.
+\"[Parents]\". The bucket-name is \"Parents\" and the valid symbol-name is
+then `Parents'.
 
 This options takes only effect for semantic-sources - means sources supported
 by semantic!"
@@ -1027,8 +1027,8 @@ by semantic!"
 
 (defcustom ecb-highlight-tag-with-point 'highlight-scroll
   "*How to highlight the method or variable under the cursor.
-- highlight-scroll: Always scroll the method buffer, so the current method of the
-  edit-window is highlighted in the method-window.
+- highlight-scroll: Always scroll the method buffer, so the current
+  method of the edit-window is highlighted in the method-window.
 - highlight: Only highlight the current method of the edit window in the
   method window if the method is visible in the method-window.
 - nil: No highlighting is done.
@@ -1085,11 +1085,11 @@ the start of the tag in the source-buffer.
 This functionality is set on a `major-mode' base, i.e. for every `major-mode' a
 different setting can be used. The value of this option is a list of
 cons-cells:
-- The car is either a `major-mode' symbol or the special symbol 'default.
+- The car is either a `major-mode' symbol or the special symbol `default'.
 - The cdr is a list of action-functions or nil.
 
-ECB first performs all actions defined for the special symbol 'default \(if
-any) and then all actions defined for current `major-mode' \(if any).
+ECB first performs all actions defined for the special symbol `default' (if
+any) and then all actions defined for current `major-mode' (if any).
 
 ECB offers some predefined senseful action-functions. Currently there are:
 - `ecb-tag-visit-highlight-tag-header'
@@ -1103,7 +1103,7 @@ See the documentation of these function for details what they do.
 But you can add any arbitrary function if the following conditions are
 fulfilled:
 - The function gets the semantic tag as argument and
-- the function returns the \(new) point after finishing its job.
+- the function returns the (new) point after finishing its job.
 - The function must not put the point outside the tag-boundaries of the
   tag-argument."
   :group 'ecb-methods
@@ -1477,7 +1477,7 @@ check the result if `ecb-debug-mode' is nil in which case the function
 
 (defun ecb-goto-window-methods ()
   "Make the ECB-methods window the current window.
-If `ecb-use-speedbar-instead-native-tree-buffer' is 'method then goto to the
+If `ecb-use-speedbar-instead-native-tree-buffer' is `method' then goto to the
 speedbar-window."
   (interactive)
   (or (ecb-goto-ecb-window ecb-methods-buffer-name)
@@ -1666,7 +1666,7 @@ necessary. For the arguments TEXT-NAME, FIRST-CHARS and ICON-NAME see
 
 (defun ecb-add-tag-bucket (node bucket display sort-method
                                 &optional parent-tag no-bucketize)
-  "Adds a tag bucket to a node unless DISPLAY equals 'hidden.
+  "Adds a tag bucket to a node unless DISPLAY equals `hidden'.
 This function MUST be called with the source-buffer as current buffer!"
   (when bucket
     (let* ((name-bucket (ecb-format-bucket-name (car bucket)))
@@ -1920,7 +1920,7 @@ This function MUST be called with the source-buffer as current buffer!"
 (defun ecb-children-tags (parent-tag)
   "Return a list of children-tags of PARENT-TAG. If a child is not a
 semantic-tag (but a plain string) then it will be converted to a positionless
-tag of class 'variable."
+tag of class `variable'."
   (mapcar (function (lambda (c)
                       (cl-typecase c
                         (ecb--semantic-tag
@@ -2157,7 +2157,7 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
 
 
 (defun ecb-get-type-node-of-node (node)
-  "Returns that node which data-tag is of class 'type the tag of the node NODE
+  "Returns that node which data-tag is of class `type' the tag of the node NODE
 of the Methods-buffer belongs to. If the tag of NODE do not belong to a type
 then nil is returned."
   (let ((parent (tree-node->parent node)))
@@ -2193,10 +2193,10 @@ the returned list contains just the name of the tag of the current node."
 
 
 (defun ecb-get-type-tag-of-tag (&optional tag table always-parent-type)
-  "Returns that tag of class 'type the tag TAG belongs to. If TAG does not
-belong to a type then nil is returned. If TAG is already of class 'type then
+  "Returns that tag of class `type' the tag TAG belongs to. If TAG does not
+belong to a type then nil is returned. If TAG is already of class `type' then
 the behavior depends on the optional argument ALWAYS-PARENT-TYPE: If nil then
-the current tag is returned otherwise the next parent-tag of class 'type is
+the current tag is returned otherwise the next parent-tag of class `type' is
 returned.
 
 If TAG is nil the tag returned by `ecb-get-real-curr-tag' is used. If TABLE is
@@ -2430,8 +2430,8 @@ applied default-tag-filters."
   (ecb-methods-filter-internal inverse))
 
 (defun ecb-methods-filter-internal (inverse &optional filter-type)
-  "FILTER-TYPE has to be one of the symbols 'regexp, 'protection,
-'tag-class, 'curr-type, 'function, 'no-filter or 'delete-last."
+  "FILTER-TYPE has to be one of the symbols `regexp', `protection',
+`tag-class', `curr-type', `function', `no-filter' or `delete-last'."
   (if (with-current-buffer ecb-methods-buffer-name
         (tree-buffer-empty-p))
       (message "There is nothing to filter in an empty Methods-buffer!")
@@ -2644,9 +2644,9 @@ This function MUST be called with the source-buffer as current buffer!"
 
 (defun ecb-access-order (access)
   "Map ACCESS to a integer-value.
-'public     --> 0
-'protected  --> 1
-'private    --> 3
+`public'     --> 0
+`protected'  --> 1
+`private'    --> 3
 <all other> --> 2"
   (cond
    ((eq 'public access) 0)
@@ -4087,7 +4087,7 @@ recommended not to add `ecb-tag-visit-recenter' or
 `ecb-tag-visit-recenter-top' after this this function!
 
 This action is not recommended for sources of type TeX, texinfo etc. So you
-should not add this action to the 'default element of
+should not add this action to the `default' element of
 `ecb-tag-visit-post-actions'!
 
 Returns current point."
@@ -4260,7 +4260,7 @@ Returns current point."
 (defun ecb-tag-visit-recenter (tag)
   "Recenter the source-buffer, so current line is in the middle of the window.
 If this function is added to `ecb-tag-visit-post-actions' then it's
-recommended to add this function add the end of the action list for 'default
+recommended to add this function add the end of the action list for `default'
 or a `major-mode' and not to add the function `ecb-tag-visit-recenter-top'
 too!
 
@@ -4274,7 +4274,7 @@ Returns current point."
 (defun ecb-tag-visit-recenter-top (tag)
   "Recenter the source-buffer, so current line is in the middle of the window.
 If this function is added to `ecb-tag-visit-post-actions' then it's
-recommended to add this function add the end of the action list for 'default
+recommended to add this function add the end of the action list for `default'
 or a `major-mode' and not to add the function `ecb-tag-visit-recenter' too!
 
 Returns current point."

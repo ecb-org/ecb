@@ -129,7 +129,7 @@ If current layout does not display a compile-window \(see
 This option takes only effect if a permanant compile-window is used in the
 current layout.
 
-If 'always then the synchronization takes place always a buffer
+If `always' then the synchronization takes place always a buffer
 changes in the edit window and if after this the
 default-directory of the new edit-buffer is different from the
 default-directory of the current eshell-buffer. If value is nil
@@ -137,7 +137,7 @@ then never a synchronization will take place. If a list of
 major-modes then only if the `major-mode' of the new buffer
 belongs NOT to this list.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync'."
   :group 'ecb-eshell
   :type '(radio :tag "Synchronize the eshell if in compile-window."
@@ -155,7 +155,7 @@ nil then there is no delay, means synchronization takes place immediately. A
 small value of about 0.25 seconds saves CPU resources and you get even though
 almost the same effect as if you set no delay.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync-delay'."
   :group 'ecb-eshell
   :type '(radio (const :tag "Use basic value" :value basic)

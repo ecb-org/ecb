@@ -145,7 +145,7 @@
                                                  (get-buffer-create new-ecb-speedbar-buffer-name)))))))
 
 (defun ecb-multiframe-setup-buffer-name(variable buffer-format-name &optional frame)
-  "Given a variable name such as 'ecb-methods-buffer-name and a format such as
+  "Given a variable name such as `ecb-methods-buffer-name' and a format such as
 '*ECB Methods <%s>*' we will register a new buffer mapping with FRAME.
 FRAME defaults to the selected frame.  When complete return the new
 buffer name."
