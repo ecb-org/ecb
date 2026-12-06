@@ -2244,8 +2244,12 @@ it will be computed."
     (let ((visible-ecb-buffers (ecb-get-current-visible-ecb-buffers window-list)))
       (dolist (elem ecb-autocontrol/sync-fcn-register)
         (when (or (null (cdr elem))
-                  (member (ecb-buffer-obj (symbol-value (cdr elem)))
-                          visible-ecb-buffers))
+                  ;; A buffer-name symbol can be registered before it is
+                  ;; bound, which is what byte-compiling `ecb-examples.el'
+                  ;; used to do. An unbound name is not a visible buffer.
+                  (and (boundp (cdr elem))
+                       (member (ecb-buffer-obj (symbol-value (cdr elem)))
+                               visible-ecb-buffers)))
           (funcall (car elem) t))))))
 
 ;; VERY IMPORTANT: pre-command- and the post-command-hook must NOT use any

@@ -2,13 +2,14 @@
 
 # Copyright (C) 2000 - 2015 Jesper Nordenberg,
 #                           Klaus Berndl,
-#                           Ryan Ware,
 #                           Free Software Foundation, Inc.
+# Copyright (C) 2026 Ryan Ware
 
 # Author: Jesper Nordenberg <mayhem@home.se>
 #         Klaus Berndl <klaus.berndl@sdm.de>
-#         Ryan Ware <ryan.r.ware@intel.com>
-# Maintainer: Ryan Ware <ryan.r.ware@intel.com>
+#         Ryan Ware <ware@opensourceware.me>
+# Maintainer: Ryan Ware <ware@opensourceware.me>
+# Assisted-by: Grok:grok-4.7
 # Keywords: browser, code, programming, tools
 # Created: 2001
 
@@ -166,7 +167,7 @@ clean:
 
 # Run the ERT test-suite in test/. Tests never read stdin, so we close it
 # to make any accidental prompt fail fast instead of hanging.
-.PHONY: test test-unit test-file
+.PHONY: test test-unit test-file test-melpa-install
 test:
 	$(EBATCH) -l test/run-tests.el < /dev/null
 
@@ -176,6 +177,16 @@ test-unit:
 # make test-file FILE=tree-buffer
 test-file:
 	$(EBATCH) -l test/run-tests.el -- $(FILE) < /dev/null
+
+# Install the files the MELPA recipe ships, then activate ECB in the
+# installing Emacs and again in a fresh one. PARENT is a temp
+# user-emacs-directory and is removed afterwards.
+test-melpa-install:
+	@dir=$$(mktemp -d "$${TMPDIR:-/tmp}/ecb-melpa.XXXXXX"); \
+	echo "MELPA install directory $$dir"; \
+	$(EBATCH) -l test/melpa-install.el -- install "$(CURDIR)" "$$dir" < /dev/null && \
+	$(EBATCH) -l test/melpa-install.el -- activate "$$dir" < /dev/null; \
+	status=$$?; rm -rf "$$dir"; exit $$status
 
 # The targets below are only for maintaining the ECB-package.
 

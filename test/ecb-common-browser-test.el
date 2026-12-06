@@ -161,6 +161,31 @@ Regression test: the class check used to run after the entry was pushed."
       (setq ecb-cb-test-set before
             ecb-adviced-functions before-all))))
 
+(ert-deftest ecb-autocontrol-sync-register-survives-byte-compile ()
+  "Byte-compiling a sync function does not register it in this Emacs.
+`defecb-autocontrol/sync-function' used to register inside
+`eval-and-compile'. Compiling `ecb-examples.el' during a MELPA install
+then left `ecb-examples-bufferinfo-buffer-name' unbound while the sync
+function was already on the register, and layout setup signaled
+void-variable."
+  (let ((ecb-autocontrol/sync-fcn-register nil)
+        (file (make-temp-file "ecb-sync-compile-" nil ".el"))
+        (byte-compile-error-on-warn nil))
+    (unwind-protect
+        (progn
+          (with-temp-file file
+            (insert "(require 'ecb-common-browser)\n"
+                    "(defecb-autocontrol/sync-function ecb-cb-compile-sync "
+                    "ecb-cb-compile-buffer-name nil nil \"doc\" nil)\n"))
+          (should (byte-compile-file file))
+          (should-not (assoc 'ecb-cb-compile-sync
+                             ecb-autocontrol/sync-fcn-register))
+          (should-not (boundp 'ecb-cb-compile-buffer-name)))
+      (fmakunbound 'ecb-cb-compile-sync)
+      (when (file-exists-p file) (delete-file file))
+      (when (file-exists-p (concat file "c"))
+        (delete-file (concat file "c"))))))
+
 (ert-deftest ecb-enable-ecb-advice-rejects-a-bare-class ()
   "A bare advice class is not an `ecb-add-to-advice-set' entry.
 `defecb-advice' used to register `(FN . CLASS)' and enable it through

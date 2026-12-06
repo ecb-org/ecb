@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 589 tests across 17 files; `make test` runs it in
+holds an ERT suite of 591 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -49,9 +49,9 @@ cannot regress silently.
 |---|---|---|
 | `tree-buffer-test.el` | 53 | 0 |
 | `ecb-util-test.el` | 51 | 0 |
-| `ecb-common-browser-test.el` | 41 | 0 |
+| `ecb-common-browser-test.el` | 42 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
-| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 63 / 10 | 0 / 0 |
+| `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 64 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 58 | 0 |
 | `ecb-method-browser-test.el` | 54 | 0 |
 | `ecb-upgrade-test.el` | 47 | 0 |
@@ -589,7 +589,10 @@ on pull requests, with a matrix of Emacs 29.4, 30.1 and 31.1 via
 `purcell/setup-emacs`. Each job does `make ecb autoloads` (hard byte-compile
 errors fail the job; warnings are printed but not fatal until step 5), then
 `make test` against the `.elc` files, then `make clean && make test` from
-source. `scorecard.yml` is unchanged.
+source, then `make test-melpa-install`. That target copies the MELPA recipe
+files (`*.el`, `ecb-images`, `ecb2`, `ecb.texi`), installs them with
+`package-install-file`, and activates ECB in that Emacs and again in a fresh
+one. `scorecard.yml` is unchanged.
 
 Follow-ups once the first run is green:
 - If a future Emacs differs, fix the test or add a runtime-probed expected
