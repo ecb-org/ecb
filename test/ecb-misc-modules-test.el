@@ -12,7 +12,7 @@
 ;; own: ecb-help, ecb-face, ecb-tod, ecb-speedbar (the non-semantic tag
 ;; helpers and the speedbar-integration advices), ecb-compatibility,
 ;; ecb-winman-support, ecb-create-layout
-;; (pure helpers), ecb-buffertab, ecb-multiframe, ecb-jde, ecb-eshell,
+;; (pure helpers), ecb-buffertab, ecb-jde, ecb-eshell,
 ;; ecb-semantic-wrapper / ecb-cedet-wrapper and ecb-autogen.
 ;;
 ;; Modules that depend on third-party packages (jde, escreen, winring,
@@ -1012,7 +1012,7 @@ The real `delete-frame' is restored afterwards."
       (should-not (ecb-create-layout-ready-for-save-p)))))
 
 ;;; ----------------------------------------------------------------------
-;;; ecb-buffertab / ecb-multiframe / ecb-jde / ecb-eshell
+;;; ecb-buffertab / ecb-jde / ecb-eshell
 ;;; ----------------------------------------------------------------------
 
 (ert-deftest ecb-buffertab-make-menu-lists-compilation-buffers ()
@@ -1042,46 +1042,6 @@ prepended, and the list no longer started with `keymap'."
   (should (eq (lookup-key ecb-buffertab-map [header-line down-mouse-2])
               'ecb-buffertab-popup-menu))
   (should-not (custom-variable-p 'ecb-buffertab-map)))
-
-(defun ecb-misc-test-run-in-subprocess (form)
-  "Evaluate FORM in a fresh batch Emacs with ECB on the load-path.
-Return (EXIT-CODE . OUTPUT)."
-  (with-temp-buffer
-    (let ((code (call-process
-                 (concat invocation-directory invocation-name) nil t nil
-                 "-Q" "--batch"
-                 "-L" ecb-test-root-dir "-L" ecb-test-dir
-                 "--eval" (prin1-to-string form))))
-      (cons code (buffer-string)))))
-
-(ert-deftest ecb-multiframe-loads-and-overrides-deactivation ()
-  "ecb-multiframe is an opt-in experiment that redefines
-`ecb-deactivate-internal' at load time, so exercise it in a subprocess."
-  (let ((result (ecb-misc-test-run-in-subprocess
-                 '(progn
-                    (require 'ecb)
-                    (require 'ecb-multiframe)
-                    (princ (format "HOOK=%s\n"
-                                   (and (memq 'ecb-multiframe-activate-hook
-                                              ecb-activate-hook) t)))
-                    (princ (format "DEACT-ARITY=%S\n"
-                                   (func-arity 'ecb-deactivate-internal)))))))
-    (should (zerop (car result)))
-    (should (string-match-p "HOOK=t" (cdr result)))
-    (should (string-match-p "DEACT-ARITY=(0 \\. 0)" (cdr result)))))
-
-(ert-deftest ecb-multiframe-setup-buffer-name-references-unbound-frame ()
-  "A direct call records the buffer name on the selected frame.
-Regression test: the function used the free variable `frame' and
-signalled `void-variable'."
-  (let ((result (ecb-misc-test-run-in-subprocess
-                 '(progn
-                    (require 'ecb)
-                    (require 'ecb-multiframe)
-                    (princ (ecb-multiframe-setup-buffer-name
-                            'ecb-misc-test-buffer-name "*T <%s>*"))))))
-    (should (zerop (car result)))
-    (should (string-match-p "\\*T <[0-9]+>\\*" (cdr result)))))
 
 (ert-deftest ecb-jde-source-path-hook-management ()
   (defvar jde-sourcepath)

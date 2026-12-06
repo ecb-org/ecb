@@ -60,7 +60,7 @@ cannot regress silently.
 | `ecb-navigate-test.el` | 18 | 0 |
 | `ecb-mode-line-test.el` | 10 | 0 |
 | `ecb-symboldef-test.el` (+ analyse) | 16 | 0 |
-| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, multiframe, jde, eshell, wrappers, autogen) | 85 | 0 |
+| `ecb-misc-modules-test.el` (help, face, tod, speedbar, compatibility, winman, create-layout, buffertab, jde, eshell, wrappers, autogen) | 83 | 0 |
 | `ecb-compatibility-test.el` (behaviour of every `ecb-compatibility.el` advice, ECB and non-ECB branch; the gate for the `defadvice` migration of that file) | 23 | 0 |
 | `ecb-integration-test.el` | 12 | 0 |
 
@@ -105,9 +105,9 @@ each is assigned to a fix in Step 2 or Step 3):
 - `ecb-buffertab`: **fixed.** `ecb-buffertab-make-menu` appends entries,
   so the result stays a keymap, and `ecb-buffertab-map` is a `defvar`
   (Step 3).
-- `ecb-multiframe`: **fixed.** `ecb-multiframe-setup-buffer-name` records
-  the buffer name on the frame it is given, or on the selected frame
-  (Step 3).
+- `ecb-multiframe`: **removed** in Step 6. The setup function was
+  fixed in Step 3, then the file was deleted because loading it
+  replaced deactivation for every frame.
 - `ecb-semantic-wrapper`: **fixed.** The alist mapped the superclass
   helper to `semantic-tag-type-superclass`. The Semantic 2 name is the
   plural `semantic-tag-type-superclasses` (Step 3).
@@ -483,7 +483,7 @@ Everything runs in the batch frame (80x24; override with
 
 #### `ecb-cycle.el`, `ecb-help.el`, `ecb-face.el`, `ecb-tod.el`,
 `ecb-mode-line.el`, `ecb-compatibility.el`, `ecb-winman-support.el`,
-`ecb-create-layout.el`, `ecb-buffertab.el`, `ecb-multiframe.el`,
+`ecb-create-layout.el`, `ecb-buffertab.el`,
 `ecb-jde.el` (P2/P3)
 
 - `ecb-cycle-through-compilation-buffers` with 0, 1, 3 compile buffers,
@@ -507,8 +507,8 @@ Everything runs in the batch frame (80x24; override with
   split sequence; `ecb-create-layout-save-layout` writes to a temp
   `ecb-create-layout-file`.
 - `ecb-buffertab`: menu construction only.
-- `ecb-multiframe`: with a second frame created in batch, `ecb-activate` in
-  frame 2 leaves frame 1 untouched; deactivate restores both.
+- `ecb-multiframe.el` was removed in Step 6. It was not a supported
+  way to run ECB in a second frame.
 - `ecb-jde`: loads without JDE; every entry point errors cleanly when JDE is
   absent.
 
@@ -732,11 +732,9 @@ Finishing this step closes the ledger from Step 0.
   (`ecb-buffertab-make-menu-is-a-valid-keymap`). `ecb-buffertab-map` is a
   keymap variable rather than a user option
   (`ecb-buffertab-map-is-a-keymap-variable`).
-- `ecb-multiframe.el`: **Done.** `ecb-multiframe-setup-buffer-name` takes
-  the frame it updates, defaulting to the selected frame
-  (`ecb-multiframe-setup-buffer-name-references-unbound-frame`). This
-  module also redefines `ecb-deactivate-internal` at load time; decide
-  whether to keep it at all (see Step 6).
+- `ecb-multiframe.el`: **Removed** in Step 6. The setup function was
+  fixed to take a frame, then the file was deleted because loading it
+  replaced `ecb-deactivate-internal` for every frame.
 - `ecb-face.el`: **Done.** `ecb-sources-general-face` has one `:type`,
   the same radio as the other general-face options
   (`ecb-sources-general-face-has-one-customize-type`).
@@ -908,10 +906,11 @@ at end of data. Fixing these clears both compilers. The cookie warning for
 - Delete `make.bat` (hardcoded to Emacs 22.3 and self-described as unusable),
   `ecb2/` (unfinished `jn-*` rewrite), and the obsolete `html/` site;
   update `TODO` / `TODO.org`. `ecb-advice-test.el` was deleted in Step 4.
-- Decide the fate of `ecb-multiframe.el`: it is not required by `ecb.el`,
-  redefines `ecb-deactivate-internal` to a no-op at load time, and its own
-  header says deactivation is unsupported. Either remove it or move it to a
-  clearly experimental `contrib/` with a load-time warning.
+- `ecb-multiframe.el` is removed. It was an unfinished 2003 experiment.
+  `ecb.el` did not load it. A manual `require` replaced
+  `ecb-deactivate-internal` for the whole session with a version that
+  only cleared `ecb-minor-mode`. ECB reads buffer-name variables, not
+  the frame parameters that file stored.
 - `ecb-show-help`: point the user at `make online-help` instead of a bare
   "does not exist" error.
 - `ecb-expand-directory-nodes`: warn (or require confirmation) when the root
@@ -935,7 +934,7 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 |---|---|---|
 | GPL-compatible license, `COPYING`/`LICENSE` detectable by `licensee` | `COPYING` is GPLv2 with an 11-line ECB preamble; headers say "version 2, or (at your option) any later version" | Replace `COPYING` with the verbatim GPL text (v2 or, better, v3 with headers updated to match) so `licensee` detects it; keep the preamble in README |
 | License boilerplate above `;;; Commentary` in every file | Present in the 33 shipped files | Verify in the lint job (`package-lint` checks it) |
-| `package.el` metadata in the main file | `ecb.el` has `Author`, `Maintainer` (Klaus Berndl, inactive since 2009), `Keywords`, `Created`; **no `Version`, `Package-Requires`, or `URL`** | Add `;; Version: 2.53` (next release), `;; Package-Requires: ((emacs "29.1"))`, `;; URL: https://github.com/ecb-org/ecb`; set `Maintainer:` to the current maintainer; keep the original authors. Remove the stray `Version: 1.0.0` headers from `ecb-buffertab.el` and `ecb-multiframe.el` |
+| `package.el` metadata in the main file | `ecb.el` has `Author`, `Maintainer` (Klaus Berndl, inactive since 2009), `Keywords`, `Created`; **no `Version`, `Package-Requires`, or `URL`** | Add `;; Version: 2.53` (next release), `;; Package-Requires: ((emacs "29.1"))`, `;; URL: https://github.com/ecb-org/ecb`; set `Maintainer:` to the current maintainer; keep the original authors. Remove the stray `Version: 1.0.0` header from `ecb-buffertab.el` |
 | `-*- lexical-binding: t -*-` in every file | 3 of 33 shipped files; `ecb.el` explicitly says `lexical-binding: nil` | Step 5 |
 | Byte-compiles cleanly | 0 errors, 116 warnings | Step 5; then flip the lint job to blocking |
 | `package-lint` clean | Not yet run; expect findings for: the `tree-buffer-` prefix alongside `ecb-`, `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` is the hard case: either document it as a separate internal library (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases. `silentcomp.el` is deleted |
