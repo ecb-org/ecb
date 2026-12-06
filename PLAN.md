@@ -888,14 +888,19 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   The speedbar list shapes in `ecb-speedbar.el` had the same warning;
   they are registered with Speedbar's own predicates. Both compiles
   no longer report an unknown type.
+- Docstrings the byte compiler warns about. **Done** for the root
+  libraries. A naked `'symbol` is now `` `symbol' ``, and a naked `'(`
+  is `\='(`. Lines wider than 80 columns in those docstrings are
+  wrapped. `ecb2/` still has its own docstring warnings.
 - Flip CI to treat byte-compiler and native-compiler warnings as errors.
   `test/ecb-compile-warnings-test.el` already runs both compiles:
   `ecb-byte-compile` of the root libraries (`make ecb`), and
   `byte-recompile-directory` of the MELPA set (root `*.el` plus
   `ecb2/`). `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
   fails on any error or warning and is `:expected-result :failed`
-  until the docstring cleanups above are done, and until Step 6
-  removes `ecb2/`.
+  until Step 6 removes `ecb2/`. The root libraries still warn about
+  free variables, unused arguments, and one macro defined after its
+  use.
   Remove the marker when that test passes.
 
 ## Step 6: Repo hygiene

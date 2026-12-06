@@ -67,8 +67,8 @@
 
 (defcustom ecb-show-help-format 'info
   "*The format `ecb-show-help' shows its online help.
-Allowed values are 'info \(for the Info format) and 'html \(for HTML format).
-If the value is 'html then `browse-url-browser-function' says which browser is
+Allowed values are `info' (for the Info format) and `html' (for HTML format).
+If the value is `html' then `browse-url-browser-function' says which browser is
 used.
 
 Note: If you got ECB as a standard XEmacs-package maybe the

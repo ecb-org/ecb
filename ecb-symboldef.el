@@ -100,9 +100,9 @@ then activating ECB again!"
 This functionality is set on a major-mode base, i.e. for every major-mode a
 different setting can be used. The value of this option is a list of
 cons-cells:
-- The car is either a major-mode symbol or the special symbol 'default which
+- The car is either a major-mode symbol or the special symbol `default' which
   means if no setting for a certain major-mode is defined then the cdr of
-  the 'default cons-cell is used.
+  the `default' cons-cell is used.
 - The car is a function intended to find the definition of a
   certain symbol for files of this major-mode. Such a function
   will be called with two arguments, the first is the symbol-name
@@ -114,10 +114,10 @@ cons-cells:
   buffer is empty. The function has to insert everything
   necessary to display the symbol-definition or -documentation
   and is also responsible to format the displayed text. The
-  buffer-local variable `fill-column is already preset to the
+  buffer-local variable `fill-column' is already preset to the
   window-width of the special ecb-window minus 1. The function is
   responsible to set the buffer-local variable `truncate-lines'
-  appropriate. The function can either return nil or a \(small) string
+  appropriate. The function can either return nil or a (small) string
   which will be integrated in the modeline-display of this
   ecb-window.
 
@@ -149,11 +149,11 @@ find-function."
 (defcustom ecb-symboldef-buffer-sync 'basic
   "*Synchronize the symboldef buffer automatically with current edit buffer.
 
-If 'always then the synchronization takes place always a buffer changes in the
+If `always' then the synchronization takes place always a buffer changes in the
 edit window, if nil then never. If a list of major-modes then only if the
 `major-mode' of the new buffer belongs NOT to this list.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync'.
 
 IMPORTANT NOTE: Every time the synchronization is done the hook
@@ -174,7 +174,7 @@ nil then there is no delay, means synchronization takes place immediately. A
 small value of about 0.25 seconds saves CPU resources and you get even though
 almost the same effect as if you set no delay.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync-delay'."
   :group 'ecb-symboldef
   :type '(radio (const :tag "Use basic value" :value basic)

@@ -156,7 +156,8 @@ either nil or a list of strings where each string is a path.")
 (defcustom ecb-display-default-dir-after-start t
   "*Automatically display current default-directory after activating ECB.
 If a file-buffer is displayed in the edit-window then ECB synchronizes its
-tree-buffers to this file-buffer - at least if the option `ecb-basic-buffer-sync' it
+tree-buffers to this file-buffer - at least if the option
+`ecb-basic-buffer-sync' it
 not nil. So for this situation `ecb-display-default-dir-after-start' takes no
 effect but this option is for the case if no file-buffer is displayed in the
 edit-window after startup:
@@ -174,7 +175,7 @@ contents of this directory."
 (defcustom ecb-show-sources-in-directories-buffer '("left7" "left13"
                                                     "left14" "left15")
   "*Show source files in directories buffer.
-The value is either 'always or 'never or a list of layout-names for which
+The value is either `always' or `never' or a list of layout-names for which
 layouts sources should be displayed in the directories window."
   :group 'ecb-directories
   :initialize 'custom-initialize-default
@@ -233,7 +234,7 @@ in addition to the ECB-directories-buffer.
 This option can have the following values:
 - t: Always update speedbar.
 - nil: Never update speedbar.
-- auto: Update when senseful \(see scenarios below)
+- auto: Update when senseful (see scenarios below)
 - <function>: A user-defined function. The function is called after a
   directory is selected, gets the selected directory as argument and has to
   return nil if the the integrated speedbar should NOT be updated.
@@ -242,7 +243,7 @@ Two example-scenarios where different values for this option can be senseful:
 
 If `ecb-show-sources-in-directories-buffer' is not nil or you have a layout
 where an ECB-sources-buffer is visible then you probably want to use the
-ECB-directories-buffer \(and/or the ECB-sources-buffer) for directory- and
+ECB-directories-buffer (and/or the ECB-sources-buffer) for directory- and
 file-browsing. If you have in addition an integrated speedbar running then you
 probably want to use speedbar instead of the ECB-methods-buffer for
 source-content-browsing. In this case you probably want the speedbar not be
@@ -252,12 +253,12 @@ integrated speedbar updates itself autom. for the latter one!
 
 If `ecb-show-sources-in-directories-buffer' is nil and there is also no
 ECB-sources-buffer visible in the current layout then you probably want to use
-an integrated speedbar for browsing directory-contents \(i.e. the files) and
-file-contents \(instead of the ECB-methods-buffer for example). In this case
+an integrated speedbar for browsing directory-contents (i.e. the files) and
+file-contents (instead of the ECB-methods-buffer for example). In this case
 you probably want the speedbar updated because you need speedbar reflecting
 the current-directory contents so you can select files.
 
-The value 'auto \(see above) takes exactly these two scenarios into account."
+The value `auto' (see above) takes exactly these two scenarios into account."
   :group 'ecb-directories
   :type '(radio (const :tag "Always" :value t)
                 (const :tag "Never" :value nil)
@@ -369,10 +370,10 @@ emits as few as possible ICMP packets, ideally exactly 1. These options must
 ensure the ping-program doesn't emit an endless sequence of packets!
 
 These sequence of options must fit the required argument- and options-list of
-the specified ping-program \(see `ecb-ping-program'). Therefore at least on of
-these options must be the string HOST \(uppercase) which will be replaced
+the specified ping-program (see `ecb-ping-program'). Therefore at least on of
+these options must be the string HOST (uppercase) which will be replaced
 internally by ECB with that host-name the accessibility of this host
-has to be tested. So ensure that this 'HOST'-option is in the right place of
+has to be tested. So ensure that this `HOST'-option is in the right place of
 the options-sequence - check the manual of your ping-program!
 
 Default-value of this option is a list with just one element
@@ -408,23 +409,23 @@ during 5 minutes."
 (defcustom ecb-prescan-directories-for-emptyness 'unless-remote
   "*Prescan directories for emptyness.
 ECB does this so directories are displayed as empty in the directories-buffer
-even without user-interaction \(i.e. in previous ECB-versions the emptyness of
+even without user-interaction (i.e. in previous ECB-versions the emptyness of
 a directory has been first checked when the user has clicked onto a
 directory). ECB optimizes this check as best as possible but if a directory
 contains a lot of subdirectories which contain in turn a lot of entries, then
 expanding such a directory or selecting it would take of course more time as
-without this check - at least at the first time \(all following selects of a
+without this check - at least at the first time (all following selects of a
 directory uses the cached information if its subdirectories are empty or not).
-Therefore ECB performs this check stealthy \(see `ecb-stealthy-tasks-delay')
+Therefore ECB performs this check stealthy (see `ecb-stealthy-tasks-delay')
 so normally there should no performance-decrease or additional waiting-time
-for the user. There is one exception: For remote directories \(in the sense of
+for the user. There is one exception: For remote directories (in the sense of
 tramp, ange-ftp, or efs) this check can descrease performance even if
 performed stealthy and interruptable. Therefore this option offers three
 possible settings:
 
   t: Switch on this feature
 
-  'unless-remote: Switch on this feature but not for remote directories. The
+  `unless-remote:' Switch on this feature but not for remote directories. The
   term \"remote\" means here directories which are used via tramp, ange-ftp or
   efs. So mounted directories are counted not as remote directories here even
   if such a directory is maybe hosted on a remote machine. But normally only
@@ -532,10 +533,10 @@ If a sourcefile is read-only then it will be displayed with that face set in
 the option `ecb-source-read-only-face'.
 
 Because this check can be take some time if files are used via a mounted
-net-drive ECB performs this check stealthy \(see `ecb-stealthy-tasks-delay')
+net-drive ECB performs this check stealthy (see `ecb-stealthy-tasks-delay')
 so normally there should no performance-decrease or additional waiting-time
 for the user. But to get sure this option offers three choices: t,
-'unless-remote and nil. See `ecb-prescan-directories-for-emptyness' for an
+`unless-remote' and nil. See `ecb-prescan-directories-for-emptyness' for an
 explanation for these three choices.
 
 The option `ecb-read-only-check-exclude-regexps' offers are more fine
@@ -724,10 +725,10 @@ Tips for the directory- and file-regexps: \"$^\" matches no files/directories,
 
 (defcustom ecb-sources-sort-method 'name
   "*Defines how the source files are sorted.
-- 'name: Sorting by name.
-- 'extension: Sorting first by extension and then by name.
+- `name:' Sorting by name.
+- `extension:' Sorting first by extension and then by name.
 - nil: No sorting, means source files are displayed in the sequence returned by
-  `directory-files' \(called without sorting).
+  `directory-files' (called without sorting).
 See also `ecb-sources-sort-ignore-case'."
   :group 'ecb-sources
   :type '(radio (const :tag "By name"
@@ -796,19 +797,19 @@ Do NOT set this option directly via setq but use always customize!"
   "*Bucketize the entries of the history-buffer.
 
 There are several options how the bucketizing should be done:
-- 'never: No bucketizing at all, ie. all entries of the history-buffer we be
+- `never:' No bucketizing at all, ie. all entries of the history-buffer we be
   displayed flat.
-- 'directory: All entries with related filesources residing in the same
+- `directory:' All entries with related filesources residing in the same
   directory will be contained in a bucket named with that directory.
-- 'directory-with-source-path: Same as 'directory but the best
-  matching source-path of the directory-window \(see
+- `directory-with-source-path:' Same as `directory' but the best
+  matching source-path of the directory-window (see
   `ecb-source-path') substituts the matching part of the
-  directory with its alias \(if there is any set). For this a
-  special face is used \(see
+  directory with its alias (if there is any set). For this a
+  special face is used (see
   `ecb-history-bucket-node-dir-soure-path-face').
-- 'mode: All entries with related buffers have the same
+- `mode:' All entries with related buffers have the same
   major-mode will be contained in a bucket named with that major-mode
-- 'extension: All entries with related filesources having the
+- `extension:' All entries with related filesources having the
   same extension will be contained in a bucket named with that extension
 
 If the value is a list of regular expressions then all entries where the
@@ -816,7 +817,7 @@ buffername matches the same regular expression will be contained in one
 bucket. If the value is nil then this is interpreted as an empty list of
 regular expressions!
 
-The default value is 'directory."
+The default value is `directory'."
   :group 'ecb-history
   :initialize 'custom-initialize-default
   :set (function (lambda (symbol value)
@@ -858,13 +859,13 @@ as children-nodes, so the history looks like:
 
 (defcustom ecb-history-sort-method 'name
   "*Defines how the entries in the history-buffer are sorted.
-- 'name: Sorting by name.
-- 'extension: Sorting first by extension and then by name.
+- `name:' Sorting by name.
+- `extension:' Sorting first by extension and then by name.
 - nil: No sorting, means the most recently used buffers are on the top of the
        history and the seldom used buffers at the bottom.
 See also `ecb-history-sort-ignore-case'.
 
-If the history is bucketized \(see `ecb-history-make-buckets') then this
+If the history is bucketized (see `ecb-history-make-buckets') then this
 sorting applies to the sorting within each bucket."
   :group 'ecb-history
   :initialize 'custom-initialize-default
@@ -919,13 +920,13 @@ Value is a list of elements of the following type: Each element defines a new
 menu-entry and is either:
 
 a) Menu-command: A list containing two sub-elements, whereas the first is the
-   function \(a function symbol) being called if the menu-entry is selected
+   function (a function symbol) being called if the menu-entry is selected
    and the second is the name of the menu-entry.
 b) Separator: A one-element-list and the element is the string \"---\": Then a
    non-selectable menu-separator is displayed.
 c) Submenu: A list where the first element is the title of the submenu
    displayed in the main-menu and all other elements are either menu-commands
-   \(see a) or separators \(see b) or another submenu \(see c). This allows
+   (see a) or separators (see b) or another submenu (see c). This allows
    deep nested menu-submenu-structures. Currently a level of 4 is allowed but
    in general there could be an infinite depth of nesting but it makes no
    sense - if possible at all - to define infinite nested defcustom-types. So
@@ -933,17 +934,17 @@ c) Submenu: A list where the first element is the title of the submenu
    value of the `ecb-max-submenu-depth' *BEFORE* first loading ECB!
 
 The function of a menu-command must follow the following guidelines: Such a
-function must be defined with the macro `tree-buffer-defpopup-command! This
+function must be defined with the macro `tree-buffer-defpopup-command'! This
 macro defines a new popup-command whereas the newly defined command gets one
 argument NODE. See the docstring of `tree-buffer-defpopup-command' for further
 details.
 
 Example for the definition of such a popupmenu-command:
 
-\(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   \"Prints the name of the directory of the node under point.\"
-  \(let \(\(node-data=dir \(tree-node->data node)))
-     \(message \"Dir under node: %s\" node-data=dir)))
+  (let ((node-data=dir (tree-node->data node)))
+     (message \"Dir under node: %s\" node-data=dir)))
 
 Per default the static user-extensions are added at the beginning of the
 built-in menu-entries of `ecb-directories-menu' but the whole menu can be
@@ -1148,18 +1149,18 @@ If this variable is nil all other vc related options of ECB have no effect!")
 
 (defcustom ecb-vc-enable-support (and ecb-vc-needed-vc-package-available-p
                                       'unless-remote)
-  "*Enable support for version-control \(VC) systems.
-If on then in the directories-buffer \(if the value of the option
+  "*Enable support for version-control (VC) systems.
+If on then in the directories-buffer (if the value of the option
 `ecb-show-sources-in-directories-buffer' is on for current layout), the
 sources-buffer and the history-buffer all file-items are displayed with an
 appropriate icon in front of the item-name to indicate the VC-state of this
 item. If off then no version-control-state checking is done.
 
 Because this check can be take some time if files are managed by a not local
-Version-control-server ECB performs this check stealthy \(see
+Version-control-server ECB performs this check stealthy (see
 `ecb-stealthy-tasks-delay') so normally there should no performance-decrease
 or additional waiting-time for the user. But to get sure this option offers
-three choices: t, 'unless-remote and nil. See the option
+three choices: t, `unless-remote' and nil. See the option
 `ecb-prescan-directories-for-emptyness' for an explanation for these three
 choices.
 
@@ -1208,45 +1209,45 @@ The check is performed according to the settings in the options
   "*Mapping from VC-state-values of the backends to VC-state-values of ECB.
 ECB understands the following state-values:
 
-  'up-to-date        The working file is unmodified with respect to the
+  `up-to-date'        The working file is unmodified with respect to the
                      latest version on the current branch, and not locked.
 
-  'edited            The working file has been locally edited by the user. If
+  `edited'            The working file has been locally edited by the user. If
                      locking is used for the file, this state means that
                      the current version is locked by the calling user.
 
-  'needs-patch       The file has not been edited by the user, but there is
+  `needs-patch'       The file has not been edited by the user, but there is
                      a more recent version on the current branch stored
                      in the master file.
 
-  'needs-merge       The file has been edited by the user, and there is also
+  `needs-merge'       The file has been edited by the user, and there is also
                      a more recent version on the current branch stored in
                      the master file. This state can only occur if locking
                      is not used for the file.
 
-  'unlocked-changes  The current version of the working file is not locked,
+  `unlocked-changes'  The current version of the working file is not locked,
                      but the working file has been changed with respect
                      to that version. This state can only occur for files
-                     with locking\; it represents an erroneous condition that
+                     with locking; it represents an erroneous condition that
                      should be resolved by the user.
 
-  'added             The working file has already been added/registered to the
+  `added'             The working file has already been added/registered to the
                      VC-system but not yet commited.
 
-  'ignored           The version-control-system ignores this file \(e.g.
+  `ignored'           The version-control-system ignores this file (e.g.
                      because included in a .cvsignore-file in case of CVS).
 
-  'unknown           The state of the file can not be retrieved\; probably the
+  `unknown'           The state of the file can not be retrieved; probably the
                      file is not under a version-control-system.
 
 All state-values a check-vc-state-function of `ecb-vc-supported-backends' can
 return must have a mapping to one of the ECB-state-values listed above. If for
-a certain backend-VC-state no mapping can be found then per default 'edited is
+a certain backend-VC-state no mapping can be found then per default `edited' is
 assumed!
 
 The default value of this option maps already the possible returned
-state-values of `ecb-vc-state', `vc-state' and `vc-recompute-state' \(both GNU
-Emacs) and `vc-cvs-status' \(Xemacs) to the ECB-VC-state-values."
+state-values of `ecb-vc-state', `vc-state' and `vc-recompute-state' (both GNU
+Emacs) and `vc-cvs-status' (Xemacs) to the ECB-VC-state-values."
   :group 'ecb-version-control
   :group 'ecb-sources
   :initialize 'custom-initialize-default
@@ -1305,12 +1306,12 @@ cdr is a function which is called to check the VC-state of the FILEs contained
 in DIRECTORY.
 
 Identify-backend-function: It gets a full directory-name as argument - always
-without ending slash \(rsp. backslash for native Windows-XEmacs) - and has to
-return a unique symbol for the VC-backend which manages that directory \(e.g.
-'CVS for the CVS-system or 'RCS for the RCS-system) or nil if the file is not
+without ending slash (rsp. backslash for native Windows-XEmacs) - and has to
+return a unique symbol for the VC-backend which manages that directory (e.g.
+`CVS' for the CVS-system or `RCS' for the RCS-system) or nil if the file is not
 managed by a version-control-system.
 
-Check-vc-state-function: It gets a full filename \(ie. incl. the complete
+Check-vc-state-function: It gets a full filename (ie. incl. the complete
 directory-part) and has to return a symbol which indicates the VC-state of
 that file. The possible returned values of such a check-vc-state-function have
 to be mapped with `ecb-vc-state-mapping' to the allowed ECB-VC-state values.
@@ -1337,16 +1338,16 @@ rsp. `ecb-vc-dir-managed-by-SVN' rsp.
 rsp. `ecb-vc-dir-managed-by-HG' are used.
 
 For all eight backends the function `ecb-vc-state' of the
-VC-package is used by default \(which uses a heuristic and
+VC-package is used by default (which uses a heuristic and
 therefore faster but less accurate approach), but there is also
 `ecb-vc-recompute-state' available which is an alias for
-`vc-recompute-state' \(which returns accurate state-values by calling the
+`vc-recompute-state' (which returns accurate state-values by calling the
 backend which can be slow especialy for remote root-repositories!)
 
-Example: If `ecb-vc-recompute-state' \(to get real state-values not
+Example: If `ecb-vc-recompute-state' (to get real state-values not
 only heuristic ones) should be used to check the state for CVS-managed files
 and `ecb-vc-state' for all other backends then an element
-\(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
+(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
 beginning of this option."
   :group 'ecb-version-control
   :group 'ecb-sources
@@ -1647,7 +1648,7 @@ then the caches used by the file-browser will not be initialized."
 
 (defun ecb-goto-window-directories ()
   "Make the ECB-directories window the current window.
-If `ecb-use-speedbar-instead-native-tree-buffer' is 'dir then goto to the
+If `ecb-use-speedbar-instead-native-tree-buffer' is `dir' then goto to the
 speedbar-window."
   (interactive)
   (or (ecb-goto-ecb-window ecb-directories-buffer-name)
@@ -1656,7 +1657,7 @@ speedbar-window."
 
 (defun ecb-goto-window-sources ()
   "Make the ECB-sources window the current window.
-If `ecb-use-speedbar-instead-native-tree-buffer' is 'source then goto to the
+If `ecb-use-speedbar-instead-native-tree-buffer' is `source' then goto to the
 speedbar-window."
   (interactive)
   (or (ecb-goto-ecb-window ecb-sources-buffer-name)
@@ -1927,7 +1928,7 @@ file in current directory."
   (ecb-match-regexp-list dir ecb-sources-exclude-cvsignore))
 
 (defun ecb-get-sources-sort-function (sort-method &optional ignore-case)
-  "According to SORT-METHOD \(which can either be 'name, 'extension or nil)
+  "According to SORT-METHOD (which can either be `name', `extension' or nil)
 and IGNORE-CASE return a function which can be used as argument for `sort'."
   ;; IGNORE-CASE is part of the documented signature. Sorting uses
   ;; `ecb-sources-sort-ignore-case'.
@@ -2119,7 +2120,7 @@ the option `ecb-mode-line-prefixes'."
 `ecb-path-selected-directory' and display only the filtered files in the
 Sources-buffer. If FILTER-REGEXP is nil then any applied filter is removed and
 all files are displayed. Returns t if the filter has been applied otherwise
-nil. Returns 'window-not-visible if the ECB-sources-buffer is not visible."
+nil. Returns `window-not-visible' if the ECB-sources-buffer is not visible."
   (prog1
       (ecb-exec-in-window ecb-sources-buffer-name
         (if (or (null filter-regexp) (= (length filter-regexp) 0))
@@ -3202,7 +3203,7 @@ pattern.")
 (defun ecb-vc-check-state (file tree-buffer-name vc-state-fcn)
   "Check if the VC-state for FILE must be rechecked, i.e. if it is out of
 date. If it is still valid and also already checked for TREE-BUFFER-NAME then
-return the symbol 'unchanged \(if still valid but only not checked for
+return the symbol `unchanged' (if still valid but only not checked for
 TREE-BUFFER-NAME then return the state and store the fact that it has been
 check now also for this buffer). Otherwise check the new state for FILE with
 VC-STATE-FCN, store it in the cache only for TREE-BUFFER-NAME and return the
@@ -3327,7 +3328,7 @@ the SOURCES-cache."
 ;; (ecb-vc-cvs-root-remote-p "C:/local/root")
 
 (defun ecb-vc-dir-managed-by-CVS (directory)
-  "Return 'CVS if DIRECTORY is managed by CVS. nil if not."
+  "Return `CVS' if DIRECTORY is managed by CVS. nil if not."
   (and (locate-library "vc-cvs")
        (ecb-file-exists-p (concat directory "/CVS/"))
        (require 'vc)
@@ -3335,7 +3336,7 @@ the SOURCES-cache."
        'CVS))
 
 (defun ecb-vc-dir-managed-by-RCS (directory)
-  "Return 'RCS if DIRECTORY is managed by RCS. nil if not."
+  "Return `RCS' if DIRECTORY is managed by RCS. nil if not."
   (and (locate-library "vc-rcs")
        (ecb-file-exists-p (concat directory "/RCS/"))
        (require 'vc)
@@ -3343,7 +3344,7 @@ the SOURCES-cache."
        'RCS))
 
 (defun ecb-vc-dir-managed-by-SVN (directory)
-  "Return 'SVN if DIRECTORY is managed by SVN. nil if not."
+  "Return `SVN' if DIRECTORY is managed by SVN. nil if not."
   (and (locate-library "vc-svn")
        (let ((admin-dir (cond ((and (memq system-type '(cygwin windows-nt ms-dos))
                                     (getenv "SVN_ASP_DOT_NET_HACK"))
@@ -3355,7 +3356,7 @@ the SOURCES-cache."
        'SVN))
 
 (defun ecb-vc-dir-managed-by-SCCS (directory)
-  "Return 'SCCS if DIRECTORY is managed by SCCS. nil if not."
+  "Return `SCCS' if DIRECTORY is managed by SCCS. nil if not."
   (and (locate-library "vc-sccs")
        (or (ecb-file-exists-p (concat directory "/SCCS/"))
            ;; Remote SCCS project
@@ -3369,7 +3370,7 @@ the SOURCES-cache."
 ;; Bazaar support
 
 (defun ecb-vc-dir-managed-by-BZR (directory)
-  "Return 'BZR if DIRECTORY is managed by Bazaar. nil if not."
+  "Return `BZR' if DIRECTORY is managed by Bazaar. nil if not."
   (and (locate-library "vc-bzr")
        (ecb-file-exists-p (concat directory "/" ".bzr"))
        (require 'vc)
@@ -3381,7 +3382,7 @@ the SOURCES-cache."
 ;; `ecb-vc-supported-backends'.
 
 (defun ecb-vc-dir-managed-by-HG (directory)
-  "Return 'HG if DIRECTORY is managed by Mercurial. nil if not.
+  "Return `HG' if DIRECTORY is managed by Mercurial. nil if not.
 Because with Mercurial only the top-most directory of a source-tree has a subdir
 .hg this function tries recursively upwards if there is a .hg-subdir."
   (and (locate-library "vc-hg")
@@ -3394,7 +3395,7 @@ Because with Mercurial only the top-most directory of a source-tree has a subdir
 ;; Git support
 
 (defun ecb-vc-dir-managed-by-GIT (directory)
-  "Return 'GIT if DIRECTORY is managed by Git. nil if not.
+  "Return `GIT' if DIRECTORY is managed by Git. nil if not.
 Because with Git only the top-most directory of a source-tree has a subdir
 .git this function tries recursively upwards if there is a .git-subdir."
   (and (locate-library "vc-git")
@@ -3413,15 +3414,15 @@ Because with Git only the top-most directory of a source-tree has a subdir
 ;; Problem: is this OK to assume, that the clearcase-specific stuff is already
 ;; loaded? may be we need more checks here.
 (defun ecb-vc-dir-managed-by-CC (directory)
-  "Return 'CC if DIRECTORY is managed by ClearCase. nil if not."
+  "Return `CC' if DIRECTORY is managed by ClearCase. nil if not."
   (and (fboundp 'clearcase-file-is-in-view-p)
        (if (clearcase-file-is-in-view-p directory)
            'CC)))
 
 (defun ecb-vc-check-CC-state (file)
   "Checks the VC-state of FILE when under Control of Clearcase.
-Returns the following different state-values: 'unknown, 'up-to-date, 'edited
-and 'unlocked-changes."
+Returns the following different state-values: `unknown', `up-to-date', `edited'
+and `unlocked-changes'."
   (let ((action (and (fboundp 'clearcase-compute-next-action)
                      (clearcase-compute-next-action file))))
     (cond
@@ -3497,9 +3498,9 @@ checked for VC-states!"
 (defun ecb-vc-generate-node-name (name state)
   "Generate a node-name with an appropriate icon in the front of NAME
 depending on STATE. If Emacs supports image-display then an image-icon wll be
-used otherwise an ascii-icon. The text-property 'ecb-vc-ascii-icon-length is
+used otherwise an ascii-icon. The text-property `ecb-vc-ascii-icon-length' is
 added to the full length of the returned node-name. It contains as value the
-length of the ascii-icon \(incl. one trailing space) which is added in front
+length of the ascii-icon (incl. one trailing space) which is added in front
 of NAME."
   (let* ((ascii-icon (ecb-vc-get-ascii-icon-for-vc-state state))
          (node-name (concat ascii-icon " "
@@ -4564,28 +4565,28 @@ applied otherwise nil."
   "Bucketize the history by directory.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
-'directory."
+`directory'."
   (customize-set-variable 'ecb-history-make-buckets 'directory))
 
 (tree-buffer-defpopup-command ecb-popup-history-bucketize-by-dir-with-sp
   "Bucketize the history by directory with source-path substitution.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
-'directory-with-source-path."
+`directory-with-source-path'."
   (customize-set-variable 'ecb-history-make-buckets 'directory-with-source-path))
 
 (tree-buffer-defpopup-command ecb-popup-history-bucketize-by-mode
   "Bucketize the history by major-mode.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
-'mode."
+`mode'."
   (customize-set-variable 'ecb-history-make-buckets 'mode))
 
 (tree-buffer-defpopup-command ecb-popup-history-bucketize-by-ext
   "Bucketize the history by file-extension.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
-'extension."
+`extension'."
   (customize-set-variable 'ecb-history-make-buckets 'extension))
 
 (tree-buffer-defpopup-command ecb-popup-history-bucketize-by-reg
@@ -4599,7 +4600,7 @@ regular expressions can be inserted."
   "Remove all bucketizing in the history - display it \"flat\".
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
-'never."
+`never'."
   (customize-set-variable 'ecb-history-make-buckets 'never))
 
 (defun ecb-history-filter ()

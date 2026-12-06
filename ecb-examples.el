@@ -99,11 +99,11 @@
 (defcustom ecb-examples-bufferinfo-buffer-sync 'basic
   "*Synchronize the bufferinfo buffer automatically with current edit buffer.
 
-If 'always then the synchronization takes place always a buffer changes in the
+If `always' then the synchronization takes place always a buffer changes in the
 edit window, if nil then never. If a list of major-modes then only if the
 `major-mode' of the new buffer belongs NOT to this list.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync'.
 
 IMPORTANT NOTE: Every time the synchronization is done the hook
@@ -123,7 +123,7 @@ nil then there is no delay, means synchronization takes place immediately. A
 small value of about 0.25 seconds saves CPU resources and you get even though
 almost the same effect as if you set no delay.
 
-If the special value 'basic is set then ECB uses the setting of the option
+If the special value `basic' is set then ECB uses the setting of the option
 `ecb-basic-buffer-sync-delay'"
   :group 'ecb-analyse
   :type '(radio (const :tag "use basic value" :value basic)

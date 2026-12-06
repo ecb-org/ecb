@@ -64,7 +64,7 @@
   "*Prefixes shown in the modelines of the special ECB-buffers.
 The displayed prefix then looks like: \"[ <PREFIX>[: ]]\", means if a prefix
 is defined for an special ECB-buffer then a single space is prepended and if
-there is additional text to display \(e.g. the current directory in the
+there is additional text to display (e.g. the current directory in the
 sources buffer, see `ecb-mode-line-data') then also the string \": \" is
 appended.
 
@@ -79,17 +79,17 @@ tree-buffer just set the symbol `ecb-directories-buffer-name' as car.
 
 The cdr is the prefix for a buffer and can either be a string
 which used as it is or a function-symbol which is called with
-three argument \(the buffer-name, the current selected directory
+three argument (the buffer-name, the current selected directory
 and the current selected source whereas the latter one is a cons
 as returned by `ecb-path-selected-source') and must return either
-nil \(for no prefix) or a string which is then used a prefix.
-Such a function can add the text-property 'help-echo to the
+nil (for no prefix) or a string which is then used a prefix.
+Such a function can add the text-property `help-echo' to the
 result-string. Then this help-string will be displayed when the
 user moves the mouse over this section of the modeline.
 
 If a special ECB-buffer should not have a prefix in its modeline then this
 buffer-name should either not being added to this option or added with \"No
-prefix\" \(= nil as cdr)."
+prefix\" (= nil as cdr)."
   :group 'ecb-mode-line
   :set (function (lambda (symbol value)
                    (set symbol value)
@@ -143,25 +143,25 @@ buffer-name and the cdr to define the modeline-data for that buffer. For
 details about how to defining a buffer-name see `ecb-mode-line-prefixes' - its
 completely the same.
 
-The cdr is the data for ths modeline and can either be the symbol 'sel-dir or
-'sel-source whereas the former one displays the current selected directory as
-modeline-data and the latter one the current selected source-file \(without
+The cdr is the data for ths modeline and can either be the symbol `sel-dir' or
+`sel-source' whereas the former one displays the current selected directory as
+modeline-data and the latter one the current selected source-file (without
 path).
 
 In addition to these two predefined values for every special
-ECB-buffer either a simple string \(which will be displayed) or a
-function can be specified which gets three args \(name of the
+ECB-buffer either a simple string (which will be displayed) or a
+function can be specified which gets three args (name of the
 buffer, current selected directory and current selected source
 whereas the latter one is a cons as returned by
 `ecb-path-selected-source') and must return a string which will
-be displayed in the modeline \(or nil if no data should be
-displayed). Such a function can add the text-property 'help-echo
+be displayed in the modeline (or nil if no data should be
+displayed). Such a function can add the text-property `help-echo'
 to the result-string. Then this help-string will be displayed
 when the user moves the mouse over this section of the modeline.
 
 If a special ECB-buffer should not display special data in its modeline then
 this buffer-name should either not being added to this option or added with
-\"No data\" \(= nil as cdr).
+\"No data\" (= nil as cdr).
 
 The whole modeline of the special ECB-buffer consists of the prefix of
 `ecb-mode-line-prefixes' and the data of `ecb-mode-line-data' - eventually
@@ -263,7 +263,7 @@ prepended by the window-number, see `ecb-mode-line-display-window-number'."
 
 (defun ecb-mode-line-make-modeline-str (str face)
   "Applies FACE to the STR. In additon it applies a help-echo to STR if STR
-contains a text-property 'help-echo."
+contains a text-property `help-echo'."
   (let ((strcp (copy-sequence str)))
     (list (propertize strcp 'face face))))
 

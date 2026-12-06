@@ -80,8 +80,8 @@
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
@@ -120,8 +120,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.5)
   (ecb-set-sources-buffer)
@@ -155,8 +155,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
@@ -192,8 +192,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.5)
   (ecb-set-sources-buffer)
@@ -229,8 +229,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
@@ -266,8 +266,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (let ((edit-win (previous-window (selected-window) 0)))
     (ecb-set-directories-buffer)
     (ecb-split-ver 0.3)
@@ -304,8 +304,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (let ((edit-win (previous-window (selected-window) 0)))
     (ecb-set-directories-buffer)
     (ecb-split-ver 0.5)
@@ -336,8 +336,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-sources-buffer)
   (ecb-split-ver 0.2)
   (ecb-set-methods-buffer)
@@ -373,8 +373,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-hor 0.5)
   (ecb-set-sources-buffer)
@@ -410,8 +410,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place. This layout works best if it is contained in
+the layout contains no persistent compilation window and the other
+windows get a little more place. This layout works best if it is contained in
 `ecb-show-sources-in-directories-buffer'!"
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.6)
@@ -448,8 +448,8 @@ little more place. This layout works best if it is contained in
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
@@ -487,8 +487,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-methods-buffer)
   (select-window (next-window)))
 
@@ -520,8 +520,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-methods-buffer)
   (select-window (next-window)))
 
@@ -548,9 +548,9 @@ little more place."
    |                                                     |
    -------------------------------------------------------
 
-If you have not set a compilation-window in `ecb-compile-window-height' then the
-layout contains no persistent compilation window and the other windows get a little
-more place."
+If you have not set a compilation-window in `ecb-compile-window-height'
+then the layout contains no persistent compilation window and the
+other windows get a little more place."
   (ecb-set-methods-buffer)
   (ecb-split-ver 0.75)
   (ecb-set-sources-buffer)
@@ -581,9 +581,9 @@ more place."
    |                                                     |
    -------------------------------------------------------
 
-If you have not set a compilation-window in `ecb-compile-window-height' then the
-layout contains no persistent compilation window and the other windows get a little
-more place."
+If you have not set a compilation-window in `ecb-compile-window-height'
+then the layout contains no persistent compilation window and the
+other windows get a little more place."
   (ecb-set-methods-buffer)
   (ecb-split-ver 0.75)
   (ecb-set-history-buffer)
@@ -617,8 +617,8 @@ more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-history-buffer)
   (select-window (next-window)))
 
@@ -650,8 +650,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place. This layout works best if it is contained in
+the layout contains no persistent compilation window and the other
+windows get a little more place. This layout works best if it is contained in
 `ecb-show-sources-in-directories-buffer'!"
   (ecb-set-directories-buffer)
   (select-window (next-window)))
@@ -680,8 +680,8 @@ little more place. This layout works best if it is contained in
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place. This layout works best if it is contained in
+the layout contains no persistent compilation window and the other
+windows get a little more place. This layout works best if it is contained in
 `ecb-show-sources-in-directories-buffer'!"
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.75)
@@ -716,8 +716,8 @@ little more place. This layout works best if it is contained in
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place. This layout works best if it is contained in
+the layout contains no persistent compilation window and the other
+windows get a little more place. This layout works best if it is contained in
 `ecb-show-sources-in-directories-buffer'!"
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.5)
@@ -752,8 +752,8 @@ little more place. This layout works best if it is contained in
    --------------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
  (ecb-set-directories-buffer)
  (ecb-split-ver 0.4)
  (ecb-set-sources-buffer)
@@ -791,8 +791,8 @@ little more place."
    --------------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
  (ecb-set-directories-buffer)
  (ecb-split-ver 0.66)
  (ecb-set-sources-buffer)
@@ -830,8 +830,8 @@ little more place."
    --------------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (select-window (next-window (next-window)))
   (ecb-set-methods-buffer)
@@ -864,8 +864,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place. This layout works best if it is contained in
+the layout contains no persistent compilation window and the other
+windows get a little more place. This layout works best if it is contained in
 `ecb-show-sources-in-directories-buffer'!"
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.5)
@@ -898,8 +898,8 @@ little more place. This layout works best if it is contained in
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
@@ -935,8 +935,8 @@ little more place."
    --------------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.4)
   (ecb-set-sources-buffer)
@@ -974,8 +974,8 @@ little more place."
    -------------------------------------------------------
 
 If you have not set a compilation-window in `ecb-compile-window-height' then
-the layout contains no persistent compilation window and the other windows get a
-little more place."
+the layout contains no persistent compilation window and the other
+windows get a little more place."
   (ecb-set-directories-buffer)
   (ecb-split-ver 0.3)
   (ecb-set-sources-buffer)
