@@ -801,22 +801,83 @@ Finishing this step closes the ledger from Step 0.
 
 ## Step 5: Lexical binding and dead code
 
+A MELPA install native-compiles the loaded files and prints two kinds of
+warning. `Warning (files): Missing lexical-binding cookie` is the cookie
+below. `Warning (native-compiler): the function ... is not known to be
+defined` is the same "not known to be defined" set the byte-compiler reports
+at end of data. Fixing these clears both compilers. The cookie warning for
+`~/.emacs` is the user's init file, not ECB.
+
 - Add `lexical-binding: t` to the 21 remaining files one at a time, fixing
   free-variable warnings as they surface. `ecb-analyse.el` first: its
-  `cl-defmethod` use is unsupported without it.
+  `cl-defmethod` use is unsupported without it. A current MELPA load warns
+  for `silentcomp.el`, `ecb-util.el`, `tree-buffer.el`, `ecb-mode-line.el`,
+  `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
+  `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
+  `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
+  the cookie warn when they are loaded.
 - Remove dead guarded branches for functions that no longer exist in Emacs:
   `eieio-help-mode-augmentation-maybee` (`ecb-symboldef.el:297`),
-  `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path`,
-  `set-face-parent`, and XEmacs-only `modeline-map`, `vertical-divider-map`,
-  `function-at-point`. Replace obsolete `eshell-bol` (`ecb-eshell.el:286`)
-  with `beginning-of-line`.
+  `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path` (the
+  `ecb-remote-path` branch already prefers `tramp-file-name-localname`),
+  `set-face-parent`, XEmacs-only `modeline-map`, `vertical-divider-map`,
+  `function-at-point`, `event-glyph-extent`, and `extent-end-position`
+  (`ecb-advice-dframe-mouse-set-point`), and `efs-ftp-path`. Replace
+  obsolete `eshell-bol` (`ecb-eshell.el:286`) with `beginning-of-line`.
+  `view-mode-disable` in `ecb-compatibility.el` is gone; disable the mode
+  with `(view-mode -1)`. `ecb-custom-file` calls `(custom-file)`, and
+  `custom-file` is a variable, so the call never returns the file name.
+  Read the variable.
 - Each removal lets a `silentcomp-defun` go, which lets the byte-compiler
   start reporting real missing functions. Goal: `silentcomp.el` shrinks to
   near nothing.
+- Calls that stay get `declare-function`, because the callee is real and
+  lives in another file or an optional package.
+  - Another ECB file: `ecb-activate` and `ecb-deactivate` in
+    `ecb-winman-support.el` (that file cannot require `ecb.el`);
+    `ecb-rebuild-methods-buffer-with-tagcache`, `ecb-jde-gen-class-buffer`,
+    `ecb-customize-save-variable`, `ecb-tag-sync`, and
+    `ecb-update-methods-buffer--internal` in `ecb-file-browser.el`;
+    `ecb-customize-save-variable`, `ecb-speedbar-deactivate`,
+    `ecb-update-directories-buffer`, and `ecb-add-buffers-to-history-new`
+    in `ecb-layout.el`; `ecb-get-current-visible-ecb-buffers` and
+    `ecb-path-selected-source` in `ecb-mode-line.el`;
+    `ecb-bodytrace-autocontrol/sync-fcn-error` in `ecb-compilation.el`;
+    `ecb-select-source`, `ecb-tag-forbidden-display-p`, and
+    `ecb-apply-user-filter-to-tags` in the speedbar and method files;
+    the `ecb--semantic-*` helpers `ecb-semantic-wrapper.el` calls
+    (`ecb--semantic-tag-buffer`, `ecb--semantic-tag-start`,
+    `ecb--semantic-current-tag-parent`, `ecb--semantic--tag-overlay-cdr`,
+    `ecb--semantic-tag-get-attribute`, `ecb--semantic-tag-class`,
+    `ecb--semantic-tag-type-members`, `ecb--semantic-something-to-tag-table`,
+    `ecb--semantic-tag-components`, `ecb--semantic-tag-with-position-p`,
+    `ecb--semantic-flatten-tags-table`,
+    `ecb--semantic-brute-find-first-tag-by-name`,
+    `ecb--semanticdb-deep-find-tags-by-name`).
+  - Optional or not-yet-loaded Emacs libraries, calls already behind
+    `featurep` or `fboundp` where they are today: `tramp-tramp-file-p`,
+    `tramp-dissect-file-name`, `tramp-file-name-host`, `ange-ftp-ftp-name`,
+    `compilation-buffer-p`, and the speedbar entry points
+    `speedbar-mode`, `speedbar-disable-update`, `speedbar-enable-update`,
+    `speedbar-set-timer`, `speedbar-update-contents`,
+    `speedbar-reconfigure-keymaps`, `speedbar-fetch-dynamic-tags`,
+    `speedbar-generic-list-group-p`, and
+    `speedbar-generic-list-positioned-group-p`.
+  - Packages ECB does not ship: `winring-set-name`,
+    `winring-name-of-current`, `jde-show-class-source`,
+    `jde-open-find-java-file-name`, `jde-open-get-path-prefix-list`,
+    `jde-open-get-class-to-open`, `jde-parse-java-variable-at-point`, and
+    `jde-open-functions-exist`.
+- `ecb-compilation.el` uses the macro `defecb-autocontrol/sync-function`
+  without loading `ecb-common-browser.el`, so native-compile reports the
+  macro and `ecb-compilation-buffer-list-changed-p` as undefined. Require
+  the file that defines the macro. `ecb-compare-strings` is defined on one
+  side of a version check in `ecb-util.el` and called from `ecb-string=`;
+  declare it before those callers.
 - Register `ecb--semantic-tag` with `cl-deftype` (or use `semantic-tag`
   directly) to remove the unknown-type warnings in `ecb-analyse.el` and
   `ecb-method-browser.el`.
-- Flip CI to treat warnings as errors.
+- Flip CI to treat byte-compiler and native-compiler warnings as errors.
 
 ## Step 6: Repo hygiene
 
