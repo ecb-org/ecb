@@ -724,5 +724,97 @@ The advice forces a non-nil DEDICATED argument to nil inside the ECB frame."
         (let ((ecb-windows-width 0.4))
           (should (ecb-window-configuration-invalidp conf2)))))))
 
+;;; ----------------------------------------------------------------------
+;;; Layout advice registration
+;;; ----------------------------------------------------------------------
+
+(ert-deftest ecb-layout-advices-follow-activation ()
+  "Basic layout advices track ECB. The permanent set can outlive it.
+`walk-windows' stays disabled. When `ecb-split-edit-window-after-start' is
+`before-activation', deactivation leaves the permanent before advice active."
+  (should-not (advice-member-p #'ecb-advice-display-buffer 'display-buffer))
+  (should-not (advice-member-p #'ecb-advice-delete-window 'delete-window))
+  (should-not (advice-member-p #'ecb-advice-delete-window-before 'delete-window))
+  (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows))
+  (unwind-protect
+      (progn
+        (ecb-test-with-ecb _proj
+          (should (advice-member-p #'ecb-advice-display-buffer 'display-buffer))
+          (should (advice-member-p #'ecb-advice-delete-window 'delete-window))
+          (should (advice-member-p #'ecb-advice-delete-window-before 'delete-window))
+          (should (advice-member-p #'ecb-advice-other-window 'other-window))
+          (should (advice-member-p #'ecb-advice-current-window-configuration
+                                   'current-window-configuration))
+          (should (advice-member-p #'ecb-advice-set-window-configuration
+                                   'set-window-configuration))
+          (should (advice-member-p #'ecb-advice-get-largest-window
+                                   'get-largest-window))
+          (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows))
+          (setq ecb-split-edit-window-after-start 'before-activation))
+        (should-not (advice-member-p #'ecb-advice-display-buffer 'display-buffer))
+        (should-not (advice-member-p #'ecb-advice-delete-window 'delete-window))
+        (should (advice-member-p #'ecb-advice-delete-window-before 'delete-window))
+        (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows)))
+    (ecb-disable-advices 'ecb-permanent-adviced-layout-functions t)
+    (should-not (advice-member-p #'ecb-advice-delete-window-before 'delete-window))))
+
+(defun ecb-layout-test-advice-installed-p (entry)
+  "Return non-nil when ENTRY's advice function is installed on its command.
+ENTRY is one element of an ECB advice set: (COMMAND CLASS ADVICE-FUNCTION)."
+  (advice-member-p (nth 2 entry) (car entry)))
+
+(ert-deftest ecb-layout-advice-registry-follows-activation ()
+  "Every registered layout advice is installed and removed with its set.
+The basic set has 25 advices and is on only while ECB is active. The
+permanent set has the three before advices and stays enabled when
+`ecb-split-edit-window-after-start' is `before-activation'. The
+`walk-windows' advice stays off."
+  (let ((walk (assoc 'walk-windows ecb-always-disabled-advices)))
+    (should (= (length ecb-layout-basic-adviced-functions) 25))
+    (should (= (length ecb-permanent-adviced-layout-functions) 3))
+    (should (eq (nth 2 walk) 'ecb-advice-walk-windows))
+    (dolist (entry ecb-layout-basic-adviced-functions)
+      (should-not (ecb-layout-test-advice-installed-p entry)))
+    (dolist (entry ecb-permanent-adviced-layout-functions)
+      (should-not (ecb-layout-test-advice-installed-p entry)))
+    (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows))
+    (unwind-protect
+        (progn
+          (ecb-test-with-ecb _proj
+            (dolist (entry ecb-layout-basic-adviced-functions)
+              (should (ecb-layout-test-advice-installed-p entry)))
+            (dolist (entry ecb-permanent-adviced-layout-functions)
+              (should (ecb-layout-test-advice-installed-p entry)))
+            (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows))
+            (setq ecb-split-edit-window-after-start 'before-activation))
+          (dolist (entry ecb-layout-basic-adviced-functions)
+            (should-not (ecb-layout-test-advice-installed-p entry)))
+          (dolist (entry ecb-permanent-adviced-layout-functions)
+            (should (ecb-layout-test-advice-installed-p entry)))
+          (should-not (advice-member-p #'ecb-advice-walk-windows 'walk-windows)))
+      (ecb-disable-advices 'ecb-permanent-adviced-layout-functions t)
+      (dolist (entry ecb-permanent-adviced-layout-functions)
+        (should-not (ecb-layout-test-advice-installed-p entry))))))
+
+(ert-deftest ecb-delete-frame-advice-keeps-the-ecb-frame-without-confirmation ()
+  "Refusing the confirm prompt leaves the ECB frame and ECB active."
+  (ecb-test-with-ecb _proj
+    (let ((frame ecb-frame))
+      (cl-letf (((symbol-function 'ecb-confirm) (lambda (&rest _) nil)))
+        (delete-frame frame))
+      (should ecb-minor-mode)
+      (should (frame-live-p frame))
+      (should (eq frame ecb-frame)))))
+
+(ert-deftest ecb-split-window-before-advice-records-a-creator ()
+  "The permanent `split-window' advice records a split of an edit window.
+A nil SIDE argument is stored as `split-window-vertically'."
+  (ecb-test-with-ecb _proj
+    (ecb-goto-window-edit1)
+    (setq ecb-edit-area-creators 'unset)
+    (split-window)
+    (should (equal (mapcar #'cdr ecb-edit-area-creators)
+                   '(split-window-vertically)))))
+
 (provide 'ecb-layout-test)
 ;;; ecb-layout-test.el ends here

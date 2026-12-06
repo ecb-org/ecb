@@ -121,6 +121,9 @@
 
 (require 'ecb-util)
 (require 'ecb-common-browser)
+;; `ecb-ad-with-originals' calls `ad-get-orig-definition'.  Expanding
+;; `defadvice' used to load advice.el; the named advices no longer do.
+(require 'advice)
 ;;(require 'ecb-speedbar)
 (require 'ecb-compilation)
 (require 'ecb-create-layout)
@@ -1418,21 +1421,36 @@ is no compile-window displayed."
 
 ;; ====== basic advices ======================================================
 
+(defun ecb-layout-advice-set-arg (args index value)
+  "Return ARGS with the element at INDEX set to VALUE.
+The list is extended with nil when INDEX is past the end."
+  (let ((copy (append args nil)))
+    (while (<= (length copy) index)
+      (setq copy (append copy (list nil))))
+    (setcar (nthcdr index copy) value)
+    copy))
+
 (defecb-advice-set ecb-layout-basic-adviced-functions
   "All functions  needed to be adviced for the layout-engine of ECB.")
 
-(defecb-advice delete-frame around ecb-layout-basic-adviced-functions
+(defun ecb-advice-delete-frame (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "If FRAME is equal to the ECB frame then the user will be asked if he want
 to proceed. If yes then ECB will be deactivated before deleting FRAME. If ECB
 is not activated or FRAME is not equal the ECB-frame then this advice is
 either not activated or it behaves exactly like the original version!"
-  (let ((frame (or (ad-get-arg 0) (selected-frame))))
+  (let ((ad-return-value nil))
+  (let ((frame (or (nth 0 ecb-layout-advice-args) (selected-frame))))
     (if (and ecb-minor-mode
              (equal frame ecb-frame))
         (when (ecb-confirm "Attempt to delete the ECB-frame. ECB will be deactivated! Proceed? ")
 	  (ecb-deactivate-internal) ;; deletes also the ecb-frame if not the only frame
-	  ad-do-it)
-      ad-do-it)))
+	  (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+      (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'delete-frame :around 'ecb-advice-delete-frame
+                       'ecb-layout-basic-adviced-functions)
+
 
 (require 'compile)
 
@@ -1446,12 +1464,13 @@ either not activated or it behaves exactly like the original version!"
 ;; we have not to deal with special variables like `grep-window-height' (see
 ;; `define-compilation-mode') in the functions `compilation-set-window-height'
 ;; and `ecb-toggle-compile-window-height'!
-(defecb-advice compilation-set-window-height around ecb-layout-basic-adviced-functions
+(defun ecb-advice-compilation-set-window-height (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "Makes the function compatible with ECB."
-  (if (not (equal (window-frame (ad-get-arg 0)) ecb-frame))
+  (let ((ad-return-value nil))
+  (if (not (equal (window-frame (nth 0 ecb-layout-advice-args)) ecb-frame))
       (ecb-with-original-basic-functions
-       ad-do-it)
-    (if (and (equal (ad-get-arg 0) ecb-compile-window)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    (if (and (equal (nth 0 ecb-layout-advice-args) ecb-compile-window)
              (member ecb-compile-window-temporally-enlarge
                      '(after-selection nil)))
         (ecb-toggle-compile-window-height -1)
@@ -1459,7 +1478,7 @@ either not activated or it behaves exactly like the original version!"
       ;; `ecb-compile-window-height'
       (let* ((comp-win-height-value (ecb-buffer-local-value
                                      'compilation-window-height
-                                     (window-buffer (ad-get-arg 0))))
+                                     (window-buffer (nth 0 ecb-layout-advice-args))))
              (compilation-window-height (if (and ecb-compile-window-prevent-shrink-below-height
                                                  comp-win-height-value
                                                  ecb-compile-window-height-lines
@@ -1471,27 +1490,32 @@ either not activated or it behaves exactly like the original version!"
              ;; Klaus Berndl <klaus.berndl@sdm.de>: we do nothing if an unsplitted
              ;; edit-window should be resized because this would fail (e.g. if
              ;; `pop-up-windows' is nil).
-             (or (equal (ad-get-arg 0) ecb-compile-window)
+             (or (equal (nth 0 ecb-layout-advice-args) ecb-compile-window)
                  (ecb-edit-window-splitted))
              ;; If window is alone in its frame, aside from a minibuffer,
              ;; don't change its height.
-             (not (eq (ad-get-arg 0) (frame-root-window (window-frame (ad-get-arg 0)))))
+             (not (eq (nth 0 ecb-layout-advice-args) (frame-root-window (window-frame (nth 0 ecb-layout-advice-args)))))
              ;; This save-excursion prevents us from changing the current buffer,
              ;; which might not be the same as the selected window's buffer.
              (save-mark-and-excursion
                (let ((w (selected-window)))
                  (ecb-layout-debug-error "compilation-set-window-height: window: %s, cur-win: %s, cur-height: %d"
-                                         (ad-get-arg 0) w
-                                         (ecb-window-full-height (ad-get-arg 0)))
+                                         (nth 0 ecb-layout-advice-args) w
+                                         (ecb-window-full-height (nth 0 ecb-layout-advice-args)))
                  (unwind-protect
                      (progn
-                       (select-window (ad-get-arg 0))
+                       (select-window (nth 0 ecb-layout-advice-args))
                        (enlarge-window (- compilation-window-height
                                           (ecb-window-full-height))))
                    ;; The enlarge-window above may have deleted W, if
                    ;; compilation-window-height is large enough.
                    (when (window-live-p w)
-                     (select-window w))))))))))
+                     (select-window w)))))))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'compilation-set-window-height :around 'ecb-advice-compilation-set-window-height
+                       'ecb-layout-basic-adviced-functions)
+
 
 (defun ecb-toggle-scroll-other-window-scrolls-compile (&optional arg)
   "Toggle the state of `ecb-scroll-other-window-scrolls-compile-window'.
@@ -1528,64 +1552,89 @@ edit-window-list is computed via `ecb-canonical-edit-windows-list'."
           (t 'splitted))))
 
  ;; only GNU Emacs basic advices
-(defecb-advice mouse-drag-vertical-line around ecb-layout-basic-adviced-functions
-   "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
+(defun ecb-advice-mouse-drag-vertical-line (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
 for current layout."
+  (let ((ad-return-value nil))
    (if (and ecb-minor-mode
             (equal (selected-frame) ecb-frame)
             (not (ecb-windows-all-hidden))
             (ecb-get-window-fix-type ecb-layout-name))
-       (ecb-do-with-unfixed-ecb-buffers ad-do-it)
-     ad-do-it))
+       (ecb-do-with-unfixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'mouse-drag-vertical-line :around 'ecb-advice-mouse-drag-vertical-line
+                       'ecb-layout-basic-adviced-functions)
 
 
-(defecb-advice mouse-drag-mode-line around ecb-layout-basic-adviced-functions
-   "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
+
+(defun ecb-advice-mouse-drag-mode-line (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
 for current layout."
+  (let ((ad-return-value nil))
    (if (and ecb-minor-mode
             (equal (selected-frame) ecb-frame)
             (not (ecb-windows-all-hidden))
             (ecb-get-window-fix-type ecb-layout-name)
-            (member (car (car (cdr (ad-get-arg 0)))) ;; the window of the event
+            (member (car (car (cdr (nth 0 ecb-layout-advice-args)))) ;; the window of the event
                     (ecb-canonical-ecb-windows-list)))
-       (ecb-do-with-unfixed-ecb-buffers ad-do-it)
-     ad-do-it))
+       (ecb-do-with-unfixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice enlarge-window around ecb-layout-basic-adviced-functions
-   "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
+(ecb-add-to-advice-set 'mouse-drag-mode-line :around 'ecb-advice-mouse-drag-mode-line
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-enlarge-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
 for current layout."
+  (let ((ad-return-value nil))
    (if (and ecb-minor-mode
             (equal (selected-frame) ecb-frame)
             (not (ecb-windows-all-hidden))
             (ecb-get-window-fix-type ecb-layout-name)
             (member (selected-window) (ecb-canonical-ecb-windows-list)))
-       (ecb-do-with-unfixed-ecb-buffers ad-do-it)
-     ad-do-it))
+       (ecb-do-with-unfixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice shrink-window around ecb-layout-basic-adviced-functions
-   "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
+(ecb-add-to-advice-set 'enlarge-window :around 'ecb-advice-enlarge-window
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-shrink-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Allows manually window-resizing even if `ecb-fix-window-size' is not nil
 for current layout."
+  (let ((ad-return-value nil))
    (if (and ecb-minor-mode
             (equal (selected-frame) ecb-frame)
             (not (ecb-windows-all-hidden))
             ;; See comment of defecb-advice for mouse-drag-mode-line
             (ecb-get-window-fix-type ecb-layout-name)
             (member (selected-window) (ecb-canonical-ecb-windows-list)))
-       (ecb-do-with-unfixed-ecb-buffers ad-do-it)
-     ad-do-it))
+       (ecb-do-with-unfixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice shrink-window-if-larger-than-buffer around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'shrink-window :around 'ecb-advice-shrink-window
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-shrink-window-if-larger-than-buffer (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "Makes the function compatible with ECB."
-   (or (ad-get-arg 0) (ad-set-arg 0 (selected-window)))
+  (let ((ad-return-value nil))
+   (or (nth 0 ecb-layout-advice-args) (setq ecb-layout-advice-args (ecb-layout-advice-set-arg ecb-layout-advice-args 0 (selected-window))))
    (ecb-layout-debug-error "shrink-window-if-larger-than-buffer: window: %s"
-                           (ad-get-arg 0))
+                           (nth 0 ecb-layout-advice-args))
    (if (or (not ecb-minor-mode)
-           (not (equal (window-frame (ad-get-arg 0)) ecb-frame))
-           (member (ad-get-arg 0) (ecb-canonical-ecb-windows-list)))
+           (not (equal (window-frame (nth 0 ecb-layout-advice-args)) ecb-frame))
+           (member (nth 0 ecb-layout-advice-args) (ecb-canonical-ecb-windows-list)))
        (ecb-with-original-basic-functions
-        ad-do-it)
+        (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
      (save-selected-window
-       (select-window (ad-get-arg 0))
+       (select-window (nth 0 ecb-layout-advice-args))
        (ecb-layout-debug-error "shrink-window-if-larger-than-buffer: buffer to shrink: %s"
                                (current-buffer))
        (let* ((params (frame-parameters))
@@ -1593,7 +1642,7 @@ for current layout."
               (edges (ecb-window-edges))
               ;; we prevent to shrink the compile-window below
               ;; `ecb-compile-window-height'
-              (window-min-height (if (and (equal (ad-get-arg 0) ecb-compile-window)
+              (window-min-height (if (and (equal (nth 0 ecb-layout-advice-args) ecb-compile-window)
                                           (and ecb-compile-window-prevent-shrink-below-height
                                                (not (called-interactively-p 'interactive)))
                                           window-min-height
@@ -1603,28 +1652,34 @@ for current layout."
                                      ecb-compile-window-height-lines
                                    window-min-height)))
          (if (and (let ((frame (selected-frame)))
-                    (select-frame (window-frame (ad-get-arg 0)))
+                    (select-frame (window-frame (nth 0 ecb-layout-advice-args)))
                     (unwind-protect
                         (not (one-window-p t))
                       (select-frame frame)))
-                  (ecb-window-safely-shrinkable-p (ad-get-arg 0))
-                  (pos-visible-in-window-p (point-min) (ad-get-arg 0))
+                  (ecb-window-safely-shrinkable-p (nth 0 ecb-layout-advice-args))
+                  (pos-visible-in-window-p (point-min) (nth 0 ecb-layout-advice-args))
                   (not (eq mini 'only))
                   (or (not mini)
                       (< (nth 3 edges) (nth 1 (ecb-window-edges mini)))
                       (> (nth 1 edges) (cdr (assq 'menu-bar-lines params)))))
-             (ecb-fit-window-to-buffer (ad-get-arg 0)
-                                       (ecb-window-full-height (ad-get-arg 0))))))))
+             (ecb-fit-window-to-buffer (nth 0 ecb-layout-advice-args)
+                                       (ecb-window-full-height (nth 0 ecb-layout-advice-args)))))))
+    ad-return-value))
 
-(defecb-advice resize-temp-buffer-window around ecb-layout-basic-adviced-functions
-   "Makes the function compatible with ECB."
+(ecb-add-to-advice-set 'shrink-window-if-larger-than-buffer :around 'ecb-advice-shrink-window-if-larger-than-buffer
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-resize-temp-buffer-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Makes the function compatible with ECB."
+  (let ((ad-return-value nil))
    (ecb-layout-debug-error "resize-temp-buffer-window: buffer: %s, window: %s, frame: %s"
                            (current-buffer) (selected-window) (selected-frame))
    (if (or (not ecb-minor-mode)
            (not (equal (selected-frame) ecb-frame))
            (equal (car (ecb-where-is-point)) 'ecb))
        (ecb-with-original-basic-functions
-        ad-do-it)
+        (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
      (if (and (equal (selected-window) ecb-compile-window)
               (member ecb-compile-window-temporally-enlarge
                       '(after-selection nil))
@@ -1663,38 +1718,49 @@ for current layout."
             (selected-window)
             (if (functionp temp-buffer-max-height)
                 (funcall temp-buffer-max-height (current-buffer))
-              temp-buffer-max-height)))))))
+              temp-buffer-max-height))))))
+    ad-return-value))
 
-(defecb-advice pop-to-buffer around ecb-layout-basic-adviced-functions
-   "Chooses the window with the ECB-adviced version of `display-buffer'."
+(ecb-add-to-advice-set 'resize-temp-buffer-window :around 'ecb-advice-resize-temp-buffer-window
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-pop-to-buffer (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "Chooses the window with the ECB-adviced version of `display-buffer'."
+  (let ((ad-return-value nil))
    (if (or (not ecb-minor-mode)
-           (null (ad-get-arg 0)))
+           (null (nth 0 ecb-layout-advice-args)))
        (ecb-with-original-basic-functions
-        ad-do-it)
+        (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
      (condition-case nil
          (progn
            (ecb-layout-debug-error "pop-to-buffer: buffer: %s, %s"
-                                   (ad-get-arg 0) (ad-get-arg 1))
-           (select-window (display-buffer (ad-get-arg 0)
-                                          (ad-get-arg 1)))
+                                   (nth 0 ecb-layout-advice-args) (nth 1 ecb-layout-advice-args))
+           (select-window (display-buffer (nth 0 ecb-layout-advice-args)
+                                          (nth 1 ecb-layout-advice-args)))
            ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: Do we need this?!
-           (set-buffer (ad-get-arg 0))
-           (if (ad-get-arg 2)
+           (set-buffer (nth 0 ecb-layout-advice-args))
+           (if (nth 2 ecb-layout-advice-args)
                ;; not the best solution but for now....
-               (bury-buffer (ad-get-arg 0))))
+               (bury-buffer (nth 0 ecb-layout-advice-args))))
        ;; This is if the call to the adviced `display-buffer' fails (seems
        ;; to make problems with C-h i and the *info*-buffer). Then we run the
        ;; orginal version.
        (error
         (ecb-layout-debug-error "pop-to-buffer: adviced version failed for buffer: %s, %s"
-                                (ad-get-arg 0) (ad-get-arg 1))
-        (if (ecb-buffer-is-dedicated-special-buffer-p (ad-get-arg 0))
+                                (nth 0 ecb-layout-advice-args) (nth 1 ecb-layout-advice-args))
+        (if (ecb-buffer-is-dedicated-special-buffer-p (nth 0 ecb-layout-advice-args))
             (ecb-error "Can not go to a invisible special ECB-buffer!")
-          ad-do-it)))
+          (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))))
      (when (ecb-point-in-compile-window)
        ;; we set the height of the compile-window according to
        ;; `ecb-enlarged-compilation-window-max-height'
-       (ecb-set-compile-window-height))))
+       (ecb-set-compile-window-height)))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'pop-to-buffer :around 'ecb-advice-pop-to-buffer
+                       'ecb-layout-basic-adviced-functions)
+
 
 
 ;; Klaus Berndl <klaus.berndl@sdm.de>: Fixes a bug with ths
@@ -2333,32 +2399,46 @@ Only set by the adviced `display-buffer' and only evaluated by
 `ecb-canonical-edit-windows-list' and `ecb-canonical-ecb-windows-list'. This
 variable is strictly only for internal usage!")
 
- (defecb-advice get-largest-window before ecb-layout-basic-adviced-functions
-   "When called from within the `ecb-frame' then DEDICATED is always set to nil.
+ (defun ecb-advice-get-largest-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "When called from within the `ecb-frame' then DEDICATED is always set to nil.
 So never a dedicated window is returned during activated ECB."
+  (let ((ad-return-value nil))
    (ecb-layout-debug-error "get-largest-window for frame:%s, dedicated:%s"
-                           (ad-get-arg 0) (ad-get-arg 1))
+                           (nth 0 ecb-layout-advice-args) (nth 1 ecb-layout-advice-args))
    (and (boundp 'ecb-minor-mode)
         ecb-minor-mode
         (eq (selected-frame) ecb-frame)
         ;; caller wants dedicated windows also taken into account
-        (ad-get-arg 1)
+        (nth 1 ecb-layout-advice-args)
         ;; we forbid dedicated windows
-        (ad-set-arg 1 nil)))
+        (setq ecb-layout-advice-args (ecb-layout-advice-set-arg ecb-layout-advice-args 1 nil)))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'get-largest-window :around 'ecb-advice-get-largest-window
+                       'ecb-layout-basic-adviced-functions)
 
 
- (defecb-advice get-lru-window before ecb-layout-basic-adviced-functions
-   "When called from within the `ecb-frame' then DEDICATED is always set to nil.
+
+ (defun ecb-advice-get-lru-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
+  "When called from within the `ecb-frame' then DEDICATED is always set to nil.
 So never a dedicated window is returned during activated ECB."
+  (let ((ad-return-value nil))
    (ecb-layout-debug-error "get-lru-window for frame:%s, dedicated:%s"
-                           (ad-get-arg 0) (ad-get-arg 1))
+                           (nth 0 ecb-layout-advice-args) (nth 1 ecb-layout-advice-args))
    (and (boundp 'ecb-minor-mode)
         ecb-minor-mode
         (eq (selected-frame) ecb-frame)
         ;; caller wants dedicated windows also taken into account
-        (ad-get-arg 1)
+        (nth 1 ecb-layout-advice-args)
         ;; we forbid dedicated windows
-        (ad-set-arg 1 nil)))
+        (setq ecb-layout-advice-args (ecb-layout-advice-set-arg ecb-layout-advice-args 1 nil)))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'get-lru-window :around 'ecb-advice-get-lru-window
+                       'ecb-layout-basic-adviced-functions)
+
 
 
 ;; This advice is the heart of the mechanism which displays all buffer in the
@@ -2371,7 +2451,7 @@ So never a dedicated window is returned during activated ECB."
 ;; dedicated) but the real choosing-task is done by the function
 ;; itself - this is much better and smarter than implementing the whole stuff.
 
-(defecb-advice display-buffer around ecb-layout-basic-adviced-functions
+(defun ecb-advice-display-buffer (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "Makes this function compatible with ECB if called in or for the ecb-frame.
 It displays all buffers which are \"compilation-buffers\" in the sense of
 `ecb-compilation-buffer-p' in the compile-window of ECB. If the compile-window
@@ -2396,28 +2476,29 @@ not nil). But this behavior depends on the value of the option
 See the value of the option `ecb-ignore-display-buffer-alist'!
 
 If called for other frames it works like the original version."
+  (let ((ad-return-value nil))
   (ecb-layout-debug-error "display-buffer entered with: %s %s %s"
-                          (ad-get-arg 0)
-                          (ad-get-arg 1)
-                          (ad-get-arg 2))
+                          (nth 0 ecb-layout-advice-args)
+                          (nth 1 ecb-layout-advice-args)
+                          (nth 2 ecb-layout-advice-args))
   (if (and ecb-minor-mode
-           (or (and (ad-get-arg 2)
-                    (framep (ad-get-arg 2))
-                    (equal (ad-get-arg 2) ecb-frame))
-               (and (or (null (ad-get-arg 2))
-                        (equal (ad-get-arg 2) t)
-                        (equal (ad-get-arg 2) 0))
+           (or (and (nth 2 ecb-layout-advice-args)
+                    (framep (nth 2 ecb-layout-advice-args))
+                    (equal (nth 2 ecb-layout-advice-args) ecb-frame))
+               (and (or (null (nth 2 ecb-layout-advice-args))
+                        (equal (nth 2 ecb-layout-advice-args) t)
+                        (equal (nth 2 ecb-layout-advice-args) 0))
                     (equal (selected-frame) ecb-frame)))
-           (not (ecb-check-for-special-buffer (ad-get-arg 0)))
+           (not (ecb-check-for-special-buffer (nth 0 ecb-layout-advice-args)))
            (not (and (boundp 'display-buffer-alist)
                      (fboundp display-buffer-alist)
                      (not (ecb-ignore-display-buffer-alist)))))
       (let ((display-buffer-alist (if (ecb-ignore-special-display)
                                           nil
                                         display-buffer-alist)))
-        (cond ((ecb-compilation-buffer-p (ad-get-arg 0))
+        (cond ((ecb-compilation-buffer-p (nth 0 ecb-layout-advice-args))
                (ecb-layout-debug-error "display-buffer for a comp-buffer: %s"
-                                       (ad-get-arg 0))
+                                       (nth 0 ecb-layout-advice-args))
                ;; we have to display the buffer in the compile-window if a
                ;; compile-window was set but currently hidden --> then we have
                ;; to show it now. `ecb-toggle-compile-window' preserves always
@@ -2436,7 +2517,7 @@ If called for other frames it works like the original version."
                                             nil
                                           pop-up-frames)))
                      (ecb-layout-debug-error "display-buffer: buffer %s has to be displayed in the alive compile-window: %s"
-                                             (ad-get-arg 0) ecb-compile-window)
+                                             (nth 0 ecb-layout-advice-args) ecb-compile-window)
                      (unwind-protect
                          (progn
                            (mapc (function (lambda (w)
@@ -2461,7 +2542,7 @@ If called for other frames it works like the original version."
                            ;; (because all other windows are temporally
                            ;; dedicated) use exactly this window and there
                            ;; is no need to split it
-                           ad-do-it)
+                           (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
                        ;; making the edit-window(s) not dedicated
                        (mapc (function (lambda (w)
                                          (set-window-dedicated-p w nil)))
@@ -2512,11 +2593,11 @@ If called for other frames it works like the original version."
                                         pop-up-frames)))
                    ;; Here the values of temp-buffer-max-height and
                    ;; compilation-window-height take effect.
-                   ad-do-it)))
+                   (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))))
 
-              ((not (ecb-buffer-is-dedicated-special-buffer-p (ad-get-arg 0)))
+              ((not (ecb-buffer-is-dedicated-special-buffer-p (nth 0 ecb-layout-advice-args)))
                (ecb-layout-debug-error "display-buffer for normal buffer:%s,current buffer:%s"
-                                       (ad-get-arg 0) (current-buffer))
+                                       (nth 0 ecb-layout-advice-args) (current-buffer))
                (let ((edit-win-list (ecb-canonical-edit-windows-list))
                      (pop-up-frames (if (ecb-ignore-pop-up-frames)
                                         nil
@@ -2531,21 +2612,26 @@ If called for other frames it works like the original version."
                            ;; edit-window(s)
                            (setq ecb-layout-temporary-dedicated-windows
                                  (list ecb-compile-window))
-                           ad-do-it)
+                           (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
                        ;; making the compile-window not dedicated
                        (set-window-dedicated-p ecb-compile-window nil)
                        (setq ecb-layout-temporary-dedicated-windows nil))
-                   ad-do-it)
+                   (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
                  ))
 
               (t ;; buffer is a special ecb-buffer
-               (ecb-layout-debug-error "display-buffer for special ecb-buffer: %s" (ad-get-arg 0))
-               (or (setq ad-return-value (get-buffer-window (ad-get-arg 0) ecb-frame))
+               (ecb-layout-debug-error "display-buffer for special ecb-buffer: %s" (nth 0 ecb-layout-advice-args))
+               (or (setq ad-return-value (get-buffer-window (nth 0 ecb-layout-advice-args) ecb-frame))
                    (ecb-error "display-buffer can not display not visible ecb-buffers!")))))
 
     (ecb-layout-debug-error "display-buffer - just run original version.")
     (ecb-with-original-basic-functions
-     ad-do-it)))
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'display-buffer :around 'ecb-advice-display-buffer
+                       'ecb-layout-basic-adviced-functions)
+
 
 (defun ecb-get-other-window-minibuf-active (win-list
                                             edit-win-list
@@ -2706,30 +2792,37 @@ NTH-WINDOW is nil then it is treated as 1."
 ;; (ecb-get-other-window-smart (ecb-canonical-windows-list) (ecb-canonical-edit-windows-list) (ecb-canonical-ecb-windows-list) nil nil '(other-dedicated . 2) 1)
 
 
-(defecb-advice other-window around ecb-layout-basic-adviced-functions
+(defun ecb-advice-other-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `other-window'. Works exactly like the original function
 with the following ECB-adjustment: The behavior depends on
 `ecb-other-window-behavior'."
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
-    (let* ((count (if (ad-get-arg 0)
-                      (ad-get-arg 0)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    (let* ((count (if (nth 0 ecb-layout-advice-args)
+                      (nth 0 ecb-layout-advice-args)
                     1))
            (o-w (ecb-get-other-window count)))
-      (select-window o-w))))
+      (select-window o-w)))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'other-window :around 'ecb-advice-other-window
+                       'ecb-layout-basic-adviced-functions)
 
 
-(defecb-advice delete-windows-on around ecb-layout-basic-adviced-functions
+
+(defun ecb-advice-delete-windows-on (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `delete-windows-on'. Works exactly like the original
 function with the following ECB-adjustment:
 
 An error is reported if BUFFER is a special ECB-buffer. These windows are not
 allowed to be deleted."
+  (let ((ad-return-value nil))
   (let ((curr-frame (selected-frame))
-        (buf-name (ecb-buffer-name (ad-get-arg 0)))
-        (frames (cl-case (ad-get-arg 1)
+        (buf-name (ecb-buffer-name (nth 0 ecb-layout-advice-args)))
+        (frames (cl-case (nth 1 ecb-layout-advice-args)
                   (0 ;; visible or iconified frames
                    (delete nil (mapcar (lambda (f)
                                          (if (frame-visible-p f) f))
@@ -2744,16 +2837,16 @@ allowed to be deleted."
                   ((t) ;; current frame
                    (list (selected-frame)))
                   (otherwise ;; a certain frame
-                       (if (frame-live-p (ad-get-arg 1))
-                           (list (ad-get-arg 1)))))))
+                       (if (frame-live-p (nth 1 ecb-layout-advice-args))
+                           (list (nth 1 ecb-layout-advice-args)))))))
     (if (member (ecb-buffer-obj buf-name) (ecb-dedicated-special-buffers))
         (if ecb-advice-window-functions-signal-error
             (ecb-error "delete-windows-on is not allowed for the special ECB-buffers!"))
       (dolist (f frames)
         (if (not (equal f ecb-frame))
             (progn
-              (ad-set-arg 1 f)
-              ad-do-it)
+              (setq ecb-layout-advice-args (ecb-layout-advice-set-arg ecb-layout-advice-args 1 f))
+              (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
           (unwind-protect
               (progn
                 (select-frame ecb-frame)
@@ -2772,7 +2865,12 @@ allowed to be deleted."
 ;;                   (when buffer-to-switch
 ;;                     (switch-to-buffer buffer-to-switch))
                   ))
-            (select-frame curr-frame)))))))
+            (select-frame curr-frame))))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'delete-windows-on :around 'ecb-advice-delete-windows-on
+                       'ecb-layout-basic-adviced-functions)
+
 
 (defvar ecb-edit-area-creators nil)
 
@@ -2799,18 +2897,18 @@ allowed to be deleted."
        dels)))
 
 
-(defecb-advice delete-window before ecb-permanent-adviced-layout-functions
+(defun ecb-advice-delete-window-before (&rest ecb-layout-advice-args)
   "Does nothing special but only storing the fact that the edit-window has
 been deleted. This is done even when ECB is deactivated so ECB can later
 restore the window-layout as if before activation. Normally there can not
 occur an error in this advice but nevertheless this advice is constructed
 error-save, i.e. if an error occurs during this before-advice then it will be
 reported but `delete-window' will be executed correctly."
-  (when (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+  (when (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                ecb-frame)
     (condition-case oops
         (let* ((edit-win-list (ecb-canonical-edit-windows-list))
-               (window (or (ad-get-arg 0) (selected-window)))
+               (window (or (nth 0 ecb-layout-advice-args) (selected-window)))
                (edit-win-number (ecb-position window edit-win-list)))
           (when edit-win-number
             (if (or (= (length edit-win-list) 1)
@@ -2828,7 +2926,11 @@ reported but `delete-window' will be executed correctly."
       (error (ecb-warning "Before-advice delete-window (error-type: %S, error-data: %S)"
                           (car oops) (cdr oops))))))
 
-(defecb-advice delete-window around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'delete-window :before 'ecb-advice-delete-window-before
+                       'ecb-permanent-adviced-layout-functions)
+
+
+(defun ecb-advice-delete-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `delete-window'. Works exactly like the original
 function with the following ECB-adjustment:
 
@@ -2850,9 +2952,10 @@ If optional argument WINDOW is a living window \(i.e. called from program): If
 WINDOW is an edit-window then this window is deleted, if WINDOW is the
 compile-window then it will be hidden and otherwise the behavior depends on
 `ecb-advice-window-functions-signal-error'."
+  (let ((ad-return-value nil))
 
   (if (or (not ecb-minor-mode)
-          (not (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+          (not (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                       ecb-frame))
           ;; we are in the ecb-frame but neither a compile-window nor the
           ;; ecb-windows are visible, so we have no windows to protect against
@@ -2866,10 +2969,10 @@ compile-window then it will be hidden and otherwise the behavior depends on
           (null (ecb-canonical-edit-windows-list))
           )
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (ecb-do-with-unfixed-ecb-buffers
      (when (and (called-interactively-p 'interactive)
-                (null (ad-get-arg 0))
+                (null (nth 0 ecb-layout-advice-args))
                 (member 'delete-window ecb-layout-always-operate-in-edit-window)
                 (not (ecb-point-in-compile-window))
                 ;; this is needed because otherwise we would also select
@@ -2878,7 +2981,7 @@ compile-window then it will be hidden and otherwise the behavior depends on
        (ecb-select-edit-window))
 
      (let* ((edit-win-list (ecb-canonical-edit-windows-list))
-            (window (or (ad-get-arg 0) (selected-window)))
+            (window (or (nth 0 ecb-layout-advice-args) (selected-window)))
             (edit-win-number (ecb-position window edit-win-list))
             (curr-window-before (selected-window)))
        (cond ((equal window ecb-compile-window)
@@ -2899,23 +3002,28 @@ compile-window then it will be hidden and otherwise the behavior depends on
                   (when (equal curr-window-before window)
                     (let ((edit-win-list-after (ecb-canonical-edit-windows-list)))
                       (if (not (member (selected-window) edit-win-list-after))
-                          (select-window (car edit-win-list-after)))))))))))))
+                          (select-window (car edit-win-list-after))))))))))))
+    ad-return-value))
 
-(defecb-advice delete-other-windows before ecb-permanent-adviced-layout-functions
+(ecb-add-to-advice-set 'delete-window :around 'ecb-advice-delete-window
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-delete-other-windows-before (&rest ecb-layout-advice-args)
   "Does nothing special but only storing the fact that the other edit-windows
 have been deleted. This is done even when ECB is deactivated so ECB can later
 restore the window-layout as if before activation. Normally there can not
 occur an error in this advice but nevertheless this advice is constructed
 error-save, i.e. if an error occurs during this before-advice then it will be
 reported but `delete-window' will be executed correctly."
-  (when (and (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+  (when (and (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                     ecb-frame)
              ;; The case when ecb is active is handled completely by
              ;; delete-window!
              (not ecb-minor-mode))
     (condition-case oops
         (let* ((edit-win-list (ecb-canonical-edit-windows-list))
-               (window (or (ad-get-arg 0) (selected-window)))
+               (window (or (nth 0 ecb-layout-advice-args) (selected-window)))
                (edit-win-number (ecb-position window edit-win-list)))
           (when edit-win-number
             ;; After the deletion of the other edit-windows there will be only
@@ -2925,7 +3033,11 @@ reported but `delete-window' will be executed correctly."
       (error (ecb-warning "Before-advice delete-other-windows (error-type: %S, error-data: %S)"
                           (car oops) (cdr oops))))))
 
-(defecb-advice delete-other-windows around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'delete-other-windows :before 'ecb-advice-delete-other-windows-before
+                       'ecb-permanent-adviced-layout-functions)
+
+
+(defun ecb-advice-delete-other-windows (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `delete-other-windows'. Works exactly like the
 original function with the following ECB-adjustment:
 
@@ -2953,9 +3065,10 @@ edit-window is deleted) if there are more at least 2 edit-windows otherwise
 the compile-window is deleted \(if there is one). If WINDOW is an ecb-window
 then only the other ecb-windows are deleted and in all other cases the
 behavior depends on `ecb-advice-window-functions-signal-error'."
+  (let ((ad-return-value nil))
 
   (if (or (not ecb-minor-mode)
-          (not (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+          (not (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                                     ecb-frame))
           ;; we are in the ecb-frame but neither a compile-window nor the
           ;; ecb-windows are visible, so we have no windows to protect against
@@ -2969,10 +3082,10 @@ behavior depends on `ecb-advice-window-functions-signal-error'."
           (null (ecb-canonical-edit-windows-list))
           )
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (ecb-do-with-unfixed-ecb-buffers
      (when (and (called-interactively-p 'interactive)
-                (null (ad-get-arg 0))
+                (null (nth 0 ecb-layout-advice-args))
                 (member 'delete-other-windows
                         ecb-layout-always-operate-in-edit-window)
                 ;; this is needed because otherwise we would also select
@@ -2983,7 +3096,7 @@ behavior depends on `ecb-advice-window-functions-signal-error'."
        (ecb-select-edit-window))
 
      (let* ((edit-win-list (ecb-canonical-edit-windows-list))
-            (window (or (ad-get-arg 0) (selected-window)))
+            (window (or (nth 0 ecb-layout-advice-args) (selected-window)))
             (top-most-window-top (nth 1 (ecb-window-edges (car edit-win-list))))
             (window-top (nth 1 (ecb-window-edges window))))
        (cond ((equal window ecb-compile-window)
@@ -3010,57 +3123,74 @@ behavior depends on `ecb-advice-window-functions-signal-error'."
                             (count-lines (window-start) (point))
                             (- window-top top-most-window-top)))))))))
              (t ;; must be one of the special ecb-windows
-              (ecb-maximize-ecb-buffer (buffer-name (window-buffer window)) t)))))))
+              (ecb-maximize-ecb-buffer (buffer-name (window-buffer window)) t))))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'delete-other-windows :around 'ecb-advice-delete-other-windows
+                       'ecb-layout-basic-adviced-functions)
 
 
-(defecb-advice split-window-horizontally around ecb-layout-basic-adviced-functions
+
+(defun ecb-advice-split-window-horizontally (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `split-window-horizontally'. Works exactly like the
 original function with the following ECB-adjustment:
 
 If called in any other window of the current ECB-layout it stops with an error
 if this `split-window-horizontally' is not contained in the option
 `ecb-layout-always-operate-in-edit-window'!"
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (when (and (member 'split-window-horizontally
                        ecb-layout-always-operate-in-edit-window)
                ;; this is needed because otherwise we would also select the 1.
                ;; edit-window if point stays in another one!
                (not (ecb-point-in-edit-window-number)))
       (ecb-select-edit-window))
-    ad-do-it))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice split-window-vertically around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'split-window-horizontally :around 'ecb-advice-split-window-horizontally
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-split-window-vertically (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `split-window-vertically'. Works exactly like the
 original function with the following ECB-adjustment:
 
 If called in any other window of the current ECB-layout it stops with an error
 if this `split-window-vertically' is not contained in the option
 `ecb-layout-always-operate-in-edit-window'!"
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (when (and (member 'split-window-vertically
                        ecb-layout-always-operate-in-edit-window)
                (not (ecb-point-in-edit-window-number)))
       (ecb-select-edit-window))
-    ad-do-it))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice split-window before ecb-permanent-adviced-layout-functions
+(ecb-add-to-advice-set 'split-window-vertically :around 'ecb-advice-split-window-vertically
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-split-window-before (&rest ecb-layout-advice-args)
   "Does nothing special but only storing the fact that the window is splitted.
 This is done even when ECB is deactivated so ECB can later restore the
 window-layout as if before activation. Normally there can not occur an error
 in this advice but nevertheless this advice is constructed error-save, i.e. if
 an error occurs during this before-advice then it will be reported but
 `split-window' will be executed correctly."
-  (when (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+  (when (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                ecb-frame)
     (condition-case oops
         (let* ((edit-win-list (ecb-canonical-edit-windows-list))
-               (window (or (ad-get-arg 0) (selected-window)))
+               (window (or (nth 0 ecb-layout-advice-args) (selected-window)))
                (edit-win-number (ecb-position window edit-win-list)))
           (when (and edit-win-number
                      (or (= (length edit-win-list) 1)
@@ -3069,14 +3199,18 @@ an error occurs during this before-advice then it will be reported but
             (ecb-edit-area-creators-init))
           (when edit-win-number
             (ecb-edit-area-creators-add (cons edit-win-number
-                                              (if (ad-get-arg 2)
+                                              (if (nth 2 ecb-layout-advice-args)
                                                   'split-window-horizontally
                                                 'split-window-vertically)))))
       (error (ecb-warning "Before-advice split-window (error-type: %S, error-data: %S)"
                           (car oops) (cdr oops))))))
 
+(ecb-add-to-advice-set 'split-window :before 'ecb-advice-split-window-before
+                       'ecb-permanent-adviced-layout-functions)
 
-(defecb-advice split-window around ecb-layout-basic-adviced-functions
+
+
+(defun ecb-advice-split-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `split-window'. Works exactly like the original function
 with the following ECB-adjustment:
 
@@ -3085,34 +3219,40 @@ If called for a not-edit-window in the `ecb-frame' it stops with an error if
 `ecb-layout-always-operate-in-edit-window'! Besides this \(e.g. called for a
 window in another frame than the `ecb-frame') it behaves like the original
 version."
-  (ecb-layout-debug-error "split-window entered for window: %s" (ad-get-arg 0))
+  (let ((ad-return-value nil))
+  (ecb-layout-debug-error "split-window entered for window: %s" (nth 0 ecb-layout-advice-args))
   (if (or (not ecb-minor-mode)
-          (not (equal (window-frame (or (ad-get-arg 0) (selected-window)))
+          (not (equal (window-frame (or (nth 0 ecb-layout-advice-args) (selected-window)))
                       ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     ;; if called interactively and WINDOW is nil (i.e. selected window is
     ;; used) then we maybe must first go to the edit-window.
     ;; The check for interactiv-p prevents that we jump to the edit-window if
     ;; called from within `split-window-vertically' for example.
     (when (and (called-interactively-p 'interactive)
-               (null (ad-get-arg 0))
+               (null (nth 0 ecb-layout-advice-args))
                (member 'split-window
                        ecb-layout-always-operate-in-edit-window)
                (not (ecb-point-in-edit-window-number)))
       (ecb-select-edit-window))
 
     ;; now perform the splitting task
-    (let* ((window (or (ad-get-arg 0) (selected-window)))
+    (let* ((window (or (nth 0 ecb-layout-advice-args) (selected-window)))
            (edit-win-number (ecb-position window
                                           (ecb-canonical-edit-windows-list))))
       (if edit-win-number
-          ad-do-it
+          (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))
         (if ecb-advice-window-functions-signal-error
             (ecb-error "Only the edit-windows of ECB are split-able!")
-          (setq ad-return-value (selected-window)))))))
+          (setq ad-return-value (selected-window))))))
+    ad-return-value))
 
-(defecb-advice switch-to-buffer-other-window around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'split-window :around 'ecb-advice-split-window
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-switch-to-buffer-other-window (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `switch-to-buffer-other-window'. Works exactly like the
 original but with some adaptions for ECB so this function works in a
 \"natural\" way:
@@ -3135,24 +3275,30 @@ edit-windows then this one is used otherwise it behaves like the original.
 
 If called within an edit-window it behaves like the original function except
 for compilation-buffers \(if a compile-window is used, see above)."
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (if (equal (car (ecb-where-is-point)) 'ecb)
         (ecb-select-edit-window))
     (let ((pop-up-windows t)
           ;; Don't let these interfere...
           same-window-buffer-names same-window-regexps)
-      (pop-to-buffer (ad-get-arg 0) t
-                     (ad-get-arg 1)))))
+      (pop-to-buffer (nth 0 ecb-layout-advice-args) t
+                     (nth 1 ecb-layout-advice-args))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'switch-to-buffer-other-window :around 'ecb-advice-switch-to-buffer-other-window
+                       'ecb-layout-basic-adviced-functions)
+
 
 
 ;; Klaus Berndl <klaus.berndl@sdm.de>: We can not use pop-to-buffer here
 ;; because with XEmacs there is an error max-lisp-eval-depth exceeded. XEmacs
 ;; implements display-buffer (which is called by pop-to-buffer) internally
 ;; with switch-to-buffer so there is an bidirectional dependency - ugly :-(
-(defecb-advice switch-to-buffer around ecb-layout-basic-adviced-functions
+(defun ecb-advice-switch-to-buffer (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `switch-to-buffer'. Works exactly like the original but
 with the following enhancements for ECB:
 
@@ -3167,12 +3313,13 @@ If called for non \"compilation-buffers\" \(s.a.) from outside the edit-area
 of ECB it behaves as if called from an edit-window if `switch-to-buffer' is
 contained in the option `ecb-layout-always-operate-in-edit-window'. Otherwise
 an error is reported."
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
       (ecb-with-original-basic-functions
-       ad-do-it)
-    (ecb-layout-debug-error "switch-to-buffer buffer: %s" (ad-get-arg 0))
-    (cond ((ecb-compilation-buffer-p (ad-get-arg 0))
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    (ecb-layout-debug-error "switch-to-buffer buffer: %s" (nth 0 ecb-layout-advice-args))
+    (cond ((ecb-compilation-buffer-p (nth 0 ecb-layout-advice-args))
            (when (equal 'hidden (ecb-compile-window-state))
              (ecb-toggle-compile-window 1))
            (if (ecb-compile-window-live-p)
@@ -3183,29 +3330,34 @@ an error is reported."
                (if (member 'switch-to-buffer ecb-layout-always-operate-in-edit-window)
                    (ecb-select-edit-window)
                  (ecb-error "switch-to-buffer: Can not switch to %s in an ecb-window!"
-                            (ad-get-arg 0)))))
-          ((ecb-buffer-is-dedicated-special-buffer-p (ad-get-arg 0))
-           (if (get-buffer-window (ad-get-arg 0) ecb-frame)
-               (select-window (get-buffer-window (ad-get-arg 0) ecb-frame))
+                            (nth 0 ecb-layout-advice-args)))))
+          ((ecb-buffer-is-dedicated-special-buffer-p (nth 0 ecb-layout-advice-args))
+           (if (get-buffer-window (nth 0 ecb-layout-advice-args) ecb-frame)
+               (select-window (get-buffer-window (nth 0 ecb-layout-advice-args) ecb-frame))
              (ecb-error "switch-to-buffer: Can only switch to visible special ecb-buffers!")))
           (t ;; normal buffers
            (if (member (car (ecb-where-is-point)) '(ecb compile))
                (if (member 'switch-to-buffer ecb-layout-always-operate-in-edit-window)
                    (ecb-select-edit-window)
                  (ecb-error "switch-to-buffer: Can only switch to %s in an edit-window!"
-                            (ad-get-arg 0))))))
+                            (nth 0 ecb-layout-advice-args))))))
     ;; now we stay in the correct window
     (ecb-with-original-basic-functions
-     ad-do-it)
+     (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (ecb-layout-debug-error "switch-to-buffer curr-buffer: %s" (current-buffer))
     (when (ecb-point-in-compile-window)
       (ecb-layout-debug-error "switch-to-buffer curr-buffer: %s, curr window %s"
                               (current-buffer) (selected-window))
       ;; we set the height of the compile-window according to
       ;; `ecb-enlarged-compilation-window-max-height'
-      (ecb-set-compile-window-height))))
+      (ecb-set-compile-window-height)))
+    ad-return-value))
 
-(defecb-advice other-window-for-scrolling around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'switch-to-buffer :around 'ecb-advice-switch-to-buffer
+                       'ecb-layout-basic-adviced-functions)
+
+
+(defun ecb-advice-other-window-for-scrolling (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "This function determines the window which is scrolled if any of the
 \"other-window-scrolling-functions\" is called \(e.g. `scroll-other-window'):
 
@@ -3215,12 +3367,13 @@ compile-window is visible then always the current buffer in the compile-window
 is scrolled!
 
 Otherwise it depends completely on the setting in `ecb-other-window-behavior'."
+  (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame))
           (and (equal (selected-window) (minibuffer-window ecb-frame))
                minibuffer-scroll-window))
       (ecb-with-original-basic-functions
-       ad-do-it)
+       (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
     (let* ((o-w-s-b
             (if (and ecb-scroll-other-window-scrolls-compile-window
                      (not (ecb-point-in-compile-window))
@@ -3230,22 +3383,28 @@ Otherwise it depends completely on the setting in `ecb-other-window-behavior'."
            (other-window-scroll-buffer (if (equal (current-buffer) o-w-s-b)
                                            nil
                                          o-w-s-b)))
-      ad-do-it)))
+      (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args))))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'other-window-for-scrolling :around 'ecb-advice-other-window-for-scrolling
+                       'ecb-layout-basic-adviced-functions)
 
 
-(defecb-advice walk-windows around ecb-always-disabled-advices
+
+(defun ecb-advice-walk-windows (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "Walk only through the edit-windows of ECB. When ECB is not active or
 called for other frames than for the `ecb-frame' then act like the original.
 This adviced version of `walk-windows' is not for direct usage therefore it is
 added to `ecb-always-disabled-advices' and therefore always disabled; use the
 macro `ecb-with-ecb-advice' instead if you need this adviced version of
 `walk-windows'!"
+  (let ((ad-return-value nil))
   (if (and ecb-minor-mode
-           (or (equal (ad-get-arg 2) ecb-frame)
-               (and (null (ad-get-arg 2))
+           (or (equal (nth 2 ecb-layout-advice-args) ecb-frame)
+               (and (null (nth 2 ecb-layout-advice-args))
                     (equal (selected-frame) ecb-frame))))
       (progn
-        (let ((ecb-walk-windows-advice-proc (ad-get-arg 0)))
+        (let ((ecb-walk-windows-advice-proc (nth 0 ecb-layout-advice-args)))
           (ecb-ad-with-originals 'walk-windows
             (walk-windows (function (lambda (w)
                                       (if (or (ecb-buffer-is-ecb-buffer-of-current-layout-p
@@ -3255,22 +3414,33 @@ macro `ecb-with-ecb-advice' instead if you need this adviced version of
                                         ;; for an edit-window we call the
                                         ;; original PROC
                                         (funcall ecb-walk-windows-advice-proc w))))
-                          (ad-get-arg 1)
-                          (ad-get-arg 2)))))
-    ad-do-it))
+                          (nth 1 ecb-layout-advice-args)
+                          (nth 2 ecb-layout-advice-args)))))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
 
-(defecb-advice balance-windows around ecb-layout-basic-adviced-functions
+(ecb-add-to-advice-set 'walk-windows :around 'ecb-advice-walk-windows
+                       'ecb-always-disabled-advices)
+
+
+(defun ecb-advice-balance-windows (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "When called in the `ecb-frame' then only the edit-windows are balanced."
+  (let ((ad-return-value nil))
   (if (and ecb-minor-mode
            (equal (selected-frame) ecb-frame)
            (not (ecb-windows-all-hidden)))
     (let ((ecb-sizes-before (ecb-get-ecb-window-sizes t)))
-      (ecb-do-with-fixed-ecb-buffers ad-do-it)
+      (ecb-do-with-fixed-ecb-buffers (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
       ;; this seems to be necessary - otherwise the reszing seems not to
       ;; take effect...
       (sit-for 0)
       (ignore-errors (ecb-set-ecb-window-sizes ecb-sizes-before)))
-    ad-do-it))
+    (setq ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
+    ad-return-value))
+
+(ecb-add-to-advice-set 'balance-windows :around 'ecb-advice-balance-windows
+                       'ecb-layout-basic-adviced-functions)
+
 
 
 ;;======= Helper-functions ===========================================
@@ -4164,11 +4334,12 @@ WINDOW-CONFIG must be got from the adviced version of
                     ecb-windows-width ecb-windows-height))))
 
 
-(defecb-advice current-window-configuration after ecb-layout-basic-adviced-functions
+(defun ecb-advice-current-window-configuration (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "Stores some additional informations about the window-configurations needed
 by ECB."
+  (let ((ad-return-value (apply ecb-layout-advice-orig ecb-layout-advice-args)))
   (condition-case oops
-      (let ((f (or (ad-get-arg 0) (selected-frame))))
+      (let ((f (or (nth 0 ecb-layout-advice-args) (selected-frame))))
         (when (equal f ecb-frame)
           (ecb-window-config-cache-add
            (list ad-return-value
@@ -4196,16 +4367,21 @@ by ECB."
     (error
      (ecb-layout-debug-error "advice of current-window-configuration failed: (error-type: %S, error-data: %S)"
                              (car oops) (cdr oops))))
-  ad-return-value)
+  ad-return-value
+    ad-return-value))
+
+(ecb-add-to-advice-set 'current-window-configuration :around 'ecb-advice-current-window-configuration
+                       'ecb-layout-basic-adviced-functions)
 
 
-(defecb-advice set-window-configuration after ecb-layout-basic-adviced-functions
+
+(defun ecb-advice-set-window-configuration (&rest ecb-layout-advice-args)
   "Resets some internal window-configuration-states needed by ECB. These
 internal ECB-states were stored by `current-window-configuration' in a
 ring-cache as add-on to CONFIGURATION."
   (condition-case oops
       (when (equal (selected-frame) ecb-frame)
-        (let ((config (ecb-window-config-cache-get (ad-get-arg 0))))
+        (let ((config (ecb-window-config-cache-get (nth 0 ecb-layout-advice-args))))
           (when (and config
                      (not (ecb-window-configuration-invalidp config)))
             (ecb-make-windows-not-dedicated ecb-frame)
@@ -4227,7 +4403,11 @@ ring-cache as add-on to CONFIGURATION."
     (error
      (ecb-layout-debug-error "advice of set-window-configuration failed: (error-type: %S, error-data: %S)"
                              (car oops) (cdr oops))))
-  ad-return-value)
+)
+
+(ecb-add-to-advice-set 'set-window-configuration :after 'ecb-advice-set-window-configuration
+                       'ecb-layout-basic-adviced-functions)
+
 
 (defun ecb-current-window-configuration ()
   "Return the current ecb-window-configuration"
