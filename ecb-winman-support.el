@@ -2,9 +2,12 @@
 
 ;; Copyright (C) 2000 - 2005 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools, escreen, winring
 ;; Created: 2003
 
@@ -171,9 +174,7 @@ escreen.el!"
       (let ((ecb-split-edit-window-after-start 'before-deactivation))
         (ecb-activate))))
 
-(defecb-advice escreen-save-current-screen-configuration
-    before
-    ecb-winman-escreen-adviced-functions
+(defun ecb-advice-escreen-save-current-screen-configuration (&rest _args)
   "escreen can only handle screen-configurations if ECB is deactivated. This
 is because ECB handles its window-creation completely by itself and because it
 uses dedicated windows. So we deactivate ECB before running this function."
@@ -182,6 +183,10 @@ uses dedicated windows. So we deactivate ECB before running this function."
            (equal ecb-frame (selected-frame)))
       (let ((ecb-split-edit-window-after-start 'before-deactivation))
         (ecb-deactivate))))
+
+(ecb-add-to-advice-set 'escreen-save-current-screen-configuration :before
+                       'ecb-advice-escreen-save-current-screen-configuration
+                       'ecb-winman-escreen-adviced-functions)
 
 ;; support for the library winring.el ---------------------------------------
 
@@ -216,30 +221,37 @@ winring.el!"
 (defvar ecb-winman-winring-ecb-frame nil
   "Frame for which the ECB-window-configuration was set first time.")
 
-(defecb-advice winring-set-name after ecb-winman-winring-adviced-functions
+(defun ecb-advice-winring-set-name (&rest args)
   "Store frame if name is equal with `ecb-winman-winring-name' and activate
 ECB if we set the name `ecb-winman-winring-name'."
   ;; Because this is an after advice of winring-name-of-current returns here
-  ;; already the new name!
+  ;; already the new name! The optional second argument is the frame.
   (when (ecb-string= (winring-name-of-current) ecb-winman-winring-name)
     ;; we do this only the first time
     (when (null ecb-winman-winring-ecb-frame)
       (setq ecb-winman-winring-ecb-frame
-            (or (ad-get-arg 1) (selected-frame))))
+            (or (nth 1 args) (selected-frame))))
     ;; now we activate ECB if necessary
     (when (and (boundp 'ecb-minor-mode)
                (not ecb-minor-mode)
-               (equal (or (ad-get-arg 1)
+               (equal (or (nth 1 args)
                           (selected-frame)) ecb-winman-winring-ecb-frame))
       (let ((ecb-split-edit-window-after-start 'before-deactivation))
         (ecb-activate)))))
 
-(defecb-advice winring-duplicate-configuration before ecb-winman-winring-adviced-functions
+(ecb-add-to-advice-set 'winring-set-name :after 'ecb-advice-winring-set-name
+                       'ecb-winman-winring-adviced-functions)
+
+(defun ecb-advice-winring-duplicate-configuration (&rest _args)
   "Prevent the ECB-window-configuration from being duplicated."
   (if (ecb-string= (winring-name-of-current) ecb-winman-winring-name)
       (ecb-error "The ECB-window-configuration can not be duplicated!")))
 
-(defecb-advice winring-restore-configuration before ecb-winman-winring-adviced-functions
+(ecb-add-to-advice-set 'winring-duplicate-configuration :before
+                       'ecb-advice-winring-duplicate-configuration
+                       'ecb-winman-winring-adviced-functions)
+
+(defun ecb-advice-winring-restore-configuration (&rest _args)
   "Deactivates ECB if the ECB-window-configuration is active."
   (if (and (ecb-string= (winring-name-of-current) ecb-winman-winring-name)
            (boundp 'ecb-minor-mode)
@@ -247,8 +259,11 @@ ECB if we set the name `ecb-winman-winring-name'."
       (let ((ecb-split-edit-window-after-start 'before-deactivation))
         (ecb-deactivate))))
 
+(ecb-add-to-advice-set 'winring-restore-configuration :before
+                       'ecb-advice-winring-restore-configuration
+                       'ecb-winman-winring-adviced-functions)
 
-(defecb-advice winring-save-current-configuration before ecb-winman-winring-adviced-functions
+(defun ecb-advice-winring-save-current-configuration (&rest _args)
   "winring can only handle window-configurations if ECB is deactivated. This
 is because ECB handles its window-creation completely by itself and because it
 uses dedicated windows. So we deactivate ECB before running this function."
@@ -258,14 +273,21 @@ uses dedicated windows. So we deactivate ECB before running this function."
       (let ((ecb-split-edit-window-after-start 'before-deactivation))
         (ecb-deactivate))))
 
+(ecb-add-to-advice-set 'winring-save-current-configuration :before
+                       'ecb-advice-winring-save-current-configuration
+                       'ecb-winman-winring-adviced-functions)
 
-(defecb-advice winring-initialize after ecb-winman-winring-adviced-functions
+(defun ecb-advice-winring-initialize (&rest _args)
   "If ECB is active when winring is initialized then this initial
 window-configuration gets always the name `ecb-winman-winring-name'."
   (if (and (boundp 'ecb-minor-mode)
            ecb-minor-mode
            (equal ecb-frame (selected-frame)))
       (winring-set-name ecb-winman-winring-name)))
+
+(ecb-add-to-advice-set 'winring-initialize :after
+                       'ecb-advice-winring-initialize
+                       'ecb-winman-winring-adviced-functions)
 
 
 ;; not supported window-managing functions------------------------------------
@@ -275,20 +297,29 @@ window-configuration gets always the name `ecb-winman-winring-name'."
 ecb-frame. This advice is a permanent advice set!"
   t)
 
-(defecb-advice winner-mode before ecb-winman-not-supported-function-advices
+(defun ecb-advice-winner-mode (&rest _args)
   "Prevents `winner-mode' from being activated for the ECB-frame."
   (if (equal (selected-frame) ecb-frame)
       (ecb-error "Can't use winner-mode functions in the ecb-frame.")))
 
-(defecb-advice winner-redo before ecb-winman-not-supported-function-advices
+(ecb-add-to-advice-set 'winner-mode :before 'ecb-advice-winner-mode
+                       'ecb-winman-not-supported-function-advices)
+
+(defun ecb-advice-winner-redo (&rest _args)
   "Prevents `winner-redo' from being used within the ECB-frame."
   (if (equal (selected-frame) ecb-frame)
       (ecb-error "Can't use winner-mode functions in the ecb-frame.")))
 
-(defecb-advice winner-undo before ecb-winman-not-supported-function-advices
+(ecb-add-to-advice-set 'winner-redo :before 'ecb-advice-winner-redo
+                       'ecb-winman-not-supported-function-advices)
+
+(defun ecb-advice-winner-undo (&rest _args)
   "Prevents `winner-undo' from being used within the ECB-frame."
   (if (equal (selected-frame) ecb-frame)
       (ecb-error "Can't use winner-mode functions in the ecb-frame.")))
+
+(ecb-add-to-advice-set 'winner-undo :before 'ecb-advice-winner-undo
+                       'ecb-winman-not-supported-function-advices)
 
 ;; we disable all advices per default.
 
