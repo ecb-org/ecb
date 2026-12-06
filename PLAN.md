@@ -817,7 +817,11 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   compile now only reports the pre-existing docstring-quote warnings, the
   `ecb-string=` defsubst order warning, and `ecb-compare-strings` not known
   to be defined.
-  A current MELPA load warns for `tree-buffer.el`,
+  `tree-buffer.el` is done: the indent constants are defined before the spec
+  builder reads them, and the highlight argument of `tree-buffer-insert-text`
+  no longer shadows the Emacs option `mouse-highlight`. The compile now only
+  reports the pre-existing docstring warnings.
+  A current MELPA load warns for
   `ecb-mode-line.el`, `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
   `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
   `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without

@@ -665,6 +665,20 @@ data `(1 POSITION)'."
     (should (tree-buffer-node-data-equal-p "x" "x"))
     (should-not (tree-buffer-node-data-equal-p "x" "y"))))
 
+(ert-deftest tree-buffer-insert-text-mouse-face-does-not-bind-mouse-highlight ()
+  "The highlight argument is a local flag, not the Emacs `mouse-highlight' option."
+  (with-temp-buffer
+    (let ((mouse-highlight 'before)
+          (seen nil))
+      (tree-buffer-insert-text "node"
+                               (lambda (_pos _text)
+                                 (setq seen mouse-highlight))
+                               nil
+                               t)
+      (should (eq seen 'before))
+      (should (eq mouse-highlight 'before))
+      (should (eq (get-text-property (point-min) 'mouse-face) 'highlight)))))
+
 (ert-deftest tree-buffer-create-menu-builds-keymap ()
   (tree-buffer-test-with-buffer buf
     (let ((menu (tree-buffer-create-menu '((ignore "Item one")
