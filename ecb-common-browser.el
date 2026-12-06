@@ -47,6 +47,10 @@
 (require 'ecb-mode-line)
 (require 'ecb-navigate)
 
+(declare-function ecb-remote-path "ecb-file-browser" (path))
+(declare-function ecb-host-accessible-p "ecb-file-browser" (host))
+(declare-function ecb-show-sources-in-directories-buffer-p "ecb-file-browser" ())
+
 (eval-when-compile
   ;; to avoid compiler grips
   (require 'cl-lib))

@@ -122,6 +122,12 @@
 ;; `ecb-ad-with-originals' calls `ad-get-orig-definition'.  Expanding
 ;; `defadvice' used to load advice.el; the named advices no longer do.
 (require 'advice)
+;; The macro lives in ecb-compatibility.el, which requires this file.
+;; Requiring it here loops. `make ecb' loads the macro before compiling.
+(declare-function ecb-ad-with-originals "ecb-compatibility"
+                  (functions &rest body))
+(declare-function ecb-deactivate-internal "ecb" (&optional run-no-hooks))
+(declare-function ecb-customize-save-variable "ecb-upgrade" (option value))
 ;;(require 'ecb-speedbar)
 (require 'ecb-compilation)
 (require 'ecb-create-layout)

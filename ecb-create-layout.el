@@ -48,6 +48,13 @@
 (require 'ecb-util)
 (require 'ecb-compilation)
 (require 'ecb-common-browser)
+;; `ecb-ad-with-originals' is a macro in ecb-compatibility.el, which
+;; requires ecb-layout.el. Requiring it here loops. `make ecb' loads
+;; the macro before compiling, so the call still expands there.
+(declare-function ecb-ad-with-originals "ecb-compatibility"
+                  (functions &rest body))
+(declare-function ecb-activate "ecb" ())
+(declare-function ecb-deactivate "ecb" ())
 
 ;; Defined in ecb-layout.el.
 (defvar ecb-windows-width)

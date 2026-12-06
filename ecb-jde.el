@@ -47,6 +47,13 @@
 (defvar jde-open-class-at-point-find-file-function)
 (defvar jde-sourcepath)
 
+(declare-function jde-open-functions-exist "jde" ())
+(declare-function jde-parse-java-variable-at-point "jde" ())
+(declare-function jde-open-get-class-to-open "jde" (pair thing))
+(declare-function jde-open-get-path-prefix-list "jde" ())
+(declare-function jde-open-find-java-file-name "jde" (class path-prefix-list))
+(declare-function jde-show-class-source "jde" (class))
+
 (require 'ecb-util)
 (require 'ecb-layout)
 (require 'ecb-file-browser)

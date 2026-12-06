@@ -866,47 +866,22 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   is deleted. The `declare-function` list below is what silences the
   reports for calls that stay.
 - Calls that stay get `declare-function`, because the callee is real and
-  lives in another file or an optional package.
-  - Another ECB file: `ecb-activate` and `ecb-deactivate` in
-    `ecb-winman-support.el` (that file cannot require `ecb.el`);
-    `ecb-rebuild-methods-buffer-with-tagcache`, `ecb-jde-gen-class-buffer`,
-    `ecb-customize-save-variable`, `ecb-tag-sync`, and
-    `ecb-update-methods-buffer--internal` in `ecb-file-browser.el`;
-    `ecb-customize-save-variable`, `ecb-speedbar-deactivate`,
-    `ecb-update-directories-buffer`, and `ecb-add-buffers-to-history-new`
-    in `ecb-layout.el`; `ecb-get-current-visible-ecb-buffers` and
-    `ecb-path-selected-source` in `ecb-mode-line.el`;
-    `ecb-bodytrace-autocontrol/sync-fcn-error` in `ecb-compilation.el`;
-    `ecb-select-source`, `ecb-tag-forbidden-display-p`, and
-    `ecb-apply-user-filter-to-tags` in the speedbar and method files;
-    the `ecb--semantic-*` helpers `ecb-semantic-wrapper.el` calls
-    (`ecb--semantic-tag-buffer`, `ecb--semantic-tag-start`,
-    `ecb--semantic-current-tag-parent`, `ecb--semantic--tag-overlay-cdr`,
-    `ecb--semantic-tag-get-attribute`, `ecb--semantic-tag-class`,
-    `ecb--semantic-tag-type-members`, `ecb--semantic-something-to-tag-table`,
-    `ecb--semantic-tag-components`, `ecb--semantic-tag-with-position-p`,
-    `ecb--semantic-flatten-tags-table`,
-    `ecb--semantic-brute-find-first-tag-by-name`,
-    `ecb--semanticdb-deep-find-tags-by-name`).
-  - Optional or not-yet-loaded Emacs libraries, calls already behind
-    `featurep` or `fboundp` where they are today: `tramp-tramp-file-p`,
-    `tramp-dissect-file-name`, `tramp-file-name-host`, `ange-ftp-ftp-name`,
-    `compilation-buffer-p`, and the speedbar entry points
-    `speedbar-mode`, `speedbar-disable-update`, `speedbar-enable-update`,
-    `speedbar-set-timer`, `speedbar-update-contents`,
-    `speedbar-reconfigure-keymaps`, `speedbar-fetch-dynamic-tags`,
-    `speedbar-generic-list-group-p`, and
-    `speedbar-generic-list-positioned-group-p`.
-  - Packages ECB does not ship: `winring-set-name`,
-    `winring-name-of-current`, `jde-show-class-source`,
-    `jde-open-find-java-file-name`, `jde-open-get-path-prefix-list`,
-    `jde-open-get-class-to-open`, `jde-parse-java-variable-at-point`, and
-    `jde-open-functions-exist`.
+  lives in another file or an optional package. **Done.** Both compiles
+  no longer report "not known to be defined" for the root libraries.
+  The declarations are the calls those compiles reported: Tramp,
+  ange-ftp, eshell, JDEE, and winring, plus `ecb-activate`,
+  `ecb-deactivate`, `ecb-deactivate-internal`,
+  `ecb-customize-save-variable`, `ecb-jde-gen-class-buffer`,
+  `ecb-remote-path`, `ecb-host-accessible-p`,
+  `ecb-show-sources-in-directories-buffer-p`, and
+  `ecb-set-symboldef-buffer`. `ecb-ad-with-originals` is a macro in
+  `ecb-compatibility.el`, which requires `ecb-layout.el`, so that file
+  cannot require the macro without looping. `make ecb` loads the macro
+  before compiling and the call expands. `ecb-compare-strings` is
+  declared before `ecb-string=`. Names on the old list that neither
+  compile reports are already known because their file is loaded.
 - `ecb-compilation.el` loads `ecb-common-browser.el` before using
   `defecb-autocontrol/sync-function`. **Done** (pull request #101).
-  `ecb-compare-strings` is defined on one
-  side of a version check in `ecb-util.el` and called from `ecb-string=`;
-  declare it before those callers.
 - Register `ecb--semantic-tag` with `cl-deftype` (or use `semantic-tag`
   directly) to remove the unknown-type warnings in `ecb-analyse.el` and
   `ecb-method-browser.el`.
@@ -916,8 +891,8 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   `byte-recompile-directory` of the MELPA set (root `*.el` plus
   `ecb2/`). `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
   fails on any error or warning and is `:expected-result :failed`
-  until the dead-branch, `declare-function`, `cl-deftype`, and
-  docstring cleanups above are done, and until Step 6 removes `ecb2/`.
+  until the `cl-deftype` and docstring cleanups above are done, and
+  until Step 6 removes `ecb2/`.
   Remove the marker when that test passes.
 
 ## Step 6: Repo hygiene
