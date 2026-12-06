@@ -76,8 +76,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 (require 'ecb-compilation)
@@ -91,10 +89,7 @@
 (defvar ecb-compile-window-height)
 (defvar ecb-enlarged-compilation-window-max-height)
 
-(silentcomp-defvar eshell-buffer-name)
-(silentcomp-defun eshell)
-(silentcomp-defun eshell/cd)
-(silentcomp-defun eshell-send-input)
+(defvar eshell-buffer-name)
 
 (defgroup ecb-eshell nil
   "Settings for eshell integration within the ECB."
@@ -400,6 +395,6 @@ enlarge the compile-window over half of the frame-height and also not below
 ;; Adding this hook clobbered any attempt to customize the variable
 ;; (add-hook 'ecb-activate-hook 'ecb-eshell-auto-activate-hook)
 
-(silentcomp-provide 'ecb-eshell)
+(provide 'ecb-eshell)
 
 ;;; ecb-eshell.el ends here

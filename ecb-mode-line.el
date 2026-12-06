@@ -40,8 +40,6 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 (require 'ecb-face)
@@ -52,8 +50,6 @@
 (defvar ecb-path-selected-source)
 (defvar ecb-frame)
 
-(silentcomp-defun force-mode-line-update)
-(silentcomp-defun propertize)
 
 (defgroup ecb-mode-line nil
   "Settings for the modelines of the ECB-tree-buffers."
@@ -318,7 +314,7 @@ as \"W-<number>\"."
 	  (force-mode-line-update))
     (message "This buffer isn't available: %s"  buffer-name)))
 
-(silentcomp-provide 'ecb-mode-line)
+(provide 'ecb-mode-line)
 
 ;;; ecb-mode-line.el end here
 

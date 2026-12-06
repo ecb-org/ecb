@@ -45,8 +45,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (eval-when-compile (require 'cl-lib))
 
@@ -60,18 +58,8 @@
 ;;; ----- Silentcomp-Defs ----------------------------------
 
 ;; Emacs
-(silentcomp-defun event-basic-type)
-(silentcomp-defun window-edges)
-(silentcomp-defun buffer-local-value)
-(silentcomp-defun posn-point)
-(silentcomp-defun posn-window)
-(silentcomp-defun event-start)
-(silentcomp-defun set-window-vscroll)
 
 ;; Emacs
-(silentcomp-defun x-popup-dialog)
-(silentcomp-defun display-images-p)
-(silentcomp-defun count-screen-lines)
 
 ;; `custom-file' is a variable in cus-edit.el. A bare defvar keeps the
 ;; reference dynamic under lexical binding.
@@ -1939,7 +1927,7 @@ cons-cell \('test-inner-loop . \"test\")"
 
 ;;; ----- Provide ------------------------------------------
 
-(silentcomp-provide 'ecb-util)
+(provide 'ecb-util)
 
 ;;; Local Variables: ***
 ;;; mode:outline-minor ***

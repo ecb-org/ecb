@@ -65,8 +65,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 (require 'ecb-cedet-wrapper)
@@ -86,8 +84,8 @@
 
 
 ;; imenu
-(silentcomp-defvar imenu--rescan-item)
-(silentcomp-defvar imenu--index-alist)
+(defvar imenu--rescan-item)
+(defvar imenu--index-alist)
 
 (defgroup ecb-speedbar nil
   "Settings for the speedbar-integration of ECB."
@@ -553,6 +551,6 @@ Return NODE."
       tag-list)))
 
 
-(silentcomp-provide 'ecb-speedbar)
+(provide 'ecb-speedbar)
 
 ;;; ecb-speedbar.el ends here

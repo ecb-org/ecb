@@ -116,8 +116,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-util)
 (require 'ecb-common-browser)
@@ -148,14 +146,12 @@
 (defvar ecb-directories-buffer-name)
 
 ;; Emacs
-(silentcomp-defvar scroll-bar-mode)
+(defvar scroll-bar-mode)
 ;; only Emacs 21 has this
-(silentcomp-defvar window-size-fixed)
-(silentcomp-defvar temp-buffer-resize-mode)
-(silentcomp-defun temp-buffer-resize-mode)
-(silentcomp-defun modify-frame-parameters)
+(defvar window-size-fixed)
+(defvar temp-buffer-resize-mode)
 ;; Emacs 21
-(silentcomp-defvar grep-window-height)
+(defvar grep-window-height)
 
 (byte-compile-disable-warning 'docstrings)
 
@@ -5515,9 +5511,9 @@ you have to quit with `C-g')."
                 (ecb-select-edit-window))))))))
 
 
-(silentcomp-provide 'ecb-layout)
+(provide 'ecb-layout)
 
 ;;; ecb-layout.el ends here
 
 ;; LocalWords:  ecb Jesper Nordenberg Berndl java splitted Elisp ChangeLog CVS
-;; LocalWords:  berndl Exp eval silentcomp util speedbar defvar defun cl defs
+;; LocalWords:  berndl Exp eval util speedbar defvar defun cl defs

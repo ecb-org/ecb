@@ -39,8 +39,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 
 (require 'ecb-util)
@@ -1685,7 +1683,6 @@ cache-entries are not dumped. This command is not intended for end-users of ECB.
 ;; We have to test if this function and all locations where
 ;; `ecb-fix-path' is used work correctly with the cygwin-port of GNU Emacs.
 
-(silentcomp-defun mswindows-cygwin-to-win32-path)
 
 (defun ecb-fix-filename (path &optional filename substitute-env-vars)
   "Normalizes path- and filenames for ECB. If FILENAME is not nil its pure
@@ -2111,6 +2108,6 @@ value."
     ret))
 
 
-(silentcomp-provide 'ecb-common-browser)
+(provide 'ecb-common-browser)
 
 ;;; ecb-common-browser.el ends here

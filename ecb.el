@@ -137,8 +137,6 @@
 
 ;;; Code:
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'info)
 
@@ -1556,7 +1554,7 @@ exist."
     (save-excursion
       (dolist (file files)
 	(if (save-match-data
-              (and (string-match "\\(silentcomp\\|tree-buffer\\|ecb.*\\)\\.el$" file)
+              (and (string-match "\\(tree-buffer\\|ecb.*\\)\\.el$" file)
                    (not (string-match "ecb-autoloads" file))))
             (ecb-compile-file-if-necessary file force-all))))))
 
@@ -1567,7 +1565,7 @@ exist."
 
 (add-hook 'emacs-startup-hook 'ecb-auto-activate-hook)
 
-(silentcomp-defvar menu-bar-tools-menu)
+(defvar menu-bar-tools-menu)
 (condition-case oops
   (progn
     (require 'easymenu)
@@ -1688,6 +1686,6 @@ exist."
 (ecb-file-browser-initialize)
 (ecb-method-browser-initialize)
 
-(silentcomp-provide 'ecb)
+(provide 'ecb)
 
 ;;; ecb.el ends here

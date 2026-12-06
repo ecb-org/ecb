@@ -49,8 +49,6 @@
     (require 'semantic/ctxt)
     (require 'semantic/analyze)))
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (eval-when-compile
   ;; For the semantic-find-tags-for-completion macro.
@@ -62,9 +60,9 @@
   (require 'cl-lib))
 
 ;; semantic 1.X does not have this
-(silentcomp-defvar semanticdb-search-system-databases)
-(silentcomp-defvar semantic-format-use-images-flag)
-(silentcomp-defvar ezimage-use-images)
+(defvar semanticdb-search-system-databases)
+(defvar semantic-format-use-images-flag)
+(defvar ezimage-use-images)
 
 ;; -- getter functions for all variables of semantic currently used by ECB ---
 
@@ -392,6 +390,6 @@ the TAG was found.  Sometimes TABLE can be nil."
       (cons ans anstable))))
 
 
-(silentcomp-provide 'ecb-semantic-wrapper)
+(provide 'ecb-semantic-wrapper)
 
 ;;; ecb-semantic-wrapper.el end here

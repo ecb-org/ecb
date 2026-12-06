@@ -41,8 +41,6 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (defgroup ecb-face-options nil
   "Settings for all faces used in ECB."
@@ -658,6 +656,6 @@ See `ecb-mode-line-data'."
   :group 'ecb-face-options
   :type 'face)
 
-(silentcomp-provide 'ecb-face)
+(provide 'ecb-face)
 
 ;;; ecb-face.el ends here

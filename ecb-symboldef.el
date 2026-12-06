@@ -56,12 +56,6 @@
 ;; under lexical binding.
 (defvar ecb-minor-mode)
 
-(eval-when-compile
-  (require 'silentcomp))
-
-;; Emacs stuff
-(silentcomp-defun find-tag-noselect)
-
 ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: BTW add symboldef to the
 ;; maximize menu of ECB when reworked ecb-symboldef.el! and also to
 ;; some other menues...
@@ -293,7 +287,6 @@ EDIT-BUFFER is that buffer VSYMBOL is used."
   (with-current-buffer ecb-symboldef-temp-buffer-name
     (buffer-string)))
 
-(silentcomp-defun function-called-at-point)
 
 (defun ecb-function-at-point ()
   "Return the function whose name is around point.
@@ -620,6 +613,6 @@ ECB-symboldefinition-window is not visible in current layout."
   (interactive)
   (ecb-goto-ecb-window ecb-symboldef-buffer-name))
 
-(silentcomp-provide 'ecb-symboldef)
+(provide 'ecb-symboldef)
 
 ;;; ecb-symboldef.el ends here

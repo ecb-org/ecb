@@ -55,16 +55,8 @@
   ;; to avoid compiler grips
   (require 'cl-lib))
 
-(eval-when-compile
-  (require 'silentcomp))
 
-(silentcomp-defun ecb-speedbar-update-contents)
-;; (silentcomp-defvar vc-svn-admin-directory)
-(silentcomp-defun substring-no-properties)
-(silentcomp-defun vc-find-root)
-(silentcomp-defun vc-file-clearprops)
-(silentcomp-defun vc-state)
-(silentcomp-defvar dired-directory)
+(defvar dired-directory)
 
 ;;====================================================
 ;; Customization
@@ -2932,11 +2924,6 @@ doesn't match any regexp of `ecb-host-accessible-check-valid-time' then return
 
 ;; (ecb-host-accessible-p "ecb.cvs.sourceforge.net")
 
-(silentcomp-defun ange-ftp-ftp-name)
-(silentcomp-defun tramp-tramp-file-p)
-(silentcomp-defun tramp-file-name-localname)
-(silentcomp-defun tramp-file-name-host)
-(silentcomp-defun tramp-dissect-file-name)
 (defun ecb-remote-path (path)
   "Test if PATH is a remote path and dissect it into components if yes.
 Returns a list (FULL-HOST-USER-PART HOST REAL-PATH), or nil if PATH is not a
@@ -3417,14 +3404,12 @@ Because with Git only the top-most directory of a source-tree has a subdir
 
 ;; Problem: is this OK to assume, that the clearcase-specific stuff is already
 ;; loaded? may be we need more checks here.
-(silentcomp-defun clearcase-file-is-in-view-p)
 (defun ecb-vc-dir-managed-by-CC (directory)
   "Return 'CC if DIRECTORY is managed by ClearCase. nil if not."
   (and (fboundp 'clearcase-file-is-in-view-p)
        (if (clearcase-file-is-in-view-p directory)
            'CC)))
 
-(silentcomp-defun clearcase-compute-next-action)
 (defun ecb-vc-check-CC-state (file)
   "Checks the VC-state of FILE when under Control of Clearcase.
 Returns the following different state-values: 'unknown, 'up-to-date, 'edited
@@ -4871,6 +4856,6 @@ So you get a better overlooking. There are three choices:
                        ecb-history-buffer-after-create-hook)
    :after-update-hook 'ecb-stealth-tasks-after-history-update))
 
-(silentcomp-provide 'ecb-file-browser)
+(provide 'ecb-file-browser)
 
 ;;; ecb-file-browser.el ends here

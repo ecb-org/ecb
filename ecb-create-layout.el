@@ -39,8 +39,6 @@
 
 
 ;;; Code
-(eval-when-compile
-  (require 'silentcomp))
 
 (eval-when-compile
   ;; to avoid compiler grips
@@ -56,11 +54,11 @@
 (defvar ecb-windows-height)
 
 ;; Emacs 21.X stuff
-(silentcomp-defvar auto-hscroll-mode)
-(silentcomp-defvar before-make-frame-hook)
-(silentcomp-defvar after-make-frame-functions)
+(defvar auto-hscroll-mode)
+(defvar before-make-frame-hook)
+(defvar after-make-frame-functions)
 ;; First loaded during activated ECB
-(silentcomp-defvar ecb-buildin-layouts)
+(defvar ecb-buildin-layouts)
 
 (defgroup ecb-create-layout nil
   "Settings for creating new ECB-layouts."
@@ -784,6 +782,6 @@ unbound."
 ;; The delete-frame advices are added only by `ecb-create-new-layout'.
 
 
-(silentcomp-provide 'ecb-create-layout)
+(provide 'ecb-create-layout)
 
 ;; ecb-help.el ends here

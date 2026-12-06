@@ -150,8 +150,6 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 ;; IMPORTANT: The version-number is auto-frobbed from the Makefile. Do not
 ;; change it here!
@@ -174,8 +172,6 @@
 ;; stay dynamic so the advice sees ECB as active.
 (defvar ecb-minor-mode)
 
-(silentcomp-defun widget-convert)
-(silentcomp-defun ecb-find-optionsym-for-tree-buffer-name)
 
 ;; -------------------------------------------------------------------------
 ;; define in this defconst all important NEWS which a user should know after
@@ -894,8 +890,8 @@ Note: This function upgrades only the renamed but not the incompatible options
                         ecb-renamed-options))))))))
 
 (require 'wid-edit)
-(silentcomp-defvar widget-button-keymap)
-(silentcomp-defvar widget-keymap)
+(defvar widget-button-keymap)
+(defvar widget-keymap)
 
 (defvar ecb-upgrade-button-keymap
   (let (parent-keymap mouse-button1 keymap)
@@ -1245,6 +1241,6 @@ Return nil if ver-str has not the required syntax:
 ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: remove from texi the whole
 ;; download stuff inkl. in the command ssection ecb-download-*
 
-(silentcomp-provide 'ecb-upgrade)
+(provide 'ecb-upgrade)
 
 ;;; ecb-upgrade.el ends here

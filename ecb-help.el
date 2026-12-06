@@ -40,8 +40,6 @@
 
 ;;; Code
 
-(eval-when-compile
-  (require 'silentcomp))
 
 (require 'ecb-layout)
 (require 'ecb-util)
@@ -52,16 +50,11 @@
 (defvar ecb-minor-mode)
 
 ;; XEmacs and Emacs 20.X
-(silentcomp-defvar browse-url-new-window-p)
-(silentcomp-defun browse-url)
+(defvar browse-url-new-window-p)
 ;; Emacs 21
-(silentcomp-defvar browse-url-new-window-flag)
+(defvar browse-url-new-window-flag)
 ;; JDE
-(silentcomp-defvar jde-version)
-;; mail and reporter
-(silentcomp-defun mail-subject)
-(silentcomp-defun mail-text)
-(silentcomp-defun reporter-submit-bug-report)
+(defvar jde-version)
 
 (defconst ecb-help-info-start-file "ecb.info")
 (defconst ecb-help-html-start-file "ecb.html")
@@ -472,6 +465,6 @@ could be interesting for support."
             ecb-internal-vars ecb-options)))
 
 
-(silentcomp-provide 'ecb-help)
+(provide 'ecb-help)
 
 ;; ecb-help.el ends here

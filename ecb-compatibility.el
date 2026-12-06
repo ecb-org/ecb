@@ -40,8 +40,6 @@
 ;; This file is part of the ECB package which can be found at:
 ;; http://ecb.sourceforge.net
 
-(eval-when-compile
-  (require 'silentcomp))
 
 
 (require 'ecb-util)
@@ -242,8 +240,7 @@ BUFFER is displayed in an edit-window!"
 
 ;; ediff-stuff ---------------------------------------------------------------
 
-(silentcomp-defun ediff-cleanup-mess)
-(silentcomp-defvar ediff-quit-hook)
+(defvar ediff-quit-hook)
 
 (defvar ecb-before-ediff-window-config nil)
 
@@ -418,6 +415,6 @@ undone on exit of this macro."
 ;; we disable the advices at load-time
 (ecb-disable-advices 'ecb-compatibility-advices t)
 
-(silentcomp-provide 'ecb-compatibility)
+(provide 'ecb-compatibility)
 
 ;;; ecb-compatibility.el ends here
