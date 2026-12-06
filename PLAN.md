@@ -813,7 +813,11 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   `cl-defmethod` forms need the cookie, and the compile now only reports
   the pre-existing `ecb--semantic-tag` unknown-type warnings.
   `silentcomp.el` is done: the cookie adds no free-variable warnings.
-  A current MELPA load warns for `ecb-util.el`, `tree-buffer.el`,
+  `ecb-util.el` is done: `ecb-version` and `ecb-frame` are declared, and the
+  compile now only reports the pre-existing docstring-quote warnings, the
+  `ecb-string=` defsubst order warning, and `ecb-compare-strings` not known
+  to be defined.
+  A current MELPA load warns for `tree-buffer.el`,
   `ecb-mode-line.el`, `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
   `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
   `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
