@@ -913,6 +913,96 @@ The set is permanent, so deactivation does not remove the advice."
     (should (equal (ecb-create-layout-buffer-type) "methods"))
     (should (equal (ecb-create-layout-buffer-factor) 0.5))))
 
+(defun ecb-create-layout-test-delete-named-frame (name)
+  "Enable the layout advices, delete a stand-in frame named NAME, and return a plist.
+Batch Emacs cannot open a frame, so `delete-frame' is a stand-in for the
+duration of the call. The plist records whether cancel and activation ran.
+The real `delete-frame' is restored afterwards."
+  (let ((ecb-create-layout-frame-deleted nil)
+        (canceled nil)
+        (activated nil)
+        (original (symbol-function 'delete-frame))
+        (frame (if (equal name ecb-create-layout-frame-name)
+                   'layout-frame
+                 'other-frame)))
+    (unwind-protect
+        (progn
+          (fset 'delete-frame (lambda (&optional _frame) nil))
+          (ecb-enable-advices 'ecb-create-layout-advices)
+          (cl-letf (((symbol-function 'frame-parameter)
+                     (lambda (object prop)
+                       (and (eq prop 'name)
+                            (if (eq object 'layout-frame)
+                                ecb-create-layout-frame-name
+                              "other"))))
+                    ((symbol-function 'ecb-create-layout-cancel)
+                     (lambda (&rest _) (setq canceled t)))
+                    ((symbol-function 'ecb-activate)
+                     (lambda (&rest _) (setq activated t))))
+            (delete-frame frame))
+          (list :canceled canceled
+                :activated activated
+                :flag ecb-create-layout-frame-deleted
+                :before (advice-member-p
+                         #'ecb-advice-delete-frame-before-create-layout
+                         'delete-frame)
+                :after (advice-member-p
+                        #'ecb-advice-delete-frame-after-create-layout
+                        'delete-frame)))
+      (advice-remove 'delete-frame
+                     #'ecb-advice-delete-frame-before-create-layout)
+      (advice-remove 'delete-frame
+                     #'ecb-advice-delete-frame-after-create-layout)
+      (fset 'delete-frame original))))
+
+(ert-deftest ecb-create-layout-delete-frame-advices-start-inactive ()
+  (should (assq 'ecb-create-layout-advices ecb-adviced-function-sets))
+  (should-not (advice-member-p #'ecb-advice-delete-frame-before-create-layout
+                               'delete-frame))
+  (should-not (advice-member-p #'ecb-advice-delete-frame-after-create-layout
+                               'delete-frame)))
+
+(ert-deftest ecb-create-layout-delete-other-frame-does-not-cancel ()
+  (let ((result (ecb-create-layout-test-delete-named-frame "not-the-layout-frame")))
+    (should-not (plist-get result :canceled))
+    (should-not (plist-get result :activated))
+    (should-not (plist-get result :flag))
+    ;; The after advice removes itself after any deletion.
+    (should (plist-get result :before))
+    (should-not (plist-get result :after))))
+
+(ert-deftest ecb-create-layout-delete-layout-frame-cancels-and-reactivates ()
+  (let ((result (ecb-create-layout-test-delete-named-frame
+                 ecb-create-layout-frame-name)))
+    (should (plist-get result :canceled))
+    (should (plist-get result :activated))
+    (should-not (plist-get result :flag))
+    (should (plist-get result :before))
+    (should-not (plist-get result :after))))
+
+(ert-deftest ecb-create-layout-clear-all-removes-only-the-before-advice ()
+  (let ((ecb-create-layout-frame nil)
+        (ecb-create-layout-old-global-map (current-global-map))
+        (ecb-create-layout-old-minor-mode-map-alist minor-mode-map-alist)
+        (ecb-create-layout-old-hscroll auto-hscroll-mode)
+        (ecb-create-layout-old-before-frame-h before-make-frame-hook)
+        (ecb-create-layout-old-after-frame-h after-make-frame-functions)
+        (ecb-create-layout-old-debug-on-error debug-on-error))
+    (ecb-enable-advices 'ecb-create-layout-advices)
+    (unwind-protect
+        (progn
+          (ecb-create-layout-clear-all)
+          (should-not (advice-member-p
+                       #'ecb-advice-delete-frame-before-create-layout
+                       'delete-frame))
+          (should (advice-member-p
+                   #'ecb-advice-delete-frame-after-create-layout
+                   'delete-frame)))
+      (advice-remove 'delete-frame
+                     #'ecb-advice-delete-frame-before-create-layout)
+      (advice-remove 'delete-frame
+                     #'ecb-advice-delete-frame-after-create-layout))))
+
 (ert-deftest ecb-create-layout-file-header-and-save-readiness ()
   (with-temp-buffer
     (ecb-create-layout-insert-file-header)
