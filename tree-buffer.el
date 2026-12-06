@@ -4,10 +4,13 @@
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools, tree
 ;; Created: 2000
 
@@ -2556,15 +2559,23 @@ Returns the line-number of the sticky node."
 
 
 (defun tree-buffer-stickynode-fetch-stickyline ()
-  "Make the parent-node at the top of the current tree-window sticky."
-  (let ((str
-         (if (= 0 (count-lines (point-min) (window-start)))
-             ""
-           (save-current-buffer
-             ;; here we have at least one node under the header-line
-             (tree-buffer-goto-sticky-node)
-             (buffer-substring (tree-buffer-line-beginning-pos) (tree-buffer-line-end-pos)))))
-	(start 0))
+  "Make the parent-node at the top of the current tree-window sticky.
+The selected window is still the user's buffer while the tree buffer is
+being created. `window-start' from that window is not a position in this
+buffer, and `count-lines' then signals `args-out-of-range'."
+  (let* ((win (get-buffer-window (current-buffer) t))
+         (str
+          (if (null win)
+              ""
+            (with-selected-window win
+              (if (= 0 (count-lines (point-min) (window-start)))
+                  ""
+                (save-current-buffer
+                  ;; here we have at least one node under the header-line
+                  (tree-buffer-goto-sticky-node)
+                  (buffer-substring (tree-buffer-line-beginning-pos)
+                                    (tree-buffer-line-end-pos)))))))
+	 (start 0))
     ;; we must handle the special sign % of head-line-format!
     (save-match-data
       (while (string-match "%" str start)
