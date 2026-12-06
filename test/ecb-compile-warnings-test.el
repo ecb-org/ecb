@@ -11,14 +11,10 @@
 ;; untouched:
 ;;
 ;; - `make ecb' compiles the root libraries through `ecb-byte-compile'.
-;; - A MELPA install compiles those libraries plus `ecb2/'.
-;;   `package--compile' sets `warning-minimum-level' to `:error', which
-;;   hides the warnings. This test byte-compiles the same files with
-;;   warnings enabled.
-;;
-;; The test is `:expected-result :failed' until Step 6 removes `ecb2/'.
-;; Remove the marker when both compiles are clean. An unexpected pass
-;; means the marker is stale.
+;; - A MELPA install compiles the same root libraries. `ecb2/' is no
+;;   longer in this tree. `package--compile' sets `warning-minimum-level'
+;;   to `:error', which hides the warnings. This test byte-compiles
+;;   with warnings enabled.
 
 ;;; Code:
 
@@ -26,7 +22,7 @@
 
 (defun ecb-compile-warnings-test-recipe-files ()
   "Return absolute paths of the `.el' files the MELPA recipe ships.
-Root `*.el' and every library under `ecb2/'. Tracked files only, so a
+Root `*.el'. `ecb2/' is not in this tree. Tracked files only, so a
 generated `ecb-autoloads.el' is not part of the set."
   (let ((files nil))
     (with-temp-buffer
@@ -34,9 +30,7 @@ generated `ecb-autoloads.el' is not part of the set."
                                   "-C" ecb-test-root-dir "ls-files" "-z"))
         (error "git ls-files failed in %s" ecb-test-root-dir))
       (dolist (rel (split-string (buffer-string) "\0" t))
-        (when (and (string-match-p "\\.el\\'" rel)
-                   (or (string-match-p "\\`[^/]+\\.el\\'" rel)
-                       (string-match-p "\\`ecb2/" rel)))
+        (when (string-match-p "\\`[^/]+\\.el\\'" rel)
           (push (expand-file-name rel ecb-test-root-dir) files))))
     (nreverse files)))
 
@@ -49,7 +43,7 @@ generated `ecb-autoloads.el' is not part of the set."
    recipe-files))
 
 (defun ecb-compile-warnings-test-stage (files)
-  "Copy FILES into a new temp directory, preserving `ecb2/' paths."
+  "Copy FILES into a new temp directory, preserving relative paths."
   (let ((dir (ecb-test-make-temp-dir "ecb-compile-")))
     (dolist (file files)
       (let ((dest (expand-file-name
@@ -133,19 +127,14 @@ LABEL names which compile produced them."
 
 (ert-deftest ecb-compiles-run ()
   "The make compile and the MELPA compile both run.
-A harness error is a real failure. The warning check below is the
-one marked expected to fail."
+A harness error is a real failure."
   (should (listp (ecb-compile-warnings-test-result))))
 
 (ert-deftest ecb-compiles-report-no-warnings ()
   "The make compile and the MELPA compile report no errors or warnings.
 The make compile is `ecb-byte-compile' of the root libraries. The MELPA
-compile is every root `*.el' plus `ecb2/'. Warnings are enabled, which
-`package--compile' does not do.
-
-Expected to fail until Step 6 removes `ecb2/'. Remove
-`:expected-result' when both compiles are clean."
-  :expected-result :failed
+compile is every root `*.el'. Warnings are enabled, which
+`package--compile' does not do."
   (should (equal (ecb-compile-warnings-test-result) nil)))
 
 ;;; ecb-compile-warnings-test.el ends here

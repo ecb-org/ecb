@@ -45,7 +45,7 @@ ecb_LISP_ELC=$(ecb_LISP_EL:.el=.elc)
 
 ecb_AUTOLOADS=ecb-autoloads.el
 
-ecb_ETC=NEWS README RELEASE_NOTES ecb-makedef.mk Makefile make.bat
+ecb_ETC=NEWS README RELEASE_NOTES ecb-makedef.mk Makefile
 
 ecb_TEXI=ecb.texi
 

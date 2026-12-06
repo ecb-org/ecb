@@ -120,7 +120,8 @@ returned if INFO-FILE does not exist otherwise an error is reported."
       (prog1 t
         (info info-file))
     (unless no-file-not-exist-err
-      (ecb-error "Info file %s does not exists!" info-file))
+      (ecb-error "Info file %s does not exist. Build it with `make online-help'."
+                 info-file))
     nil))
 
 (defun ecb-browse-html-file (html-file &optional no-file-not-exist-err)

@@ -14,7 +14,9 @@
 ;;
 ;; `install' copies the files from the MELPA recipe
 ;; (https://github.com/melpa/melpa/blob/master/recipes/ecb:
-;; "*.el", "ecb-images", "ecb2", "ecb.texi"), installs that directory
+;; "*.el", "ecb-images", "ecb2", "ecb.texi"). This tree no longer
+;; contains `ecb2/', so that recipe entry copies nothing. The script
+;; installs the copied directory
 ;; with `package-install-file', and activates ECB in the same Emacs.
 ;; That is the session in which package.el byte-compiles every library.
 ;; `activate' loads only the installed package, as a restarted Emacs does.
