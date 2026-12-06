@@ -1,4 +1,4 @@
-;;; ecb-util.el --- utility functions for ECB
+;;; ecb-util.el --- utility functions for ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -49,6 +49,13 @@
   (require 'silentcomp))
 
 (eval-when-compile (require 'cl-lib))
+
+;; Defined in ecb-upgrade.el and ecb-layout.el. A bare defvar keeps the
+;; references dynamic under lexical binding.
+(defvar ecb-version)
+(defvar ecb-frame)
+
+(declare-function cl-some "cl-lib" (pred &rest sequences))
 
 ;;; ----- Silentcomp-Defs ----------------------------------
 
@@ -868,7 +875,7 @@ It is recommended not to put nil as value - see
 `ecb-multicache-apply-to-value' for an explanation. If the SUBCACHE for KEY
 should be cleared use `ecb-multicache-clear-value'."
   (ecb-multicache-apply-to-value cache-var key subcache
-                                 (function (lambda (old-val)
+                                 (function (lambda (_old-val)
                                              value))))
 
 (defun ecb-multicache-clear-value (cache-var key subcache)
@@ -908,7 +915,7 @@ has to be a symbol for which an assoc cache has been defined with
 whole SUBCACHE. CACHE-VAR has to be a symbol for which an assoc cache has been
 defined with `defecb-multicache'!"
   (ecb-multicache-mapsubcache cache-var subcache
-                              (function (lambda (key value)
+                              (function (lambda (_key _value)
                                           nil))))
 
 (defun ecb-multicache-clear (cache-var)
@@ -938,8 +945,9 @@ If NO-NIL-VALUE is not nil then Keys with a SUBCACHE-value nil will be
 excluded from the output."
   (let ((dump-buffer-name (format "*ecb-multicache - subcache: %s*"
                                   subcache))
-        (key-str "Key:")
-        (value-str "Value:")
+        ;; Copies: put-text-property must not mutate the string literal.
+        (key-str (copy-sequence "Key:"))
+        (value-str (copy-sequence "Value:"))
         ;; Because XEmacs is not able to get a face-attributes-plist as value
         ;; for the special property 'face we have to create two temporary
         ;; faces here :-(
@@ -1111,10 +1119,10 @@ With GNU Emacs the message itself is the button because GNU Emacs currently
  does not support dialog-boxes very well.
 
 If `window-system' is nil then a simple message is displayed in the echo-area."
-  (let ((button (if (stringp button-text)
-                    button-text
-                  "OK"))
-        (title (concat "ECB"
+  ;; BUTTON-TEXT remains in the argument list for callers. The echo-area
+  ;; message below does not draw a button.
+  (ignore button-text)
+  (let ((title (concat "ECB"
                        (if (stringp title-text)
                            (concat " - " title-text)
                          " Message"))))
@@ -1318,6 +1326,7 @@ number (which happens to be ignored.).  While coders pass t into
 NUMBER, functions using this should convert NUMBER into a vector
 describing how to render the done message.
 Argument FRAMES are the frames used in the animation."
+  (ignore length)
   (cl-typecase number
     (vector
      (let ((zone (- (length (aref frames 0)) (length (aref number 0))
@@ -1398,6 +1407,8 @@ CALLPROCESSARGS are the same style of args as passed to `call-process'.
 The are: PROGRAM, INFILE, BUFFER, DISPLAY, and ARGS.
 Since it actually calls `start-process', not all features will work.
 It returns the exit-status of the called PROGRAM."
+  ;; INFILE and DISPLAY match `call-process'. `start-process' does not use them.
+  (ignore infile display)
   (ecb-working-status-timeout timeout message donestr
     (let* ((process-environment (cons "LC_ALL=C" process-environment))
            (proc (apply 'start-process "ecb-working"
