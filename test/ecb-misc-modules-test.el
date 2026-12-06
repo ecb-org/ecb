@@ -254,6 +254,21 @@ Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
       (should (equal (plist-get light :background) "gray")))
     (should (equal (plist-get (cadr (nth 1 spec)) :foreground) "white"))))
 
+(ert-deftest ecb-face-default-does-not-inherit-and-override ()
+  "A display spec is either `:inherit' or explicit attributes.
+Height 1 with an inherit face and no other attributes is inherit
+alone. A color keeps the color and does not also inherit."
+  (let ((pure (ecb-face-default 1.0 nil nil 'ecb-default-general-face))
+        (colored (ecb-face-default nil nil nil 'ecb-default-general-face
+                                   "grey" "gray")))
+    (dolist (entry pure)
+      (should (equal (cadr entry) '(:inherit ecb-default-general-face))))
+    (dolist (entry colored)
+      (let ((plist (cadr entry)))
+        (should-not (plist-get plist :inherit))
+        (when (equal (car entry) '((class color) (background light)))
+          (should (equal (plist-get plist :foreground) "grey")))))))
+
 (ert-deftest ecb-sources-general-face-has-one-customize-type ()
   "The sources general face option has one radio type, like the other buffers."
   (require 'ecb-face)

@@ -59,34 +59,48 @@
                                       bg-light-col bg-dark-col
                                       fg-rest bg-rest
                                       reverse-video-p)
-  "Macro for setting default values for an ECB face.
-The parameters are set for the following display-types:
-- ((class color) (background light)): HEIGHT, BOLD-P, ITALIC-P, INHERIT
-                                      FG-LIGHT-COL, BG-LIGHT-COL
-- ((class color) (background dark)): HEIGHT, BOLD-P, ITALIC-P, INHERIT
-                                     FG-DARK-COL, BG-DARK-COL
-- t: HEIGHT, BOLD-P, ITALIC-P, INHERIT, FG-REST, BG-REST, REVERSE-VIDEO."
-  `(list (list '((class color) (background light))
-               (append (if ,height (list :height ,height))
-                       (if ,bold-p (list :weight 'bold))
-                       (if ,italic-p (list :slant 'italic))
-                       (if ,inherit (list :inherit ,inherit))
-                       (if ,fg-light-col (list :foreground ,fg-light-col))
-                       (if ,bg-light-col (list :background ,bg-light-col))))
-         (list '((class color) (background dark))
-               (append (if ,height (list :height ,height))
-                       (if ,bold-p (list :weight 'bold))
-                       (if ,italic-p (list :slant 'italic))
-                       (if ,inherit (list :inherit ,inherit))
-                       (if ,fg-dark-col (list :foreground ,fg-dark-col))
-                       (if ,bg-dark-col (list :background ,bg-dark-col))))
-         (list 't (append (if ,height (list :height ,height))
-                          (if ,bold-p (list :weight 'bold))
-                          (if ,italic-p (list :slant 'italic))
-                          (if ,inherit (list :inherit ,inherit))
-                          (if ,fg-rest (list :foreground ,fg-rest))
-                          (if ,bg-rest (list :foreground ,bg-rest))
-                          (if ,reverse-video-p (list :reverse-video t))))))
+  "Build the display spec for an ECB face.
+A spec never both inherits and sets other attributes. When INHERIT is
+given and the only other request is a HEIGHT of 1, every display type
+is `:inherit' alone. Otherwise the spec uses the explicit attributes
+and does not inherit. HEIGHT of 1 with no INHERIT is still recorded.
+The parameters apply to these display types:
+- ((class color) (background light)): HEIGHT, BOLD-P, ITALIC-P,
+  FG-LIGHT-COL, BG-LIGHT-COL
+- ((class color) (background dark)): HEIGHT, BOLD-P, ITALIC-P,
+  FG-DARK-COL, BG-DARK-COL
+- t: HEIGHT, BOLD-P, ITALIC-P, FG-REST, BG-REST, REVERSE-VIDEO."
+  (let ((override (or bold-p italic-p
+                      fg-light-col fg-dark-col
+                      bg-light-col bg-dark-col
+                      fg-rest bg-rest
+                      reverse-video-p
+                      (and height
+                           (not (and (numberp height) (= height 1)))))))
+    (if (and inherit (not override))
+        `(list (list '((class color) (background light))
+                     (list :inherit ,inherit))
+               (list '((class color) (background dark))
+                     (list :inherit ,inherit))
+               (list t (list :inherit ,inherit)))
+      `(list (list '((class color) (background light))
+                   (append (if ,height (list :height ,height))
+                           (if ,bold-p (list :weight 'bold))
+                           (if ,italic-p (list :slant 'italic))
+                           (if ,fg-light-col (list :foreground ,fg-light-col))
+                           (if ,bg-light-col (list :background ,bg-light-col))))
+             (list '((class color) (background dark))
+                   (append (if ,height (list :height ,height))
+                           (if ,bold-p (list :weight 'bold))
+                           (if ,italic-p (list :slant 'italic))
+                           (if ,fg-dark-col (list :foreground ,fg-dark-col))
+                           (if ,bg-dark-col (list :background ,bg-dark-col))))
+             (list t (append (if ,height (list :height ,height))
+                             (if ,bold-p (list :weight 'bold))
+                             (if ,italic-p (list :slant 'italic))
+                             (if ,fg-rest (list :foreground ,fg-rest))
+                             (if ,bg-rest (list :foreground ,bg-rest))
+                             (if ,reverse-video-p (list :reverse-video t))))))))
 
 (defface ecb-default-general-face (ecb-face-default 1.0)
   "*Basic face for all ECB tree-buffers.
