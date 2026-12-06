@@ -95,7 +95,6 @@
 (silentcomp-defun eshell)
 (silentcomp-defun eshell/cd)
 (silentcomp-defun eshell-send-input)
-(silentcomp-defun eshell-bol)
 
 (defgroup ecb-eshell nil
   "Settings for eshell integration within the ECB."
@@ -297,7 +296,7 @@ ECB and if either this function is called interactively or
          (with-current-buffer my-eshell-buffer
            ;; make sure we have a clean eshell-command-line
            (goto-char (point-max))
-           (eshell-bol)
+           (beginning-of-line)
            (delete-region (point) (pos-eol))
            ;;change the directory without showing the cd command
            (eshell/cd my-reference-directory))

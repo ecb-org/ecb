@@ -53,8 +53,6 @@
   ;; to avoid compiler grips
   (require 'cl-lib))
 
-(silentcomp-defvar modeline-map)
-
 (defgroup ecb-tree-buffer nil
   "General settings related to the tree-buffers of ECB."
   :group 'ecb

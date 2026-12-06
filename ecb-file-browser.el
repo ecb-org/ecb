@@ -59,7 +59,6 @@
   (require 'silentcomp))
 
 (silentcomp-defun ecb-speedbar-update-contents)
-(silentcomp-defun vc-load-vc-hooks)
 ;; (silentcomp-defvar vc-svn-admin-directory)
 (silentcomp-defun substring-no-properties)
 (silentcomp-defun vc-find-root)
@@ -2934,9 +2933,7 @@ doesn't match any regexp of `ecb-host-accessible-check-valid-time' then return
 ;; (ecb-host-accessible-p "ecb.cvs.sourceforge.net")
 
 (silentcomp-defun ange-ftp-ftp-name)
-(silentcomp-defun efs-ftp-path)
 (silentcomp-defun tramp-tramp-file-p)
-(silentcomp-defun tramp-file-name-path)
 (silentcomp-defun tramp-file-name-localname)
 (silentcomp-defun tramp-file-name-host)
 (silentcomp-defun tramp-dissect-file-name)
@@ -2946,7 +2943,7 @@ Returns a list (FULL-HOST-USER-PART HOST REAL-PATH), or nil if PATH is not a
 remote path. FULL-HOST-USER-PART is that component from beginning of PATH to
 the :-separator which separates user- and host-parts from the real path, i.e.
 it always ends with a colon! HOST is the remote HOST and REAL-PATH is that
-component after that :-separator. Supports tramp, ange-ftp and efs."
+component after that :-separator. Supports tramp and ange-ftp."
   (let ((value (ecb-remote-path-cache-get path)))
     (cl-case value
       (NOT-REMOTE nil)
@@ -2955,20 +2952,13 @@ component after that :-separator. Supports tramp, ange-ftp and efs."
                                    (tramp-tramp-file-p path)
                                    (tramp-dissect-file-name path))
                               (and (featurep 'ange-ftp) ;; ange-ftp-support
-                                   (ange-ftp-ftp-name path))
-                              (and (featurep 'efs) ;; efs support
-                                   (efs-ftp-path path))))
+                                   (ange-ftp-ftp-name path))))
               (host/real-path
                (if dissection
                    (or (and (featurep 'tramp) ;; tramp-support
                             (cons (tramp-file-name-host dissection)
-                                  (if (fboundp 'tramp-file-name-localname)
-                                      (tramp-file-name-localname dissection)
-                                    (tramp-file-name-path dissection))))
+                                  (tramp-file-name-localname dissection)))
                        (and (featurep 'ange-ftp) ;; ange-ftp-support
-                            (cons (nth 0 dissection)
-                                  (nth 2 dissection)))
-                       (and (featurep 'efs) ;; efs support
                             (cons (nth 0 dissection)
                                   (nth 2 dissection))))
                  (cons nil path)))

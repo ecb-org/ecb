@@ -353,7 +353,7 @@ selected afterwards."
            (eq (selected-window) ecb-compile-window))
       (when view-mode
         (or view-no-disable-on-exit
-            (view-mode-disable))
+            (view-mode -1))
         (force-mode-line-update)
         (ecb-toggle-compile-window-height -1)
         (select-window ecb-last-edit-window-with-point))

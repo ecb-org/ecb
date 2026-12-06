@@ -581,10 +581,8 @@ visible text."
       (dframe-mouse-set-point event)
       (should (= (point) target)))))
 
-(ert-deftest ecb-speedbar-mouse-set-point-glyph-branch-moves-inside-the-extent ()
-  "The image-click branch runs only while the advice is enabled.
-`event-over-glyph-p' is an XEmacs function. On Emacs the advice is what
-calls it."
+(ert-deftest ecb-speedbar-mouse-set-point-ignores-xemacs-glyph-functions ()
+  "Image clicks follow the event. The XEmacs glyph branch is gone."
   (ecb-test-with-ecb _proj
     (ecb-select-edit-window)
     (insert "0123456789abcdef")
@@ -598,9 +596,9 @@ calls it."
       (ecb-layout-switch "left-dir-plus-speedbar")
       (ecb-select-edit-window)
       (goto-char (point-min))
-      ;; advice on: point moves to one before the image extent's end
+      ;; advice on: still the event position, not an extent end
       (dframe-mouse-set-point (ecb-speedbar-test-mouse-event))
-      (should (= (point) 7)))))
+      (should (= (point) (point-min))))))
 
 (ert-deftest ecb-speedbar-attached-frame-advice-skips-when-hook-variable-exists ()
   "On Emacs the hook variable exists, so the after-advice does nothing.

@@ -55,9 +55,6 @@
 (defvar ecb-windows-width)
 (defvar ecb-windows-height)
 
-;; XEmacs stuff
-(silentcomp-defvar vertical-divider-map)
-(silentcomp-defvar modeline-map)
 ;; Emacs 21.X stuff
 (silentcomp-defvar auto-hscroll-mode)
 (silentcomp-defvar before-make-frame-hook)
@@ -181,8 +178,6 @@
 (defvar ecb-create-layout-old-hscroll nil)
 (defvar ecb-create-layout-old-debug-on-error nil)
 (defvar ecb-create-layout-old-frame nil)
-(defvar ecb-create-layout-old-vertical-div-map nil)
-(defvar ecb-create-layout-old-modeline-map nil)
 (defvar ecb-create-layout-old-after-frame-h nil)
 (defvar ecb-create-layout-old-before-frame-h nil)
 

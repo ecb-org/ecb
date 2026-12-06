@@ -59,8 +59,6 @@
 (eval-when-compile
   (require 'silentcomp))
 
-;; XEmacs-stuff
-(silentcomp-defun find-tag-internal)
 ;; Emacs stuff
 (silentcomp-defun find-tag-noselect)
 
@@ -293,12 +291,8 @@ EDIT-BUFFER is that buffer VSYMBOL is used."
                  (lambda (&rest _args) nil)))
         (describe-variable vsymbol))))
   (with-current-buffer ecb-symboldef-temp-buffer-name
-    (when (member 'eieio-help-mode-augmentation-maybee temp-buffer-show-hook)
-      (let ((major-mode 'help-mode))
-        (eieio-help-mode-augmentation-maybee)))
     (buffer-string)))
 
-(silentcomp-defun function-at-point)
 (silentcomp-defun function-called-at-point)
 
 (defun ecb-function-at-point ()
