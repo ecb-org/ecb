@@ -3,12 +3,13 @@
 ;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
-;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;;         Ryan Ware <ryan.r.ware@intel.com>
-;; Maintainer: Ryan Ware <ryan.r.ware@intel.com>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2002
 
@@ -48,6 +49,7 @@
 (require 'ecb-mode-line)
 (require 'ecb-util)
 (require 'ecb-compilation)
+(require 'ecb-common-browser)
 
 ;; XEmacs stuff
 (silentcomp-defvar vertical-divider-map)
@@ -204,23 +206,37 @@
 
 (defvar ecb-create-layout-frame-deleted nil)
 
-(defadvice delete-frame (before ecb-create-layout)
+(defecb-advice-set ecb-create-layout-advices
+  "Advices of `delete-frame' while a new layout is being created.
+Enabled by `ecb-create-new-layout'. The before advice is removed by
+`ecb-create-layout-clear-all'. The after advice removes itself after one
+`delete-frame'.")
+
+(defun ecb-advice-delete-frame-before-create-layout (&rest args)
   "Ensure calling `ecb-create-layout-cancel' during deleting the
 layout-creation frame. Does nothing for any other other frame!"
-  (let ((frame (or (ad-get-arg 0) (selected-frame))))
+  (let ((frame (or (car args) (selected-frame))))
     (when (ecb-string= (ecb-frame-parameter frame 'name)
                        ecb-create-layout-frame-name)
       (setq ecb-create-layout-frame-deleted t)
       (ecb-create-layout-cancel))))
 
-(defadvice delete-frame (after ecb-create-layout)
+(ecb-add-to-advice-set 'delete-frame :before
+                       'ecb-advice-delete-frame-before-create-layout
+                       'ecb-create-layout-advices)
+
+(defun ecb-advice-delete-frame-after-create-layout (&rest _args)
   "Ensures correct deleting of the layout-creation frame. Does nothing for any
 other other frame!"
   (when ecb-create-layout-frame-deleted
     (setq ecb-create-layout-frame-deleted nil)
     (ecb-activate))
-  (ad-disable-advice 'delete-frame 'after 'ecb-create-layout)
-  (ad-activate 'delete-frame))
+  ;; One `delete-frame' is enough. A later deletion must not reactivate ECB.
+  (advice-remove 'delete-frame #'ecb-advice-delete-frame-after-create-layout))
+
+(ecb-add-to-advice-set 'delete-frame :after
+                       'ecb-advice-delete-frame-after-create-layout
+                       'ecb-create-layout-advices)
 
 
 (defun ecb-create-layout-frame-ok ()
@@ -241,9 +257,9 @@ other other frame!"
   "Resets all stuff to state before `ecb-create-new-layout' was called. If
 DELETE-FRAME is not nil then the new created frame will be deleted and the
 `ecb-create-layout-old-frame' will be selected."
-  ;; disabling the advice
-  (ad-disable-advice 'delete-frame 'before 'ecb-create-layout)
-  (ad-activate 'delete-frame)
+  ;; The before advice would cancel again if this deletion is the
+  ;; layout frame. The after advice stays until that deletion finishes.
+  (advice-remove 'delete-frame #'ecb-advice-delete-frame-before-create-layout)
   ;; killing all white-space-filled layout-buffers
   (save-match-data
     (dolist (b (buffer-list ecb-create-layout-frame))
@@ -697,9 +713,7 @@ never selects the edit-window."
   (setq ecb-create-layout-frame (ecb-create-layout-make-frame))
   (raise-frame ecb-create-layout-frame)
   (select-frame ecb-create-layout-frame)
-  (ad-enable-advice 'delete-frame 'before 'ecb-create-layout)
-  (ad-enable-advice 'delete-frame 'after 'ecb-create-layout)
-  (ad-activate 'delete-frame)
+  (ecb-enable-advices 'ecb-create-layout-advices)
 
   ;; global map
   (setq ecb-create-layout-old-global-map (current-global-map))
@@ -768,13 +782,7 @@ unbound."
            (ecb-create-layout-buffer-type)
            (ecb-create-layout-buffer-factor)))
 
-;; Klaus Berndl <klaus.berndl@sdm.de>: Cause of the magic autostart stuff of
-;; the advice-package we must disable at load-time all these advices!!
-;; Otherwise would just loading ecb (not activating!) activate each advice
-;; AFTER the FIRST usage of our advices!!
-(ad-disable-advice 'delete-frame 'after 'ecb-create-layout)
-(ad-disable-advice 'delete-frame 'before 'ecb-create-layout)
-(ad-activate 'delete-frame)
+;; The delete-frame advices are added only by `ecb-create-new-layout'.
 
 
 (silentcomp-provide 'ecb-create-layout)
