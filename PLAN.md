@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 549 tests across 17 files; `make test` runs it in
+holds an ERT suite of 550 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -49,7 +49,7 @@ cannot regress silently.
 |---|---|---|
 | `tree-buffer-test.el` | 53 | 0 |
 | `ecb-util-test.el` | 51 | 0 |
-| `ecb-common-browser-test.el` | 40 | 0 |
+| `ecb-common-browser-test.el` | 41 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 59 / 10 | 0 / 0 |
 | `ecb-file-browser-test.el` | 55 | 0 |
@@ -755,10 +755,11 @@ Finishing this step closes the ledger from Step 0.
   (`ecb-add-to-advice-set-does-not-report-a-call`). `defecb-advice` still
   reports `calling` when the advice runs.
 - Convert the remaining ~70 `defadvice` forms to named functions plus
-  `ecb-add-to-advice-set`, in this order: `ecb-compatibility.el` (gated by
-  `test/ecb-compatibility-test.el`, which calls each advised command in the
-  ECB and the non-ECB branch; the first attempt, PR #59, fails 11 of its 23
-  tests), `ecb-speedbar.el`, `ecb-winman-support.el`, `ecb-eshell.el`,
+  `ecb-add-to-advice-set`, in this order: `ecb-compatibility.el` (**Done.**
+  Each advised command is a named function. `ecb-with-ecb-advice` enables
+  either a legacy entry or an `ecb-add-to-advice-set` entry, which
+  `one-window-p` needs. Gate: `test/ecb-compatibility-test.el`.),
+  `ecb-speedbar.el`, `ecb-winman-support.el`, `ecb-eshell.el`,
   `ecb-create-layout.el`, `ecb-file-browser.el`, `ecb-method-browser.el`,
   then `ecb-layout.el` last (~45 advices including `delete-window`,
   `split-window`, `display-buffer`; the riskiest).
