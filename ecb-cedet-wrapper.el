@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: t; -*-
-;;; ecb-cedet-wrapper.el -- define wrappers for all cedet funcs/vars
+;;; ecb-cedet-wrapper.el --- define wrappers for all cedet funcs/vars -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2015 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
@@ -42,7 +41,7 @@
 ;;
 ;; In addition this file defines all requirements ECB needs of CEDET.
 
-
+;;; Code:
 
 (eval-when-compile
   ;; to avoid compiler grips

@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: t; -*-
-;;; ecb-compatibility.el --- ECB-compatibility for other packages
+;;; ecb-compatibility.el --- ECB-compatibility for other packages -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -41,6 +40,8 @@
 ;; http://ecb.sourceforge.net
 
 
+
+;;; Code:
 
 (require 'ecb-util)
 (require 'ecb-common-browser)

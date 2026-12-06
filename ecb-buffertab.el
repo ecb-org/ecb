@@ -1,4 +1,4 @@
-;;; ecb-buffertab.el --- -*- lexical-binding: t -*- 
+;;; ecb-buffertab.el --- compilation buffer tabs -*- lexical-binding: t -*- 
 
 ;; $Id$
 
@@ -11,7 +11,7 @@
 ;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
 ;; Location: http://relativity.yi.org
-;; Keywords:
+;; Keywords: tools
 
 ;; This file is [not yet] part of GNU Emacs.
 

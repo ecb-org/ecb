@@ -1,4 +1,4 @@
-;; ecb-winman-support.el - support of several window managers -*- lexical-binding: t -*-
+;;; ecb-winman-support.el --- support of several window managers -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
@@ -95,7 +95,7 @@
 ;; integrate ECB with escreen.
 
 
-;;; Code
+;;; Code:
 
 
 (require 'ecb-util)

@@ -31,6 +31,7 @@
 ;; This file contains some tag-utility functions based on semantic (part of
 ;; CEDET-suite) which are needed by ECB
 
+;;; Code:
 
 (require 'ecb-cedet-wrapper)
 (require 'ecb-util)

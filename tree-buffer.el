@@ -383,7 +383,7 @@ will not be updated."
   "Add new CHILDREN to the already existing children of NODE.
 If the optional arg AT_BEGINNING is not nil then the new CHILDREN will be
 added to the beginning of the existing children of NODE otherwise to the end
-(default). CHILDREN must be either a single tree-node object or a list of
+\(default). CHILDREN must be either a single tree-node object or a list of
 tree-nodes."
   (let ((c-list (cl-typecase children
                   (tree-node (list children))
@@ -1445,8 +1445,8 @@ and a node will only be highlighted if not only NODE-DATA matches
 but also NODE-NAME.
 
 If either NODE-DATA is nil or if the node belonging to NODE-DATA
-(and NODE-NAME, if set) can not be found because it is invisible
-(probably because its parent-node is not expanded) then no
+\(and NODE-NAME, if set) can not be found because it is invisible
+\(probably because its parent-node is not expanded) then no
 highlighting takes place but the existing highlighting is removed
 and nil is returned. Otherwise the node is highlighted and not
 nil is returned."
@@ -2247,7 +2247,7 @@ the newly defined command gets one argument NODE. See the docstring of
 
 Example for the definition of such a popupmenu-command:
 
-(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+\(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))"
@@ -2360,7 +2360,7 @@ For an description of EVENT see `tree-buffer-popup-menu'."
 NAME is the name of the popup-command to create. It will get one optional
 argument NODE (s.b.) and a list of zero or more extra arguments called
 REST-ARG-LIST, so the argument-signature of the generated command is
-(&optional node &rest rest-arg-list). DOCSTRING is a documentation string to
+\(&optional node &rest rest-arg-list). DOCSTRING is a documentation string to
 describe the function. BODY is the code evaluated when this command is called
 from a popup-menu of a tree-buffer.
 
@@ -2381,7 +2381,7 @@ can be used.
 
 Example for the usage of this macro:
 
-(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+\(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
    \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (tree-node->data node))
           (first-arg-of-rest-args (car rest-arg-list)))

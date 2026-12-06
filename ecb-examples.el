@@ -55,7 +55,7 @@
 ;; history of the ECB-package see the file NEWS.
 
 
-;;; Code
+;;; Code:
 
 ;; ---------------------------------------------------------------------------
 ;; --- Some requirements we always need if using the ECB layout-engine -------

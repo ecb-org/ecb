@@ -32,6 +32,7 @@
 
 ;; This file contains the code for the method-browser of ECB
 
+;;; Code:
 
 (require 'tree-buffer)
 (require 'ecb-util)
@@ -830,7 +831,7 @@ default-setting!
 
 The cdr is a list where each element represents a type of tags:
 
-(<tag type> <display type> <sort method>)
+\(<tag type> <display type> <sort method>)
 
 There can be more than 1 element for a certain <tag type>. This is for example
 useful for C++ and C because these languages distinct between a
@@ -916,7 +917,7 @@ by semantic!"
   "*Separate function-prototypes from the real functions.
 This is for example useful for C++ and C because these languages distinct
 between a method-prototype (rsp. function-prototype for C) and the method
-(rsp. function for C) itself. If this option is not nil then ECB separates
+\(rsp. function for C) itself. If this option is not nil then ECB separates
 the prototypes from the real function/methods. Then with `ecb-show-tags' the
 user can define different display-settings for each of them. If this option is
 nil then the prototypes and the real functions are filled in the same bucket

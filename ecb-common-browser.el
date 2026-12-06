@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: nil; -*-
-;;; ecb-common-browser.el --- common browsing stuff for  Emacs
+;;; ecb-common-browser.el --- common browsing stuff for Emacs -*- lexical-binding: nil -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -515,7 +514,7 @@ ECB again to take effect!"
 (defcustom ecb-mouse-click-destination 'last-point
   "*Destination of a mouse-button click.
 Defines in which edit-window (if splitted) ECB does the \"right\" action
-(opening a source, jumping to a method/variable etc.) after clicking with a
+\(opening a source, jumping to a method/variable etc.) after clicking with a
 mouse-button (see `ecb-primary-secondary-mouse-buttons') onto a node. There
 are two possible choices:
 - left-top: Does the \"right\" action always in the left/topmost edit-window.
@@ -714,7 +713,7 @@ not nil.
 
 Example:
 
-(defecb-advice-set ecb-always-disabled-advices
+\(defecb-advice-set ecb-always-disabled-advices
   \"These advices are always disabled.\")"
   `(eval-and-compile
      (add-to-list 'ecb-adviced-function-sets (cons (quote ,advice-set), nil))
@@ -855,7 +854,7 @@ Returns the value of BODY.
 
 Example where this macro is used for `walk-windows' within another advice:
 
-(ecb-with-ecb-advice `walk-windows' `around'
+\(ecb-with-ecb-advice `walk-windows' `around'
   (walk-windows proc))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p"))
         (advice-spec (make-symbol "advice-spec")))
@@ -910,7 +909,7 @@ Otherwise an error occurs.
 
 Example:
 
-(ecb-with-original-adviced-function-set `ecb-layout-basic-adviced-functions'
+\(ecb-with-original-adviced-function-set `ecb-layout-basic-adviced-functions'
    (do-something..))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p")))
     `(let ((,outmost-caller-p
@@ -1009,7 +1008,7 @@ Note: The buffer is just returned but not displayed."
 
 It is a cons where the cdr is a buffer-object of the current selected source
 The name of this file is the car of the cons:
-(<filename> . <indirect-buffer-object>).
+\(<filename> . <indirect-buffer-object>).
 
 This variable is only set by `ecb-path-selected-source-set' and evaluated by
 the function `ecb-path-selected-source'.
@@ -1173,7 +1172,7 @@ See `defecb-window-dedicator-to-ecb-buffer' for more details and an example.")
 (defvar ecb-tree-buffer-callbacks '((expand . nil) (select . nil))
   "All callback-functions for the tree-buffers of ECB.
 This list contains two items of the form:
-(<callback-type> .(<buffer-callback-alist>))
+\(<callback-type> .(<buffer-callback-alist>))
 where <callback-type> is `select' and `expand' and
 <buffer-callback-alist> is an alist where each item is a cons
 like (<buffer-name-symbol> . <callback-symbol>)."
@@ -1547,7 +1546,7 @@ Do not quote FCN, BUFFER-NAME-SYMBOL and BUFFER-SYNC-OPTION-SYMBOL!
 
 Example:
 
-(defecb-autocontrol/sync-function ecb-sync-a-buffer ecb-a-special-buffer-name
+\(defecb-autocontrol/sync-function ecb-sync-a-buffer ecb-a-special-buffer-name
    ecb-a-special-buffer-sync nil
   \"Synchronize the buffer of ECB-A-SPECIAL-BUFFER-NAME with...\"
   (let ((x nil))

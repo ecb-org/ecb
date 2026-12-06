@@ -32,6 +32,7 @@
 
 ;; This file contains the code of the file-browser of ECB
 
+;;; Code:
 
 (require 'ecb-util)
 (require 'tree-buffer)
@@ -941,7 +942,7 @@ details.
 
 Example for the definition of such a popupmenu-command:
 
-(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+\(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))
@@ -1347,7 +1348,7 @@ backend which can be slow especialy for remote root-repositories!)
 Example: If `ecb-vc-recompute-state' (to get real state-values not
 only heuristic ones) should be used to check the state for CVS-managed files
 and `ecb-vc-state' for all other backends then an element
-(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
+\(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
 beginning of this option."
   :group 'ecb-version-control
   :group 'ecb-sources

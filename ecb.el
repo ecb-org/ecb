@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: nil -*-
-;;; ecb.el --- a code browser for Emacs
+;;; ecb.el --- A code browser -*- lexical-binding: nil -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -373,7 +372,7 @@ into several windows). A senseful using of this hook can be maximizing the
 Emacs-frame for example, because this should be done before the layout is
 drawn because ECB computes the size of the ECB-windows with the current frame
 size! If you need a hook-option for the real end of the activating process
-(i.e. after the layout-drawing) look at `ecb-activate-hook'.
+\(i.e. after the layout-drawing) look at `ecb-activate-hook'.
 
 IMPORTANT: The difference between this hook and
 `ecb-redraw-layout-before-hook' is that the latter one is evaluated always
