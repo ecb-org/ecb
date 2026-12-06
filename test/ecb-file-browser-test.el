@@ -1,5 +1,7 @@
 ;;; ecb-file-browser-test.el --- tests for ecb-file-browser.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -698,6 +700,80 @@ most-recent-first."
           (ecb-delete-source node)))
       (should-not (file-exists-p (expand-file-name "src/beta.el" proj)))
       (should (equal (ecb-fb-test-source-names) '("alpha.el" "gamma.c"))))))
+
+;;; ----------------------------------------------------------------------
+;;; VC advices
+;;; ----------------------------------------------------------------------
+
+(ert-deftest ecb-vc-enable-internals-toggles-vc-advices ()
+  (let ((after-revert-hook after-revert-hook)
+        (write-file-functions write-file-functions)
+        (vc-checkin-hook vc-checkin-hook))
+    (unwind-protect
+        (progn
+          (ecb-vc-enable-internals 1)
+          (should (advice-member-p #'ecb-advice-vc-checkin 'vc-checkin))
+          (should (advice-member-p #'ecb-advice-clearcase-sync-from-disk
+                                   'clearcase-sync-from-disk))
+          (should (memq 'ecb-vc-checkin-hook vc-checkin-hook))
+          (should (memq 'ecb-vc-after-revert-hook after-revert-hook))
+          (should (memq 'ecb-vc-reset-vc-stealthy-checks write-file-functions))
+          (ecb-vc-enable-internals -1)
+          (should-not (advice-member-p #'ecb-advice-vc-checkin 'vc-checkin))
+          (should-not (advice-member-p #'ecb-advice-clearcase-sync-from-disk
+                                       'clearcase-sync-from-disk))
+          (should-not (memq 'ecb-vc-checkin-hook vc-checkin-hook))
+          (should-not (memq 'ecb-vc-reset-vc-stealthy-checks
+                            write-file-functions)))
+      (ecb-vc-enable-internals -1))))
+
+(ert-deftest ecb-vc-checkin-advice-stores-the-file-for-the-hook ()
+  (let ((ecb-checkedin-file nil)
+        (removed nil)
+        (reset nil)
+        (original (symbol-function 'vc-checkin))
+        (file (expand-file-name "src/alpha.el" temporary-file-directory)))
+    (unwind-protect
+        (progn
+          (fset 'vc-checkin (lambda (&rest _args) 'checked-in))
+          (ecb-enable-advices 'ecb-vc-advices)
+          (cl-letf (((symbol-function 'ecb-vc-cache-remove)
+                     (lambda (name) (setq removed name)))
+                    ((symbol-function 'ecb-vc-reset-vc-stealthy-checks)
+                     (lambda () (setq reset t) nil)))
+            (should (eq (vc-checkin file "comment") 'checked-in))
+            (should (equal ecb-checkedin-file (ecb-fix-filename file)))
+            (ecb-vc-checkin-hook)
+            (should (equal removed (ecb-fix-filename file)))
+            (should reset)
+            (should-not ecb-checkedin-file)))
+      (ecb-disable-advices 'ecb-vc-advices t)
+      (fset 'vc-checkin original))))
+
+(ert-deftest ecb-vc-clearcase-advice-clears-the-cache-only-for-clearcase ()
+  (let ((removed nil)
+        (reset nil)
+        (created (not (fboundp 'clearcase-sync-from-disk))))
+    (unless (fboundp 'clearcase-sync-from-disk)
+      (defun clearcase-sync-from-disk (file) file))
+    (ecb-enable-advices 'ecb-vc-advices)
+    (unwind-protect
+        (cl-letf (((symbol-function 'ecb-vc-cache-remove)
+                   (lambda (name) (setq removed name)))
+                  ((symbol-function 'ecb-vc-reset-vc-stealthy-checks)
+                   (lambda () (setq reset t) nil)))
+          (let ((ecb-vc-supported-backends
+                 '((ecb-vc-dir-managed-by-GIT . ecb-vc-state))))
+            (clearcase-sync-from-disk "/tmp/file.el")
+            (should-not removed)
+            (should-not reset))
+          (let ((ecb-vc-supported-backends
+                 '((ecb-vc-dir-managed-by-CC . ignore))))
+            (clearcase-sync-from-disk "/tmp/file.el")
+            (should (equal removed (ecb-fix-filename "/tmp/file.el")))
+            (should reset)))
+      (ecb-disable-advices 'ecb-vc-advices t)
+      (when created (fmakunbound 'clearcase-sync-from-disk)))))
 
 (provide 'ecb-file-browser-test)
 ;;; ecb-file-browser-test.el ends here

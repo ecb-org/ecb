@@ -3437,13 +3437,17 @@ and 'unlocked-changes."
      ((eq action 'checkin)
       'edited))))
 
-(defecb-advice clearcase-sync-from-disk after ecb-vc-advices
+(defun ecb-advice-clearcase-sync-from-disk (&rest args)
   "Ensures that the ECB-cache is reset and the entry for the currently
 checked-in/out or added file is cleared. Does nothing if the function
 `ecb-vc-dir-managed-by-CC' is not contained in `ecb-vc-supported-backends'!"
   (when (assoc 'ecb-vc-dir-managed-by-CC ecb-vc-supported-backends)
-    (ecb-vc-cache-remove (ecb-fix-filename (ad-get-arg 0)))
+    (ecb-vc-cache-remove (ecb-fix-filename (car args)))
     (ecb-vc-reset-vc-stealthy-checks)))
+
+(ecb-add-to-advice-set 'clearcase-sync-from-disk :after
+                       'ecb-advice-clearcase-sync-from-disk
+                       'ecb-vc-advices)
 
 
 
@@ -3748,11 +3752,14 @@ This is the communication-channel between `vc-checkin' and
 `ecb-vc-checkin-hook' so this hook-function gets the filename of the
 checked-in file.")
 
-(defecb-advice vc-checkin after ecb-vc-advices
+(defun ecb-advice-vc-checkin (&rest args)
   "Simply stores the filename of the checked-in file in `ecb-checkedin-file'
 so it is available in the `vc-checkin-hook'."
   (ignore-errors
-    (setq ecb-checkedin-file (ecb-fix-filename (ad-get-arg 0)))))
+    (setq ecb-checkedin-file (ecb-fix-filename (car args)))))
+
+(ecb-add-to-advice-set 'vc-checkin :after 'ecb-advice-vc-checkin
+                       'ecb-vc-advices)
 
 (defun ecb-vc-checkin-hook ()
   "Ensures that the ECB-cache is reset and the entry for the most recent
