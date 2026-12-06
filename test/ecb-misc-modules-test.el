@@ -692,7 +692,179 @@ The hook ECB installed is what selects the edit window."
 
 (ert-deftest ecb-winman-advice-sets-exist ()
   (should (assq 'ecb-winman-escreen-adviced-functions ecb-adviced-function-sets))
-  (should (assq 'ecb-winman-winring-adviced-functions ecb-adviced-function-sets)))
+  (should (assq 'ecb-winman-winring-adviced-functions ecb-adviced-function-sets))
+  (should (assq 'ecb-winman-not-supported-function-advices ecb-adviced-function-sets)))
+
+;; escreen and winring are not part of Emacs. These stubs exist only so the
+;; advices can be enabled and called. A real library is left untouched.
+(defvar ecb-winman-test-escreen-saved nil)
+(defvar ecb-winman-test-winring-name nil)
+(defvar ecb-winman-test-duplicate-ran nil)
+(defvar ecb-winman-test-restore-ran nil)
+(defvar ecb-winman-test-save-ran nil)
+(defvar ecb-winman-test-initialized nil)
+(unless (fboundp 'escreen-save-current-screen-configuration)
+  (defun escreen-save-current-screen-configuration ()
+    (setq ecb-winman-test-escreen-saved t)))
+(unless (fboundp 'winring-name-of-current)
+  (defun winring-name-of-current ()
+    ecb-winman-test-winring-name))
+(unless (fboundp 'winring-set-name)
+  (defun winring-set-name (name &optional _frame)
+    (setq ecb-winman-test-winring-name name)))
+(unless (fboundp 'winring-duplicate-configuration)
+  (defun winring-duplicate-configuration ()
+    (setq ecb-winman-test-duplicate-ran t)))
+(unless (fboundp 'winring-restore-configuration)
+  (defun winring-restore-configuration ()
+    (setq ecb-winman-test-restore-ran t)))
+(unless (fboundp 'winring-save-current-configuration)
+  (defun winring-save-current-configuration ()
+    (setq ecb-winman-test-save-ran t)))
+(unless (fboundp 'winring-initialize)
+  (defun winring-initialize ()
+    (setq ecb-winman-test-initialized t)))
+
+(defun ecb-winman-test-error-text (fn)
+  "Signal text from calling FN, or nil when FN returns."
+  (condition-case err
+      (progn (funcall fn) nil)
+    (error (error-message-string err))))
+
+(ert-deftest ecb-winman-winner-blocks-commands-in-the-ecb-frame ()
+  "winner commands signal in the ECB frame and stay blocked after deactivation.
+The set is permanent, so deactivation does not remove the advice."
+  (require 'winner)
+  (ecb-disable-advices 'ecb-winman-not-supported-function-advices t)
+  (dolist (fn '(winner-mode winner-redo winner-undo))
+    (should-not (ecb-test-advised-p fn)))
+  (should (string-match-p "Winner mode is turned off"
+                          (ecb-winman-test-error-text 'winner-undo)))
+  (ecb-test-with-ecb _proj
+    (dolist (fn '(winner-mode winner-redo winner-undo))
+      (should (ecb-test-advised-p fn))
+      (should (string-match-p "use winner-mode functions"
+                              (ecb-winman-test-error-text fn))))
+    (should-not winner-mode))
+  (should (ecb-test-advised-p 'winner-undo))
+  (should (string-match-p "use winner-mode functions"
+                          (ecb-winman-test-error-text 'winner-undo))))
+
+(ert-deftest ecb-winman-winner-runs-original-off-the-ecb-frame ()
+  (require 'winner)
+  (ecb-test-with-ecb _proj
+    (let ((ecb-frame nil))
+      ;; These are winner's own messages. The ECB refusal did not run.
+      (should (string-match-p "Winner mode is turned off"
+                              (ecb-winman-test-error-text 'winner-undo)))
+      (should (string-match-p "not a .*winner-undo"
+                              (ecb-winman-test-error-text 'winner-redo))))))
+
+(ert-deftest ecb-winman-escreen-save-deactivates-ecb ()
+  (ecb-test-with-ecb _proj
+    (setq ecb-winman-test-escreen-saved nil)
+    (ecb-enable-advices 'ecb-winman-escreen-adviced-functions)
+    (unwind-protect
+        (progn
+          (escreen-save-current-screen-configuration)
+          (should-not ecb-minor-mode)
+          (should ecb-winman-test-escreen-saved))
+      (ecb-disable-advices 'ecb-winman-escreen-adviced-functions t))))
+
+(ert-deftest ecb-winman-escreen-save-leaves-ecb-off-its-frame ()
+  (ecb-test-with-ecb _proj
+    (setq ecb-winman-test-escreen-saved nil)
+    (ecb-enable-advices 'ecb-winman-escreen-adviced-functions)
+    (unwind-protect
+        (let ((ecb-frame nil))
+          (escreen-save-current-screen-configuration)
+          (should ecb-minor-mode)
+          (should ecb-winman-test-escreen-saved))
+      (ecb-disable-advices 'ecb-winman-escreen-adviced-functions t))))
+
+(ert-deftest ecb-winman-escreen-goto-hook-activates-the-ecb-screen ()
+  (ecb-test-with-ecb _proj
+    (ecb-deactivate)
+    (should-not ecb-minor-mode)
+    (setq escreen-current-screen-number (1+ ecb-winman-escreen-number))
+    (ecb-winman-escreen-goto-escreen-hook)
+    (should-not ecb-minor-mode)
+    (setq escreen-current-screen-number ecb-winman-escreen-number)
+    (ecb-winman-escreen-goto-escreen-hook)
+    (should ecb-minor-mode)))
+
+(defun ecb-winman-test-with-winring (body)
+  "Enable the winring advices around BODY and then force them off."
+  (setq ecb-winman-test-winring-name nil
+        ecb-winman-test-duplicate-ran nil
+        ecb-winman-test-restore-ran nil
+        ecb-winman-test-save-ran nil
+        ecb-winman-test-initialized nil
+        ecb-winman-winring-ecb-frame nil)
+  (ecb-enable-advices 'ecb-winman-winring-adviced-functions)
+  (unwind-protect
+      (funcall body)
+    (ecb-disable-advices 'ecb-winman-winring-adviced-functions t)))
+
+(ert-deftest ecb-winman-winring-set-name-activates-ecb ()
+  (ecb-test-with-ecb _proj
+    (ecb-winman-test-with-winring
+     (lambda ()
+       (ecb-deactivate)
+       (should-not ecb-minor-mode)
+       (winring-set-name ecb-winman-winring-name)
+       (should ecb-minor-mode)
+       (should (eq ecb-winman-winring-ecb-frame (selected-frame)))
+       (ecb-deactivate)
+       (setq ecb-winman-test-winring-name "other")
+       (winring-set-name "other")
+       (should-not ecb-minor-mode)))))
+
+(ert-deftest ecb-winman-winring-duplicate-rejects-the-ecb-configuration ()
+  (ecb-test-with-ecb _proj
+    (ecb-winman-test-with-winring
+     (lambda ()
+       (setq ecb-winman-test-winring-name ecb-winman-winring-name)
+       (should (string-match-p "can not be duplicated"
+                               (ecb-winman-test-error-text
+                                'winring-duplicate-configuration)))
+       (should-not ecb-winman-test-duplicate-ran)
+       (setq ecb-winman-test-winring-name "other")
+       (winring-duplicate-configuration)
+       (should ecb-winman-test-duplicate-ran)))))
+
+(ert-deftest ecb-winman-winring-restore-deactivates-ecb ()
+  (ecb-test-with-ecb _proj
+    (ecb-winman-test-with-winring
+     (lambda ()
+       (setq ecb-winman-test-winring-name ecb-winman-winring-name)
+       (winring-restore-configuration)
+       (should-not ecb-minor-mode)
+       (should ecb-winman-test-restore-ran)))))
+
+(ert-deftest ecb-winman-winring-save-deactivates-ecb-on-its-frame ()
+  (ecb-test-with-ecb _proj
+    (ecb-winman-test-with-winring
+     (lambda ()
+       (winring-save-current-configuration)
+       (should-not ecb-minor-mode)
+       (should ecb-winman-test-save-ran)
+       (ecb-activate)
+       (setq ecb-winman-test-save-ran nil)
+       (let ((ecb-frame nil))
+         (winring-save-current-configuration)
+         (should ecb-minor-mode)
+         (should ecb-winman-test-save-ran))))))
+
+(ert-deftest ecb-winman-winring-initialize-names-the-ecb-configuration ()
+  (ecb-test-with-ecb _proj
+    (ecb-winman-test-with-winring
+     (lambda ()
+       (winring-initialize)
+       (should ecb-winman-test-initialized)
+       (should (equal ecb-winman-test-winring-name ecb-winman-winring-name))
+       (should (eq ecb-winman-winring-ecb-frame (selected-frame)))
+       (should ecb-minor-mode)))))
 
 (ert-deftest ecb-winman-enable-without-library-errors-cleanly ()
   (cl-letf (((symbol-function 'locate-library) (lambda (&rest _) nil)))
