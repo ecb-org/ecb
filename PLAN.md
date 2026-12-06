@@ -884,15 +884,18 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   `defecb-autocontrol/sync-function`. **Done** (pull request #101).
 - Register `ecb--semantic-tag` with `cl-deftype` (or use `semantic-tag`
   directly) to remove the unknown-type warnings in `ecb-analyse.el` and
-  `ecb-method-browser.el`.
+  `ecb-method-browser.el`. **Done.** The type uses `semantic-tag-p`.
+  The speedbar list shapes in `ecb-speedbar.el` had the same warning;
+  they are registered with Speedbar's own predicates. Both compiles
+  no longer report an unknown type.
 - Flip CI to treat byte-compiler and native-compiler warnings as errors.
   `test/ecb-compile-warnings-test.el` already runs both compiles:
   `ecb-byte-compile` of the root libraries (`make ecb`), and
   `byte-recompile-directory` of the MELPA set (root `*.el` plus
   `ecb2/`). `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
   fails on any error or warning and is `:expected-result :failed`
-  until the `cl-deftype` and docstring cleanups above are done, and
-  until Step 6 removes `ecb2/`.
+  until the docstring cleanups above are done, and until Step 6
+  removes `ecb2/`.
   Remove the marker when that test passes.
 
 ## Step 6: Repo hygiene

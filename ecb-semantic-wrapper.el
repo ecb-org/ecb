@@ -200,6 +200,15 @@ function ECB uses from the semanticdb library.")
       (car f-elem))))
 
 
+(cl-deftype ecb--semantic-tag ()
+  "A Semantic tag, or ECB's list-shaped stand-in for one.
+`cl-typecase' in the analyse and methods buffers uses this name.
+`ecb--semantic-tag-p' is the same predicate when Semantic defines
+`semantic-tag-p'."
+  (if (fboundp 'semantic-tag-p)
+      '(satisfies semantic-tag-p)
+    '(satisfies ecb--semantic-tag-p)))
+
 (defsubst ecb--semantic-tag (name class &rest ignore)
   "Create a new semantic tag with name NAME and tag-class CLASS."
   (if (fboundp 'semantic-tag)
