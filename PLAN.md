@@ -833,11 +833,19 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   cookie marks unused are ignored. The compile still reports the pre-existing
   docstring warnings, unknown types, and not-known-to-be-defined warnings
   that belong to the `declare-function` pass.
-  The next batch is the fourteen files that warn only when loaded:
+  The fourteen files that warn only when loaded are done together:
   `ecb-autogen.el`, `ecb-buffertab.el`, `ecb-cycle.el`, `ecb-eshell.el`,
   `ecb-examples.el`, `ecb-file-browser.el`, `ecb-help.el`, `ecb-jde.el`,
   `ecb-layout-defs.el`, `ecb-multiframe.el`, `ecb-symboldef.el`,
-  `ecb-tod.el`, `ecb-upgrade.el`, and `ecb-winman-support.el`.
+  `ecb-tod.el`, `ecb-upgrade.el`, and `ecb-winman-support.el`. Free
+  variables are declared, including the options a `let` must still bind
+  dynamically. Arguments the cookie marks unused are ignored. `ecb-buffertab`
+  appends menu entries with `nconc` because `add-to-list` cannot modify a
+  lexical variable. The compile still reports the pre-existing docstring
+  warnings, the `ecb-eshell-save-buffer-history` macro-order warning, and
+  the not-known-to-be-defined warnings that belong to the `declare-function`
+  pass. `html/ecb-html.el` and `html/html-helper.el` are outside the package
+  and still have no cookie.
 - Remove dead guarded branches for functions that no longer exist in Emacs:
   `eieio-help-mode-augmentation-maybee` (`ecb-symboldef.el:297`),
   `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path` (the

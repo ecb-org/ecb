@@ -1,4 +1,4 @@
-;;; ecb-upgrade.el --- Upgrade an old ecb-version to the latest one
+;;; ecb-upgrade.el --- Upgrade an old ecb-version to the latest one -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -164,6 +164,15 @@
   (require 'cl-lib))
 
 (require 'ecb-util)
+
+;; `ecb-sources-sort-method' is defined in ecb-file-browser.el.
+;; `ecb-all-options' is defined later in this file. A bare defvar keeps
+;; the references dynamic under lexical binding.
+(defvar ecb-sources-sort-method)
+(defvar ecb-all-options)
+;; Defined in ecb.el. The let around `customize-save-variable' must
+;; stay dynamic so the advice sees ECB as active.
+(defvar ecb-minor-mode)
 
 (silentcomp-defun widget-convert)
 (silentcomp-defun ecb-find-optionsym-for-tree-buffer-name)
@@ -376,6 +385,7 @@ The car is the old option symbol and the cdr is a 2-element-list with:
     nil))
 
 (defun ecb-upgrade-layout-window-sizes (old-val)
+  (ignore old-val)
   (ecb-option-get-value 'ecb-layout-window-sizes 'standard-value))
 
 ;; upgrading old layout-numbers (ECB <= 1.80) to new layout-names (ECB
@@ -615,6 +625,7 @@ The car is the old option symbol and the cdr is a 2-element-list with:
                           'standard-value)))
 
 (defun ecb-upgrade-show-tags (old-val)
+  (ignore old-val)
   (ecb-option-get-value 'ecb-show-tags
                         'standard-value))
 
@@ -1022,7 +1033,7 @@ your customization-file!"
               (widget-create 'push-button
                              :button-keymap ecb-upgrade-button-keymap ; XEmacs
                              :keymap ecb-upgrade-button-keymap ; Emacs
-                             :notify (lambda (&rest ignore)
+                             :notify (lambda (&rest _ignore)
                                        (if (get 'ecb-display-upgraded-options
                                                 'ecb-upgrades-saved)
                                            (ecb-info-message "Upgraded options are already saved!")
@@ -1046,7 +1057,7 @@ your customization-file!"
           (widget-create 'push-button
                          :button-keymap ecb-upgrade-button-keymap ; XEmacs
                          :keymap ecb-upgrade-button-keymap ; Emacs
-                         :notify (lambda (&rest ignore)
+                         :notify (lambda (&rest _ignore)
                                    (kill-buffer (current-buffer)))
                          "Close")
           (widget-setup)
@@ -1089,7 +1100,7 @@ your customization-file!"
           (widget-create 'push-button
                          :button-keymap ecb-upgrade-button-keymap ; XEmacs
                          :keymap ecb-upgrade-button-keymap ; Emacs
-                         :notify (lambda (&rest ignore)
+                         :notify (lambda (&rest _ignore)
                                    (ecb-upgrade-make-copy-of-custom-file)
                                    (ecb-store-current-options-version)
                                    (ecb-info-message "ecb-options-version saved!"))
@@ -1099,7 +1110,7 @@ your customization-file!"
         (widget-create 'push-button
                        :button-keymap ecb-upgrade-button-keymap ; XEmacs
                        :keymap ecb-upgrade-button-keymap ; Emacs
-                       :notify (lambda (&rest ignore)
+                       :notify (lambda (&rest _ignore)
                                  (kill-buffer (current-buffer)))
                        "Close")
         (widget-setup)

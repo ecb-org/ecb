@@ -1,11 +1,14 @@
-;;; ecb-examples.el --- examples for using ECB with Elisp
+;;; ecb-examples.el --- examples for using ECB with Elisp -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2002
 
@@ -61,6 +64,10 @@
 (require 'ecb-util)
 (require 'ecb-layout)
 (require 'ecb-common-browser)
+
+;; Defined in ecb.el. A bare defvar keeps the reference dynamic
+;; under lexical binding.
+(defvar ecb-minor-mode)
 
 (eval-when-compile
   ;; to avoid compiler grips

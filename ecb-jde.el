@@ -1,14 +1,17 @@
-;;; ecb-jde.el --- ECB JDE integrations
+;;; ecb-jde.el --- ECB JDE integrations -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2003
 
@@ -58,6 +61,9 @@
 (require 'ecb-file-browser)
 (require 'ecb-method-browser)
 
+;; Defined in ecb.el. A bare defvar keeps the reference dynamic
+;; under lexical binding.
+(defvar ecb-minor-mode)
 
 (defgroup ecb-jde-integration nil
   "Settings for the JDEE-integration in the Emacs code browser."

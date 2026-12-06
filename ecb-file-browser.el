@@ -1,4 +1,4 @@
-;;; ecb-file-browser.el --- the file-browser of Emacs
+;;; ecb-file-browser.el --- the file-browser of Emacs -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -41,6 +41,15 @@
 (require 'ecb-speedbar)
 (require 'ecb-layout)
 (require 'ecb-common-browser)
+
+;; Defined in ecb.el and ecb-method-browser.el, or later in this file.
+;; A bare defvar keeps the references dynamic under lexical binding.
+(defvar ecb-minor-mode)
+(defvar ecb-major-mode-selected-source)
+(defvar ecb-methods-buffer-name)
+(defvar ecb-sources-menu)
+(defvar ecb-source-path-menu)
+(defvar ecb-auto-update-methods-after-save)
 
 (eval-when-compile
   ;; to avoid compiler grips
@@ -1921,6 +1930,9 @@ file in current directory."
 (defun ecb-get-sources-sort-function (sort-method &optional ignore-case)
   "According to SORT-METHOD \(which can either be 'name, 'extension or nil)
 and IGNORE-CASE return a function which can be used as argument for `sort'."
+  ;; IGNORE-CASE is part of the documented signature. Sorting uses
+  ;; `ecb-sources-sort-ignore-case'.
+  (ignore ignore-case)
   (cl-case sort-method
     (name
      (function (lambda (a b)
@@ -1934,7 +1946,7 @@ and IGNORE-CASE return a function which can be used as argument for `sort'."
               (ecb-string< a b ecb-sources-sort-ignore-case)
             (ecb-string< ext-a ext-b ecb-sources-sort-ignore-case))))))
     (otherwise
-     (function (lambda (a b)
+     (function (lambda (_a _b)
                  nil)))))
 
 
@@ -2097,6 +2109,7 @@ directory has its own filtered sources-buffer."
   "Compute a mode-line prefix for the Sources-buffer so the current filter
 applied to the sources is displayed. This function is only for using by
 the option `ecb-mode-line-prefixes'."
+  (ignore buffer-name sel-source)
   (let ((filtered-cache-elem (ecb-sources-cache-get-filtered sel-dir)))
     (if (null filtered-cache-elem)
         nil ;; no prefix if no filter
@@ -2364,7 +2377,7 @@ added.")
 (defun ecb-reset-history-filter ()
   "Reset the `ecb-history-filter' so all file-buffers are displayed."
   (setq ecb-history-filter (cons (function
-                                  (lambda (buf file)
+                                  (lambda (_buf _file)
                                     t))
                                  nil)))
 
@@ -2770,6 +2783,7 @@ Returns t if the current history filter has been applied otherwise nil."
   "Compute a mode-line prefix for the History-buffer so the current filter
 applied to the history-entries is displayed. This function is only for using
 by the option `ecb-mode-line-prefixes'."
+  (ignore buffer-name sel-dir sel-source)
   (and (cdr ecb-history-filter)
        (format "[Filter: %s]" (cdr ecb-history-filter))))
 
@@ -2833,6 +2847,9 @@ indirect-buffer."
 (defecb-tree-buffer-callback ecb-directory-expand ecb-directories-buffer-name expand nil
   "Expand the clickes directory and add all subnodes if any.
 Subnodes can be directories or sources."
+  ;; Expanding a directory only needs NODE. The click arguments and
+  ;; `no-meta-hiding' belong to the generated callback signature.
+  (ignore ecb-button edit-window-nr shift-mode meta-mode no-meta-hiding)
   (ecb-update-directory-node node))
 
 (defun ecb-get-source-paths-from-functions ()
@@ -4008,6 +4025,7 @@ Directory- and sources nodes are handled appropriately."
       )))
 
 (defun ecb-source-item-clicked (node ecb-button edit-window-nr shift-mode meta-mode)
+  (ignore meta-mode)
   ;; if we are in a maximized sources-window and if a methods-buffer is
   ;; contained in current layout then we have to redraw the full layout first
   ;; so the contents of the clicked source-file can be displayed in the

@@ -1,4 +1,4 @@
-;;; ecb-symboldef.el --- ECB window for symbol-definition or documentation
+;;; ecb-symboldef.el --- ECB window for symbol-definition or documentation -*- lexical-binding: t -*-
 
 ;;; Copyright (C) 2005 Hauke Jans
 ;;; Copyright (C) 2026 Ryan Ware
@@ -51,6 +51,10 @@
 (require 'ecb-layout)
 (require 'ecb-common-browser)
 (require 'ecb-cedet-wrapper)
+
+;; Defined in ecb.el. A bare defvar keeps the reference dynamic
+;; under lexical binding.
+(defvar ecb-minor-mode)
 
 (eval-when-compile
   (require 'silentcomp))
@@ -237,9 +241,10 @@ could slow down dramatically!"
 (defun ecb-symboldef-find-null (symbol-name edit-buffer)
   "Empty symbol-definition find function.
 Only prints mode and info but does not find any symbol-definition."
+  (ignore symbol-name edit-buffer)
   (let ((symboldef-window-height (ecb-window-full-height
                                   (get-buffer-window (current-buffer)))))
-    (dotimes (i (/ symboldef-window-height 2)) (insert "\n"))
+    (dotimes (_ (/ symboldef-window-height 2)) (insert "\n"))
     (insert  "*  No symbol definition function for current mode *\n"
              "*  See variable `ecb-symboldef-find-functions' *")))
 
@@ -253,6 +258,7 @@ Only prints mode and info but does not find any symbol-definition."
 sideeffect to the help-system of Emacs.
 FSYMBOL is the symbol for which the doc-string should be returned and
 EDIT-BUFFER is that buffer FSYMBOL is used."
+  (ignore edit-buffer)
   ;; by binding standard-output to a special buffer we can force
   ;; describe-function-1 to print all its output to this buffer.
   (let ((standard-output (get-buffer-create ecb-symboldef-temp-buffer-name))
@@ -326,8 +332,7 @@ list containing point.  If that doesn't give a function, return nil."
   (let ((symbol (intern symbol-name))
         (fsymbol nil)
         (begin-vdoc (point-min))
-        (retval nil)
-        (args nil))
+        (retval nil))
     ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: make an option how to deal
     ;; with function-symbols:
     ;; - always display only if symbol under point is a function
@@ -506,7 +511,7 @@ Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)"
   "Try to find the definition of SYMBOL-NAME via etags.
 Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)
 whereas tag-end is currently always nil."
-
+  (ignore edit-buffer)
   (let* ((result-buf (ignore-errors (find-tag-noselect symbol-name)))
          (result-point (if result-buf
                            (with-current-buffer result-buf
