@@ -1,7 +1,10 @@
 ;;; ecb-test.el --- tests for ecb.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -269,6 +272,30 @@ sync swallowed the error, and the methods buffer stayed empty."
 (ert-deftest ecb-version-is-a-version-string ()
   (should (stringp ecb-version))
   (should (string-match-p "\\`[0-9]+\\.[0-9]+" ecb-version)))
+
+(ert-deftest ecb-package-headers-satisfy-package-el ()
+  "package.el can read the version, dependency, and URL from ecb.el.
+`ecb-buffertab.el' must not supply a second package version. COPYING
+starts with the GPL title so a license detector does not see an ECB
+notice first. The runtime `ecb-version' stays 2.52 until the release tag."
+  (require 'lisp-mnt)
+  (should (equal ecb-version "2.52"))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb.el" ecb-test-root-dir))
+    (emacs-lisp-mode)
+    (should (equal (lm-header "version") "2.53"))
+    (should (equal (lm-header "package-requires") "((emacs \"29.1\"))"))
+    (should (equal (lm-header "url") "https://github.com/ecb-org/ecb"))
+    (should (string-match-p "Ryan Ware <ware@opensourceware.me>"
+                            (lm-header "maintainer"))))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb-buffertab.el" ecb-test-root-dir))
+    (emacs-lisp-mode)
+    (should-not (lm-header "version")))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "COPYING" ecb-test-root-dir) nil 0 200)
+    (goto-char (point-min))
+    (should (looking-at-p "[[:space:]]*GNU GENERAL PUBLIC LICENSE"))))
 
 (ert-deftest ecb-activation-resets-selected-source-between-sessions ()
   "State selected in one session must not leak into the next activation."

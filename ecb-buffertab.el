@@ -11,8 +11,7 @@
 ;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
 ;; Location: http://relativity.yi.org
-;; Keywords: 
-;; Version: 1.0.0
+;; Keywords:
 
 ;; This file is [not yet] part of GNU Emacs.
 
