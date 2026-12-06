@@ -38,7 +38,7 @@
 ;; history of the ECB-package see the file NEWS.
 
 
-;;; Code
+;;; Code:
 
 (eval-when-compile
   ;; to avoid compiler grips

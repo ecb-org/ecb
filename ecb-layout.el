@@ -843,7 +843,7 @@ the compile-window or the last selected edit-window is choosen) when the
 called command is called to choose the 1. next window (always true for
 scrolling another window or true when `other-window' called without prefix-arg
 or with prefix-arg equal 1). Otherwise the window ARG steps away is choosen
-(in case of `other-window').
+\(in case of `other-window').
 
 If there is an active minibuffer but the minibuffer-window is not selected
 then `other-window' and `scroll-other-window' behave like the original
@@ -865,7 +865,7 @@ This function gets seven arguments:
    another context then for `other-window'.
 The function has to return a window-object which is then used as \"other
 window\" for the command `other-window' or for scrolling another window
-(e.g. with `scroll-other-window').
+\(e.g. with `scroll-other-window').
 
 This function has to handle all properly situations for itself.
 `ecb-get-other-window-smart' is an example for such a function."
@@ -1237,7 +1237,7 @@ If HIDDEN-STATE is not nil then it must be of the same type as
 `ecb-windows-hidden-state' is used.
 
 The return value is either nil if all ecb-windows are displayed
-(i.e. no ecb-windows are hidden) or a list which sides of the
+\(i.e. no ecb-windows are hidden) or a list which sides of the
 ecb-frame are hidden. This list contains an appropriate set of
 symbols of `left-side', `right-side' or `top-side'."
   (let ((state (or hidden-state ecb-windows-hidden-state)))
@@ -1842,7 +1842,7 @@ This means these function will remain adviced after deactivating ecb!"
 
 (defmacro ecb-with-original-permanent-layout-functions (&rest body)
   "Evaluates BODY with all adviced permanent-functions of ECB deactivated
-(means with their original definition). Restores always the previous state of
+\(means with their original definition). Restores always the previous state of
 the ECB adviced permanent-functions, means after evaluating BODY it activates
 the advices of exactly the functions in
  `ecb-permanent-adviced-layout-functions'!"
@@ -1852,7 +1852,7 @@ the advices of exactly the functions in
 (defun ecb-where-is-point (&optional win-list)
   "Return a cons-cell with the exact location of point in the ecb-frame.
 The car is one of `ecb' (point in a special ecb-window), `edit'
-(point in an edit-window of the edit-area), `compile' (point in
+\(point in an edit-window of the edit-area), `compile' (point in
 the compile window), `minibuf' (the minibuffer is the selected
 window) or `other-dedicated' (point is in a dedicated window
 which is not one of the special ecb-windows - some packages like
@@ -1881,7 +1881,7 @@ If there are 3 edit windows and point stays in the third one, then (edit . 3)
 is returned, even in layouts of type `left'.
 
 If the compile-window or the minibuffer is the selected window then
-('compile . 1) rsp. (minibuf . 1) is returned."
+\('compile . 1) rsp. (minibuf . 1) is returned."
   (when (equal (selected-frame) ecb-frame)
     (let ((win-list (or win-list (ecb-canonical-windows-list)))
           (type (cond ((memq (selected-window)

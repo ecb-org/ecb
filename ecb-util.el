@@ -564,13 +564,13 @@ Please note: SAME-PREDICATE gets the car of an item as argument, whereas
 SORT-PREDICATE gets two complete items as arguments!
 
 Example:
-(ecb-aggregate-alist
+\(ecb-aggregate-alist
  \\='((a . a1) (a . a2) (b . b1) (c . c3) (a . a4) (a . a3) (b . b3) (b . b2))
  (function string=)
  (lambda (item1 item2)
    (string< (symbol-name (car item1)) (symbol-name (car item2)))))
 results in
-((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
+\((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
   (when (not (null alist))
     (let (same
 	  tmp-old-car

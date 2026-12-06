@@ -1,5 +1,4 @@
-;;; -*- lexical-binding: t; -*-
-;;; ecb-navigate.el --- Browser-navigation for ECB
+;;; ecb-navigate.el --- Browser-navigation for ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,

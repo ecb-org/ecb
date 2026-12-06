@@ -7,7 +7,7 @@
 ;;         Ryan Ware <ware@opensourceware.me>
 ;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
-;; Keywords: browser, code, programming, symbol-definition
+;; Keywords: browser, code, programming, tools
 ;; Created: 2005
 
 ;; This program is free software; you can redistribute it and/or modify it

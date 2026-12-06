@@ -148,7 +148,7 @@
 ;; history of the ECB-package see the file NEWS.
 
 
-;;; Code
+;;; Code:
 
 
 ;; IMPORTANT: The version-number is auto-frobbed from the Makefile. Do not
@@ -747,7 +747,7 @@ Return nil if no upgrade is necessary because at least one of the conditions
 above is not true. Returns the transformed value of OLD-OPTION or
 `ecb-no-upgrade-conversion' in form of a list, to distinguish a transformed
 value nil from the nil-result which indicates that no upgrade was necessary
-(see above). This means the \"real\" new value is the car of this
+\(see above). This means the \"real\" new value is the car of this
 result-list!"
   (let ((upgrade-elem (cdr (assoc old-option ecb-upgradable-option-alist)))
         new-value)

@@ -39,6 +39,7 @@
 ;; which semantic version is loaded. ECB only uses the functions exported from
 ;; ecb-semantic-wrapper.el!
 
+;;; Code:
 
 (require 'semantic)
 (if (locate-library "semantic-ctxt")
