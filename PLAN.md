@@ -597,9 +597,11 @@ one. `scorecard.yml` is unchanged.
 Follow-ups once the first run is green:
 - If a future Emacs differs, fix the test or add a runtime-probed expected
   failure as was done for Emacs 31; do not skip by version number.
-- Add a non-blocking `lint` job now so Step 7 has a baseline: `package-lint`
-  on every shipped `.el`, `checkdoc`, and byte-compile with
-  `byte-compile-error-on-warn`. Promote it to blocking as Step 5/7 progress.
+- **Done, non-blocking.** `.github/workflows/build.yml` runs `make lint`
+  on Emacs 31.1. That target runs `package-lint`, `checkdoc`, and a
+  byte-compile of the shipped libraries, prints every finding, and exits
+  0. The log is the baseline. Make the command fail once those counts
+  are zero.
 - Consider adding `snapshot` to the matrix as a non-blocking job. The Emacs
   31 `all` regression shows that new builtins can break ECB silently, and a
   snapshot job would have caught it months earlier.
@@ -937,8 +939,8 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | `package.el` metadata in the main file | **Done.** `ecb.el` has `Version: 2.53`, `Package-Requires: ((emacs "29.1"))`, `URL: https://github.com/ecb-org/ecb`, and `Maintainer: Ryan Ware`. The original authors stay. `ecb-buffertab.el` has no `Version` header. The runtime `ecb-version` stays `2.52` until the release tag, so existing users are not sent through the options upgrade | Leave `ecb-version` at `2.52` until `v2.53` is tagged |
 | `-*- lexical-binding: t -*-` in every file | 3 of 33 shipped files; `ecb.el` explicitly says `lexical-binding: nil` | Step 5 |
 | Byte-compiles cleanly | 0 errors, 116 warnings | Step 5; then flip the lint job to blocking |
-| `package-lint` clean | Not yet run; expect findings for: the `tree-buffer-` prefix alongside `ecb-`, `defadvice`, obsolete functions, missing `Package-Requires`, `(require 'cl)` remnants, non-standard header order | Run it, triage, fix. `tree-buffer.el` is the hard case: either document it as a separate internal library (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases. `silentcomp.el` is deleted |
-| `checkdoc` clean | Not yet run; expect many docstring findings in a 2000-era codebase | Run per file as part of Step 5's file-by-file pass; fix the first-line and argument-case rules, leave prose alone |
+| `package-lint` clean | The non-blocking `make lint` job logs the findings. Expected noise: the `tree-buffer-` prefix, `defadvice`, header order | Triage the log and fix. `tree-buffer.el` is the hard case: either document it as a separate internal library (MELPA accepts a justification) or rename with an `ecb-` prefix behind aliases. `silentcomp.el` is deleted |
+| `checkdoc` clean | The same job logs the findings. Expect many docstring notes | Fix the first-line and argument-case rules, leave prose alone |
 | Faces must not `:inherit` and also override attributes | `ecb-face.el` has 13 `:inherit` uses | Audit; split into pure-inherit faces, or drop the overrides |
 | Prefer `#'` for function references | Mixed | Mechanical pass with `package-lint`/`elisp-lint` guidance; do it per file in Step 5 |
 | No README/ChangeLog in the package | Recipe already excludes them | Keep; `ecb.texi` is fine (info files are the allowed exception) |
@@ -948,11 +950,11 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | AI policy: human first reviewer, `Assisted-by:` lines | `test/` files have the line; no shipped file has AI-generated code yet | Enforced per PR (see the policy note at the top). MELPA's stance on AI-generated *packages* is under review; disclosure and first-reviewer-is-human apply to every AI-assisted change, whatever its size |
 | Build and install via `package-build` | Not tested | Run `make recipes/ecb` and `make sandbox INSTALL=ecb` from a MELPA checkout before the recipe PR; add it to the release checklist |
 
-Order of work: the metadata and `COPYING` items are done. The lint job
-in Step 1 follow-ups gives the `package-lint` /
-`checkdoc` / warnings baseline. The bulk is Step 5 (lexical binding and
-warnings), which this step depends on. The recipe PR to MELPA goes last,
-after Step 6 has removed `ecb2/`.
+Order of work: the metadata and `COPYING` items are done. `make lint`
+records the `package-lint`, `checkdoc`, and byte-compile baseline
+without failing the build. The bulk of Step 5 (lexical binding and
+warnings) is done for the root libraries. The recipe PR to MELPA goes
+last, after Step 6 has removed `ecb2/`.
 
 Exit criterion: the MELPA PR template checklist can be ticked honestly,
 `package-lint` and `checkdoc` report nothing on the shipped files, the

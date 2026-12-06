@@ -167,7 +167,13 @@ clean:
 
 # Run the ERT test-suite in test/. Tests never read stdin, so we close it
 # to make any accidental prompt fail fast instead of hanging.
-.PHONY: test test-unit test-file test-melpa-install
+.PHONY: test test-unit test-file test-melpa-install lint
+
+# package-lint, checkdoc, and a byte-compile of the shipped libraries.
+# Findings are printed.  The command exits 0 so the CI job can record
+# the baseline without failing the build.
+lint:
+	$(EBATCH) -l test/ecb-lint.el -- $(ecb_LISP_EL) < /dev/null
 test:
 	$(EBATCH) -l test/run-tests.el < /dev/null
 

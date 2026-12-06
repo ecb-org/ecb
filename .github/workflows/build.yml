@@ -46,3 +46,27 @@ jobs:
         # then ECB is activated here and again in a fresh Emacs. Supported
         # versions are the matrix above.
         run: make test-melpa-install
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: purcell/setup-emacs@master
+        with:
+          version: "31.1"
+
+      - name: Install package-lint
+        run: >-
+          emacs --batch
+          --eval "(require 'package)"
+          --eval "(package-initialize)"
+          --eval "(package-refresh-contents)"
+          --eval "(package-install 'package-lint)"
+
+      - name: package-lint, checkdoc, and byte-compile
+        # The log is the baseline. `make lint` exits 0 while findings
+        # remain, so this check stays green. Make it fail once the
+        # counts in the summary line are zero.
+        run: make lint
