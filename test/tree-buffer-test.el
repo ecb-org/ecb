@@ -1,7 +1,10 @@
 ;;; tree-buffer-test.el --- tests for tree-buffer.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -308,6 +311,30 @@ root
     (should (= (tree-node->type (tree-buffer-get-root)) -1))
     (should (tree-buffer-spec-p tree-buffer-spec))
     (should buffer-read-only)))
+
+(ert-deftest tree-buffer-stickyline-ignores-a-scrolled-other-window ()
+  "Creating a sticky tree buffer does not read another window's start.
+Basic setup creates the buffer while the user's window is still
+selected. A scrolled `window-start' signaled `args-out-of-range' with
+data `(1 POSITION)'."
+  (let ((big (generate-new-buffer "ecb-sticky-big"))
+        (name " *ecb-sticky-test*"))
+    (unwind-protect
+        (progn
+          (with-current-buffer big
+            (insert (make-string 20000 ?x) "\n"))
+          (switch-to-buffer big)
+          (set-window-start (selected-window) 14000)
+          (tree-buffer-create name
+                              :frame (selected-frame)
+                              :sticky-parent-p t
+                              :tree-style 'ascii-guides
+                              :expand-symbol-before-p t
+                              :tree-indent 2)
+          (with-current-buffer name
+            (should (equal header-line-format ""))))
+      (when (buffer-live-p big) (kill-buffer big))
+      (when (get-buffer name) (tree-buffer-destroy name)))))
 
 (ert-deftest tree-buffer-destroy-removes-buffer ()
   (let ((name "*tree-buffer-destroy-test*"))
