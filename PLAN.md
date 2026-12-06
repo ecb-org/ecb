@@ -808,11 +808,12 @@ defined` is the same "not known to be defined" set the byte-compiler reports
 at end of data. Fixing these clears both compilers. The cookie warning for
 `~/.emacs` is the user's init file, not ECB.
 
-- Add `lexical-binding: t` to the 21 remaining files one at a time, fixing
-  free-variable warnings as they surface. `ecb-analyse.el` first: its
-  `cl-defmethod` use is unsupported without it. A current MELPA load warns
-  for `silentcomp.el`, `ecb-util.el`, `tree-buffer.el`, `ecb-mode-line.el`,
-  `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
+- Add `lexical-binding: t` to the remaining files one at a time, fixing
+  free-variable warnings as they surface. `ecb-analyse.el` is done: its
+  `cl-defmethod` forms need the cookie, and the compile now only reports
+  the pre-existing `ecb--semantic-tag` unknown-type warnings. A current
+  MELPA load warns for `silentcomp.el`, `ecb-util.el`, `tree-buffer.el`,
+  `ecb-mode-line.el`, `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
   `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
   `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
   the cookie warn when they are loaded.
@@ -868,10 +869,9 @@ at end of data. Fixing these clears both compilers. The cookie warning for
     `jde-open-find-java-file-name`, `jde-open-get-path-prefix-list`,
     `jde-open-get-class-to-open`, `jde-parse-java-variable-at-point`, and
     `jde-open-functions-exist`.
-- `ecb-compilation.el` uses the macro `defecb-autocontrol/sync-function`
-  without loading `ecb-common-browser.el`, so native-compile reports the
-  macro and `ecb-compilation-buffer-list-changed-p` as undefined. Require
-  the file that defines the macro. `ecb-compare-strings` is defined on one
+- `ecb-compilation.el` loads `ecb-common-browser.el` before using
+  `defecb-autocontrol/sync-function`. **Done** (pull request #101).
+  `ecb-compare-strings` is defined on one
   side of a version check in `ecb-util.el` and called from `ecb-string=`;
   declare it before those callers.
 - Register `ecb--semantic-tag` with `cl-deftype` (or use `semantic-tag`

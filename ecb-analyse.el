@@ -1,9 +1,12 @@
-;;; ecb-analyse.el --- ECB analysis display window
+;;; ecb-analyse.el --- ECB analysis display window -*- lexical-binding: t -*-
 
 ;;; Copyright (C) 2004 - 2005 Klaus Berndl
+;;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, analyse
 ;; Created: 2004
 
@@ -43,6 +46,9 @@
 (eval-when-compile
   ;; to avoid compiler grips
   (require 'cl-lib))
+
+;; Defined in `ecb.el', which loads this file.  The sync macro reads it.
+(defvar ecb-minor-mode)
 
 
 (defgroup ecb-analyse nil
@@ -461,6 +467,7 @@ used as window."
 (tree-buffer-defpopup-command ecb-analyse-complete/insert
   "Complete/insert at current point the selected completion/localvar."
   ;; We must highlight the tag
+  (ignore rest-arg-list)
   (let* ((data (tree-node->data node))
          (tag (nth 0 data))
          (type (tree-node->type node)))
@@ -578,6 +585,7 @@ ECB-analyse-window is not visible in current layout."
   "Display as much information as possible about current tag.
 Show the information in a shrunk split-buffer and expand out as many details
 as possible."
+  (ignore rest-arg-list)
   (let* ((data (tree-node->data node))
          (tag (car data)))
     (when (ecb--semantic-tag-p tag)
@@ -627,7 +635,7 @@ moved over it."
                     (if tag-with-pos-p
                         '(ecb-analyse-jump-to-tag "Jump to tag"))))))
 
-(defun ecb-analyse-menu-creator (tree-buffer-name node)
+(defun ecb-analyse-menu-creator (_tree-buffer-name node)
   "Creates the popup-menus for the analyse-buffer."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((nodetype (tree-node->type node)))
