@@ -1,4 +1,4 @@
-;;; tree-buffer.el --- functions for tree buffers
+;;; tree-buffer.el --- functions for tree buffers -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -777,6 +777,11 @@ the header-line of the tree-buffer.")
   (style nil :read-only t)
   (ascii-guide-face nil :read-only t))
 
+;; Read while building a tree-buffer spec, so they are defined first.
+(defconst tree-buffer-indent-with-images 3)
+(defconst tree-buffer-indent-w/o-images-before-min 3)
+(defconst tree-buffer-indent-w/o-images-after-min 2)
+
 (cl-defun tree-buffer-spec-new (&key
                               tree-indent
                               menu-creator
@@ -943,9 +948,6 @@ get the data.")
     (xbm ".xbm")))
 
 (defconst tree-buffer-expand-symbol-length 3)
-(defconst tree-buffer-indent-with-images 3)
-(defconst tree-buffer-indent-w/o-images-before-min 3)
-(defconst tree-buffer-indent-w/o-images-after-min 2)
 
 (defconst tree-buffer-tree-image-names
   '(("open"      . ((after . "[-]") (before . "[-]")))
@@ -1486,6 +1488,8 @@ nil is returned."
 (defun tree-buffer-help-echo-fn (win obj pos)
   "This function is the value of the `help-echo' property of each
 tree-node. This is only used with GNU Emacs >= 21!"
+  ;; OBJ is the buffer or string Emacs passes to a help-echo function.
+  (ignore obj)
   (let* ((window win)
          (position pos)
          (buffer (window-buffer window))
@@ -1527,15 +1531,17 @@ If always returns TEXT (if not nil then modified with FACE)."
                          text)
     text))
 
-(defun tree-buffer-insert-text (text &optional facer help-echo mouse-highlight)
+(defun tree-buffer-insert-text (text &optional facer help-echo mouse-face)
   "Insert TEXT at point and faces it with FACER. FACER can be a face then the
 text gets this face or it can be a function-symbol which is called to face the
 inserted TEXT. Such a function gets two arguments: Point where TEXT has been
-inserted and the TEXT itself"
+inserted and the TEXT itself.
+MOUSE-FACE non-nil puts the `highlight' mouse face on TEXT. It does not bind
+the Emacs option `mouse-highlight'."
   (when (stringp text)
     (let ((p (point)))
       (insert text)
-      (if mouse-highlight
+      (if mouse-face
           (put-text-property p (point) 'mouse-face 'highlight))
       (if help-echo
           (put-text-property p (point) 'help-echo
@@ -2255,6 +2261,9 @@ Example for the definition of such a popupmenu-command:
   \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))"
+  ;; The Emacs menu calls a popup command, which reads the node at point.
+  ;; NODE-COMMANDS-P is the XEmacs menu builder's argument.
+  (ignore node-commands-p)
   (when menu-items
     (tree-buffer-create-menu-emacs menu-items "dummy-name")))
 
@@ -2935,7 +2944,7 @@ AFTER-UPDATE-HOOK: A function or a list of functions (with no arguments)
 
    See Info node `(ecb)tree-buffer' for all details of using tree-buffers."
 
-  (let ((nop (function (lambda(e) (interactive "e"))))
+  (let ((nop (function (lambda (_e) (interactive "e"))))
         (a-c-h (if (functionp after-create-hook)
                    (list after-create-hook)
                  after-create-hook))
