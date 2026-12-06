@@ -1,4 +1,4 @@
-;;; ecb-create-layout.el --- creating new layouts
+;;; ecb-create-layout.el --- creating new layouts -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -50,6 +50,10 @@
 (require 'ecb-util)
 (require 'ecb-compilation)
 (require 'ecb-common-browser)
+
+;; Defined in ecb-layout.el.
+(defvar ecb-windows-width)
+(defvar ecb-windows-height)
 
 ;; XEmacs stuff
 (silentcomp-defvar vertical-divider-map)
@@ -245,7 +249,7 @@ other other frame!"
        (frame-live-p ecb-create-layout-frame)
        (equal (selected-frame) ecb-create-layout-frame)))
 
-(defun ecb-create-layout-cancel (&rest ignore)
+(defun ecb-create-layout-cancel (&rest _ignore)
   "Cancel layout-creation without saving the layout."
   (interactive)
   (when (ecb-create-layout-frame-ok)
@@ -293,7 +297,7 @@ DELETE-FRAME is not nil then the new created frame will be deleted and the
         (delete-frame ecb-create-layout-frame))))
   (setq ecb-create-layout-frame nil))
 
-(defun ecb-create-layout-save-and-quit (&rest ignore)
+(defun ecb-create-layout-save-and-quit (&rest _ignore)
   "Quit the ECB Layout creation and save the defined layout."
   (interactive)
   (when (ecb-create-layout-frame-ok)
@@ -621,7 +625,7 @@ never selects the edit-window."
   (switch-to-buffer (generate-new-buffer ecb-create-layout-buf-prefix))
   (erase-buffer)
   (unless do-not-fill
-    (dotimes (i (ecb-window-full-height))
+    (dotimes (_ (ecb-window-full-height))
       (insert
        (format "%s\n"
                (make-string (- (window-width) 1) ?\ )))))

@@ -1,4 +1,4 @@
-;;; ecb-semantic-wrapper.el -- define wrappers for all semantic funcs/vars
+;;; ecb-semantic-wrapper.el -- define wrappers for all semantic funcs/vars -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -235,7 +235,7 @@ unloaded buffer representation."
       ((fboundp 'semantic-nonterminal-static)
        (defalias 'ecb--semantic-tag-static-p 'semantic-nonterminal-static))
       (t
-       (defsubst ecb--semantic-tag-static-p (tag &optional parent)
+       (defsubst ecb--semantic-tag-static-p (_tag &optional _parent)
          nil)))
 
 (cond ((fboundp 'semantic-tag-abstract-p)
@@ -245,7 +245,7 @@ unloaded buffer representation."
       ((fboundp 'semantic-nonterminal-abstract)
        (defalias 'ecb--semantic-tag-abstract-p 'semantic-nonterminal-abstract))
       (t
-       (defsubst ecb--semantic-tag-abstract-p (tag &optional parent)
+       (defsubst ecb--semantic-tag-abstract-p (_tag &optional _parent)
          nil)))
 
 (if (fboundp 'semantic-tag-prototype-p)
@@ -271,7 +271,7 @@ unloaded buffer representation."
     (ecb--semantic-tag-get-attribute tag 'destructor)))
 
 
-(defsubst ecb--semantic-fetch-tags (&optional check-cache)
+(defsubst ecb--semantic-fetch-tags (&optional _check-cache)
     (apply 'semantic-fetch-tags nil))
 
 (if (fboundp 'semantic-fetch-available-tags)

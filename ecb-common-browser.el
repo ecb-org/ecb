@@ -1583,7 +1583,9 @@ hold in the variable `ecb-a-special-buffer-name'.
                          (and ,buffer-sync-option-symbol
                               (listp ,buffer-sync-option-symbol)
                               (not (member major-mode ,buffer-sync-option-symbol))))
-                  t)
+                  ;; FORCE is the generated argument. Reference it when there
+                  ;; is no sync option so the argument is not unused.
+                  '(or force t))
            ,(if (and buffer-name-symbol (symbolp buffer-name-symbol))
                 `(ecb-when-point-in-edit-window-ecb-windows-visible
                   (ecb-do-if-buffer-visible-in-ecb-frame (quote ,buffer-name-symbol)

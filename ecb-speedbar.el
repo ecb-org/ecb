@@ -1,4 +1,4 @@
-;;; ecb-speedbar.el --- Integration of speedbar into ECB
+;;; ecb-speedbar.el --- Integration of speedbar into ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -73,6 +73,12 @@
 (ecb-cedet-require 'speedbar)
 (require 'ecb-common-browser)
 (require 'ecb-layout)
+
+;; Defined in ecb.el and ecb-method-browser.el.
+(defvar ecb-minor-mode)
+(defvar ecb-non-semantic-methods-initial-expand)
+(defvar ecb-non-semantic-exclude-modes)
+(defvar ecb-non-semantic-parsing-function)
 
 (eval-when-compile
   ;; to avoid compiler grips
