@@ -1552,9 +1552,12 @@ This defines a non interactive function `ecb-sync-a-buffer' which
 should be used for synchronizing the special buffer the name is
 hold in the variable `ecb-a-special-buffer-name'.
 "
-  `(eval-and-compile
+  ;; Register only at load time. `eval-and-compile' would run the
+  ;; registration while byte-compiling, before the buffer-name
+  ;; variable exists. Layout setup then signals void-variable.
+  `(progn
      (ecb-register-autocontrol/sync-function (quote ,fcn) (quote ,buffer-name-symbol))
-
+     (eval-and-compile
      (defun ,fcn (&optional force)
        ,docstring
        ,(if called-interactively-p
@@ -1600,7 +1603,7 @@ hold in the variable `ecb-a-special-buffer-name'.
                                                            (current-buffer))
                  nil ;; we always return nil
                  )
-              ))))))
+              )))))))
 (put 'defecb-autocontrol/sync-function 'lisp-indent-function 4)
 
 (defecb-autocontrol/sync-function ecb-monitor-autocontrol-functions nil nil nil

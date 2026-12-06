@@ -47,6 +47,26 @@
   (let ((names (ecb-available-layouts-of-type nil)))
     (should (equal names (sort (copy-sequence names) #'string<)))))
 
+(ert-deftest ecb-layout-window-sync-skips-an-unbound-buffer-name ()
+  "Layout sync ignores a buffer-name symbol that is not bound.
+That is the state left behind by byte-compiling `ecb-examples.el':
+the sync function is registered and `ecb-examples-bufferinfo-buffer-name'
+is still void."
+  (ecb-test-with-ecb _proj
+    (let ((ecb-autocontrol/sync-fcn-register
+           '((ecb-layout-test-unbound-sync . ecb-layout-test-unbound-name)
+             (ecb-layout-test-plain-sync)))
+          (plain nil)
+          (unbound nil))
+      (cl-letf (((symbol-function 'ecb-layout-test-unbound-sync)
+                 (lambda (&optional _force) (setq unbound t)))
+                ((symbol-function 'ecb-layout-test-plain-sync)
+                 (lambda (&optional _force) (setq plain t))))
+        (ecb-layout-window-sync)
+        (should plain)
+        (should-not unbound)
+        (should-not (boundp 'ecb-layout-test-unbound-name))))))
+
 (ert-deftest ecb-layout-define-and-undefine ()
   (unwind-protect
       (progn
