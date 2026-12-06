@@ -1,4 +1,4 @@
-;;; ecb-buffertab.el --- 
+;;; ecb-buffertab.el --- -*- lexical-binding: t -*- 
 
 ;; $Id$
 
@@ -89,9 +89,10 @@
 
     (dolist(entry (ecb-compilation-get-buffers))
 
-      (add-to-list 'menu (cons (list (car entry) (car entry))
-                               'switch-to-buffer)
-                   t))
+      ;; `menu' is lexical, so `add-to-list' cannot append to it.
+      ;; Keep entries after the keymap name so the list stays a keymap.
+      (setq menu (nconc menu (list (cons (list (car entry) (car entry))
+                                         'switch-to-buffer)))))
 
     (pp menu)
     

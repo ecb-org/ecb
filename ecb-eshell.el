@@ -1,4 +1,4 @@
-;;; ecb-eshell.el --- eshell integration for the ECB.
+;;; ecb-eshell.el --- eshell integration for the ECB. -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -82,6 +82,14 @@
 (require 'ecb-util)
 (require 'ecb-compilation)
 (require 'ecb-common-browser)
+
+;; Defined in ecb.el and ecb-layout.el. A bare defvar keeps the
+;; references dynamic under lexical binding.
+(defvar ecb-minor-mode)
+(defvar ecb-frame)
+(defvar ecb-compile-window)
+(defvar ecb-compile-window-height)
+(defvar ecb-enlarged-compilation-window-max-height)
 
 (silentcomp-defvar eshell-buffer-name)
 (silentcomp-defun eshell)

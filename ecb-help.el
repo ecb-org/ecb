@@ -1,4 +1,4 @@
-;;; ecb-help.el --- online help for ECB and bug reporting
+;;; ecb-help.el --- online help for ECB and bug reporting -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -45,6 +45,11 @@
 
 (require 'ecb-layout)
 (require 'ecb-util)
+
+;; Defined in ecb-upgrade.el and ecb.el. A bare defvar keeps the
+;; references dynamic under lexical binding.
+(defvar ecb-version)
+(defvar ecb-minor-mode)
 
 ;; XEmacs and Emacs 20.X
 (silentcomp-defvar browse-url-new-window-p)

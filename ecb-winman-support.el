@@ -1,4 +1,4 @@
-;; ecb-winman-support.el - support of several window managers
+;; ecb-winman-support.el - support of several window managers -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
@@ -102,6 +102,13 @@
 
 (require 'ecb-util)
 (require 'ecb-common-browser)
+
+;; Defined in ecb-layout.el. A bare defvar keeps the references dynamic
+;; under lexical binding. The lets of
+;; `ecb-split-edit-window-after-start' must stay dynamic so
+;; activation and deactivation see that value.
+(defvar ecb-frame)
+(defvar ecb-split-edit-window-after-start)
 
 (silentcomp-defvar escreen-current-screen-number)
 

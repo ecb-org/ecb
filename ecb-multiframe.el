@@ -1,4 +1,4 @@
-;;; ecb-multiframe.el --- 
+;;; ecb-multiframe.el --- -*- lexical-binding: t -*- 
 
 ;; $Id$
 
@@ -73,6 +73,10 @@
 ;; (http://www.eff.org)
 
 ;;; Code:
+
+;; Defined in ecb-layout.el. A bare defvar keeps the reference dynamic
+;; under lexical binding.
+(defvar ecb-edit-window)
 
 ;;make certain variables frame local
 
