@@ -1,4 +1,4 @@
-;;; ecb-face.el --- all face-options of ECB
+;;; ecb-face.el --- all face-options of ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,

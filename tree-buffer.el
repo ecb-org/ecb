@@ -2410,6 +2410,9 @@ Example for the usage of this macro:
        (let ((node (if (and (called-interactively-p 'interactive) (null node))
                        (tree-buffer-get-node-at-point)
                      node)))
+         ;; REST-ARG-LIST is part of the generated signature. Bodies that
+         ;; do not read it must not warn under lexical binding.
+         (ignore rest-arg-list)
          (when node
            ,@body)))))
 

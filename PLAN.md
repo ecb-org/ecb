@@ -808,7 +808,7 @@ defined` is the same "not known to be defined" set the byte-compiler reports
 at end of data. Fixing these clears both compilers. The cookie warning for
 `~/.emacs` is the user's init file, not ECB.
 
-- Add `lexical-binding: t` to the remaining files one at a time, fixing
+- Add `lexical-binding: t` to the remaining files, fixing
   free-variable warnings as they surface. `ecb-analyse.el` is done: its
   `cl-defmethod` forms need the cookie, and the compile now only reports
   the pre-existing `ecb--semantic-tag` unknown-type warnings.
@@ -826,11 +826,18 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   only reports the pre-existing docstring-quote warnings and the
   not-known-to-be-defined warnings for `ecb-get-current-visible-ecb-buffers`
   and `ecb-path-selected-source`.
-  A current MELPA load warns for
-  `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
-  `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
-  `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
-  the cookie warn when they are loaded.
+  The eight files a MELPA load compiles are done together: `ecb-face.el`,
+  `ecb-layout.el`, `ecb-compilation.el`, `ecb-create-layout.el`,
+  `ecb-method-browser.el`, `ecb-speedbar.el`, `ecb-semantic.el`, and
+  `ecb-semantic-wrapper.el`. Free variables are declared, and arguments the
+  cookie marks unused are ignored. The compile still reports the pre-existing
+  docstring warnings, unknown types, and not-known-to-be-defined warnings
+  that belong to the `declare-function` pass.
+  The next batch is the fourteen files that warn only when loaded:
+  `ecb-autogen.el`, `ecb-buffertab.el`, `ecb-cycle.el`, `ecb-eshell.el`,
+  `ecb-examples.el`, `ecb-file-browser.el`, `ecb-help.el`, `ecb-jde.el`,
+  `ecb-layout-defs.el`, `ecb-multiframe.el`, `ecb-symboldef.el`,
+  `ecb-tod.el`, `ecb-upgrade.el`, and `ecb-winman-support.el`.
 - Remove dead guarded branches for functions that no longer exist in Emacs:
   `eieio-help-mode-augmentation-maybee` (`ecb-symboldef.el:297`),
   `find-tag-internal`, `vc-load-vc-hooks`, `tramp-file-name-path` (the

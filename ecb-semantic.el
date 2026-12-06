@@ -1,10 +1,13 @@
-;;; ecb-semantic.el -- define tag-utilities based on semantic
+;;; ecb-semantic.el -- define tag-utilities based on semantic -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2009 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2009
 

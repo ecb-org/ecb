@@ -1,4 +1,4 @@
-;;; ecb-method-browser.el --- the method-browser of Emacs
+;;; ecb-method-browser.el --- the method-browser of Emacs -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -74,6 +74,17 @@
 
 (silentcomp-defun ecb-get-tags-for-non-semantic-files)
 (silentcomp-defun ecb-create-non-semantic-tree)
+
+;; Defined later in this file or in ecb.el and ecb-upgrade.el.
+(defvar ecb-methods-user-filter-alist)
+(defvar ecb-current-post-processed-tag-table)
+(defvar ecb-debug-mode)
+(defvar ecb-version)
+(defvar ecb-minor-mode)
+(defvar ecb-method-buffer-rebuild-allowed-for-invisible-buffers)
+;; Bound around a semantic rebuild so the idle scheduler's size limit
+;; stays dynamic.
+(defvar semantic-idle-scheduler-max-buffer-size)
 
 (defvar ecb-selected-tag nil
   "The currently selected Semantic tag.")
@@ -2262,6 +2273,7 @@ used; if point does not stay on a tag then nil is returned."
                                                    tag)
   "Display only the current-type and its contents in the methods-buffer. The
 argument INVERSE is ignored here."
+  (ignore inverse)
   (let* ((curr-type-tag (or (and (ecb--semantic-tag-p tag)
                                  (with-current-buffer source-buffer
                                    (ecb-get-type-tag-of-tag tag)))
@@ -2530,6 +2542,7 @@ otherwise nil."
   "Compute a mode-line prefix for the Methods-buffer so the current filter
 applied to the displayed tags is displayed. This function is only for using by
 the option `ecb-mode-line-prefixes'."
+  (ignore buffer-name sel-dir)
   (let* ((filters (and sel-source
                        (cdr (assoc (ecb-buffer-obj (cdr sel-source))
                                    ecb-methods-user-filter-alist))))
@@ -2782,7 +2795,6 @@ partial reparse and update-mechanism."
             (taglist updated-tags)
             (tag nil)
             (at-least-one-node-updated nil)
-            (post-processed-list nil)
             (fcn-list (cdr (assoc major-mode ecb-post-process-semantic-taglist))))
         (while (and (not full-fetch-needed) taglist)
           (setq tag (car taglist))
@@ -2804,8 +2816,8 @@ partial reparse and update-mechanism."
                                        tag-ident-name
                                        tag-ident-class
                                        tag-ident-parent-name)
-            ;; first we run the post-process functions and build up
-            ;; post-processed-list which contains one element for each tag of
+            ;; first we run the post-process functions. one-tag-list then
+            ;; contains one element for each tag of
             ;; the updated tags. But be aware that the orginal tag is maybe not
             ;; contained in the list because a post-process function as somehow
             ;; modified it or added as member to a new container tag, e.g.
@@ -3831,12 +3843,12 @@ types which are parsed by imenu or etags \(see
          node
          level
          (and (not force-all)
-              (function (lambda (node current-level)
+              (function (lambda (node _current-level)
                           (or (equal norm-expand-types 'all)
                               (member (ecb-methods-node-get-semantic-type node)
                                       norm-expand-types)))))
          (and (not force-all)
-              (function (lambda (node current-level)
+              (function (lambda (node _current-level)
                           (or (equal norm-collapse-types 'all)
                               (member (ecb-methods-node-get-semantic-type node)
                                       norm-collapse-types)))))))
@@ -4260,6 +4272,7 @@ or a `major-mode' and not to add the function `ecb-tag-visit-recenter-top'
 too!
 
 Returns current point."
+  (ignore tag)
   (set-window-start
    (selected-window)
    (ecb-line-beginning-pos (- (/ (ecb-window-full-height) 2))))
@@ -4272,6 +4285,7 @@ recommended to add this function add the end of the action list for 'default
 or a `major-mode' and not to add the function `ecb-tag-visit-recenter' too!
 
 Returns current point."
+  (ignore tag)
   (set-window-start (selected-window)
                     (ecb-line-beginning-pos))
   (point))

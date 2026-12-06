@@ -1,4 +1,4 @@
-;;; ecb-layout.el --- layout for ECB
+;;; ecb-layout.el --- layout for ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -128,6 +128,24 @@
 (require 'ecb-compilation)
 (require 'ecb-create-layout)
 (require 'ecb-navigate)
+
+;; Some of these are defined later in this file. The others live in ecb.el,
+;; ecb-upgrade.el, ecb-speedbar.el, and ecb-file-browser.el. A bare defvar
+;; keeps the references dynamic under lexical binding.
+(defvar ecb-frame)
+(defvar ecb-windows-hidden-state)
+(defvar ecb-layout-temporary-dedicated-windows)
+(defvar ecb-item-in-tree-buffer-selected)
+(defvar ecb-current-maximized-ecb-buffer-name)
+(defvar ecb-cycle-ecb-buffer-state)
+(defvar ecb-layout-prevent-handle-compile-window-selection)
+(defvar ecb-version)
+(defvar ecb-minor-mode)
+(defvar ecb-speedbar-buffer-name)
+(defvar ecb-minor-mode-text)
+(defvar ecb-activated-window-configuration)
+(defvar ecb-history-buffer-name)
+(defvar ecb-directories-buffer-name)
 
 ;; Emacs
 (silentcomp-defvar scroll-bar-mode)
@@ -2606,7 +2624,7 @@ If called for other frames it works like the original version."
                      (pop-up-frames (if (ecb-ignore-pop-up-frames)
                                         nil
                                       pop-up-frames)))
-
+                 (ignore edit-win-list)
                  (if (ecb-compile-window-live-p)
                      (unwind-protect
                          (progn
@@ -2647,6 +2665,7 @@ If called for other frames it works like the original version."
   "Implements the situation of an active minibuffer, see
 `ecb-other-window-behavior'."
   (let ((nth-win (or nth-window 1)))
+    (ignore ecb-win-list)
     (if (equal (car point-loc) 'minibuf)
         (if (= nth-win 1)
             (or (if (and minibuffer-scroll-window
@@ -3984,8 +4003,7 @@ ecb-buffer-setting-function."
 ;; 1. Ecb-windows on the left side
 
 (defun ecb-delete-window-ecb-windows-left (window edit-win-list)
-  (let ((ecb-win-width-before (window-width (frame-first-window ecb-frame)))
-        (curr-edit-win-width (ecb-window-full-width window)))
+  (let ((ecb-win-width-before (window-width (frame-first-window ecb-frame))))
     (delete-window window)
     (when (/= (window-width (frame-first-window ecb-frame))
               ecb-win-width-before)
@@ -4002,6 +4020,8 @@ ecb-buffer-setting-function."
 ;; 2. Ecb-windows on the right side
 
 (defun ecb-delete-window-ecb-windows-right (window edit-win-list)
+  ;; Same argument list as the left-side deleter. This side does not use it.
+  (ignore edit-win-list)
   (delete-window window))
 
 ;; 3. Ecb-windows on the top
@@ -5357,7 +5377,6 @@ if no compile-window is visible."
                              (<= (prefix-numeric-value arg) 0)))
 ;;             (compile-window-selected-p (equal (selected-window)
 ;;                                               ecb-compile-window))
-            (max-height nil)
             (number-of-lines nil))
         ;; we must use save-excursion because otherwise this command behaves
         ;; wrong when called from program within a (save-excursion (set-buffer

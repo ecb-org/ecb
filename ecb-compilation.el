@@ -1,4 +1,4 @@
-;;; ecb-compilation.el --- code for buffers displayed in compile-window
+;;; ecb-compilation.el --- code for buffers displayed in compile-window -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
@@ -55,6 +55,13 @@
 ;; process does not see that macro unless this file loads it, and then the
 ;; function name is compiled as a variable reference.
 (require 'ecb-common-browser)
+
+;; Defined in ecb-layout.el and ecb.el.
+(defvar ecb-frame)
+(defvar ecb-menu-name)
+
+(declare-function cl-some "cl-lib" (pred &rest sequences))
+(declare-function compilation-buffer-p "compile" (buffer))
 
 (defcustom ecb-compilation-buffer-names `(("*Calculator*" . nil)
                                           ("*vc*" . nil)
