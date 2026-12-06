@@ -4,13 +4,14 @@
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Jesper Nordenberg <mayhem@home.se>
 ;;         Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
 ;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Grok:grok-4.7
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -50,6 +51,10 @@
 (silentcomp-defun comint-check-proc)
 
 (require 'ecb-util)
+;; `defecb-autocontrol/sync-function' is defined here. A fresh native-compile
+;; process does not see that macro unless this file loads it, and then the
+;; function name is compiled as a variable reference.
+(require 'ecb-common-browser)
 
 (defcustom ecb-compilation-buffer-names `(("*Calculator*" . nil)
                                           ("*vc*" . nil)

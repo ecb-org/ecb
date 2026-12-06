@@ -1,5 +1,7 @@
 ;;; ecb-compilation-test.el --- tests for ecb-compilation.el and ecb-cycle.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -198,6 +200,47 @@ lambda even though the option's docstring allows one."
             (ecb-compilation-predicates nil))
         (cl-letf (((symbol-function 'compilation-buffer-p) #'ignore))
           (should-error (ecb-cycle-through-compilation-buffers)))))))
+
+(defun ecb-compilation-test-run-in-subprocess (form)
+  "Evaluate FORM in a fresh batch Emacs with the ECB root on `load-path'.
+Return (EXIT-CODE . OUTPUT)."
+  (with-temp-buffer
+    (let ((code (call-process
+                 (concat invocation-directory invocation-name) nil t nil
+                 "-Q" "--batch"
+                 "-L" ecb-test-root-dir
+                 "--eval" (prin1-to-string form))))
+      (cons code (buffer-string)))))
+
+(ert-deftest ecb-compilation-compiles-the-sync-function-in-a-fresh-process ()
+  "A fresh compile must expand `defecb-autocontrol/sync-function'.
+Emacs 31 native-compiles this file in its own process. Without the
+macro loaded, that compile evaluates
+`ecb-compilation-buffer-list-changed-p' as a variable and `require'
+signals `void-variable'."
+  (let* ((result
+          (ecb-compilation-test-run-in-subprocess
+           `(progn
+              (let* ((src ,(expand-file-name "ecb-compilation.el"
+                                             ecb-test-root-dir))
+                     (dir (make-temp-file "ecb-compilation-compile" t))
+                     (el (expand-file-name "ecb-compilation.el" dir))
+                     (elc (expand-file-name "ecb-compilation.elc" dir)))
+                (unwind-protect
+                    (progn
+                      (copy-file src el t)
+                      (unless (byte-compile-file el)
+                        (error "byte-compile-file failed"))
+                      (load elc nil t)
+                      (unless (fboundp 'ecb-compilation-buffer-list-changed-p)
+                        (error "sync function was not defined"))
+                      (princ "DEFINED\n"))
+                  (delete-directory dir t))))))
+         (output (cdr result)))
+    (unless (zerop (car result))
+      (message "%s" output))
+    (should (zerop (car result)))
+    (should (string-match-p "DEFINED" output))))
 
 (defun ecb-mb-test-visit-if-bound (proj)
   "Visit alpha.el in the edit window (keeps the edit window on a source)."
