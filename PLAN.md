@@ -38,7 +38,7 @@ and needs a look before merging.
 ## Step 0: Unit test proposal
 
 **Status: done (2026-11-26, revalidated on Emacs 31.1 2026-11-27).** `test/`
-holds an ERT suite of 580 tests across 17 files; `make test` runs it in
+holds an ERT suite of 583 tests across 17 files; `make test` runs it in
 about 20-30 s on Emacs 30.2 and 31.1, from source or from `.elc`. 0 tests
 are marked `:expected-result :failed`. A marked test
 documents a real bug in its docstring and flips to an unexpected *pass* when
@@ -52,7 +52,7 @@ cannot regress silently.
 | `ecb-common-browser-test.el` | 41 | 0 |
 | `ecb-test.el` (activation, hooks, sync) | 27 | 0 |
 | `ecb-layout-test.el` / `ecb-layout-defs-test.el` | 59 / 10 | 0 / 0 |
-| `ecb-file-browser-test.el` | 55 | 0 |
+| `ecb-file-browser-test.el` | 58 | 0 |
 | `ecb-method-browser-test.el` | 52 | 0 |
 | `ecb-upgrade-test.el` | 47 | 0 |
 | `ecb-advice-scenario-test.el` (port of `ecb-advice-test.el`) | 4 | 0 |
@@ -770,7 +770,10 @@ Finishing this step closes the ledger from Step 0.
   `ecb-create-layout.el` (**Done.** The two `delete-frame` advices are
   named functions, enabled only while a layout is being created. Gate:
   the create-layout delete-frame tests in `test/ecb-misc-modules-test.el`.),
-  `ecb-file-browser.el`, `ecb-method-browser.el`,
+  `ecb-file-browser.el` (**Done.** The ClearCase and `vc-checkin`
+  advices are named functions on `ecb-vc-advices`. Gate: the VC-advice
+  tests in `test/ecb-file-browser-test.el`.),
+  `ecb-method-browser.el`,
   then `ecb-layout.el` last (~45 advices including `delete-window`,
   `split-window`, `display-buffer`; the riskiest).
 - `ecb-with-original-adviced-function-set` and `ecb-with-ecb-advice` must
