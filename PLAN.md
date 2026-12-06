@@ -811,8 +811,9 @@ at end of data. Fixing these clears both compilers. The cookie warning for
 - Add `lexical-binding: t` to the remaining files one at a time, fixing
   free-variable warnings as they surface. `ecb-analyse.el` is done: its
   `cl-defmethod` forms need the cookie, and the compile now only reports
-  the pre-existing `ecb--semantic-tag` unknown-type warnings. A current
-  MELPA load warns for `silentcomp.el`, `ecb-util.el`, `tree-buffer.el`,
+  the pre-existing `ecb--semantic-tag` unknown-type warnings.
+  `silentcomp.el` is done: the cookie adds no free-variable warnings.
+  A current MELPA load warns for `ecb-util.el`, `tree-buffer.el`,
   `ecb-mode-line.el`, `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
   `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
   `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
