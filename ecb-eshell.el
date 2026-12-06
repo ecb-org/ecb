@@ -4,10 +4,13 @@
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -175,11 +178,11 @@ called with an prefix arg!")
   "These functions of eshell are adviced if ehsell is active during ECB is
 active.")
 
-(defecb-advice eshell around ecb-eshell-adviced-functions
-  "Ensure that ehsell is running in the ECB-compile-window if any."
+(defun ecb-advice-eshell (orig-fun &rest args)
+  "Ensure that eshell is running in the ECB-compile-window if any."
   ;; we tell ECB to handle the eshell-buffers as compilation-buffers so they
   ;; will be displayed in the compile-window (if any). We must add this as
-  ;; regexp because ehsell can open new eshell-buffers with a name created by
+  ;; regexp because eshell can open new eshell-buffers with a name created by
   ;; generate-new-buffer-name! This approach is not completely save because if
   ;; a users changes `eshell-buffer-name' during acivated ECB we get not
   ;; informed about this and maybe we can handle the new buffer-name of eshell
@@ -194,7 +197,8 @@ active.")
   (let ((new-elem (cons (concat ".*"
                                 (regexp-quote eshell-buffer-name)
                                 ".*")
-                        t)))
+                        t))
+        (result nil))
     (if ecb-compile-window-height
         (progn
           (add-to-list 'ecb-compilation-buffer-names-internal new-elem)
@@ -206,42 +210,44 @@ active.")
       (setq ecb-compilation-buffer-names-internal
             (delete new-elem ecb-compilation-buffer-names-internal))
       (setq ecb-compilation-major-modes-internal
-            (delete 'eshell-mode ecb-compilation-major-modes-internal))))
+            (delete 'eshell-mode ecb-compilation-major-modes-internal)))
 
-  ;; maybe we have to auto toggle our compile-window if temporally hidden
-  (when (equal 'hidden (ecb-compile-window-state))
-    (ecb-layout-debug-error "eshell around-advice: comp-win will be toggled.")
-    (ecb-toggle-compile-window 1))
+    ;; maybe we have to auto toggle our compile-window if temporally hidden
+    (when (equal 'hidden (ecb-compile-window-state))
+      (ecb-layout-debug-error "eshell around-advice: comp-win will be toggled.")
+      (ecb-toggle-compile-window 1))
 
-  (ecb-activate-ecb-autocontrol-function ecb-eshell-buffer-sync-delay
-                                         'ecb-eshell-buffer-sync)
-  ;; some hooks
-  (add-hook 'eshell-post-command-hook 'ecb-eshell-recenter)
-  (add-hook 'eshell-post-command-hook 'ecb-eshell-fit-window-to-output)
-  (add-hook 'eshell-pre-command-hook 'ecb-eshell-precommand-hook)
-  (add-hook 'window-size-change-functions 'ecb-eshell-window-size-change)
+    (ecb-activate-ecb-autocontrol-function ecb-eshell-buffer-sync-delay
+                                           'ecb-eshell-buffer-sync)
+    ;; some hooks
+    (add-hook 'eshell-post-command-hook 'ecb-eshell-recenter)
+    (add-hook 'eshell-post-command-hook 'ecb-eshell-fit-window-to-output)
+    (add-hook 'eshell-pre-command-hook 'ecb-eshell-precommand-hook)
+    (add-hook 'window-size-change-functions 'ecb-eshell-window-size-change)
 
-  ;; run `eshell' --------------------------------------------
-  (ecb-eshell-save-buffer-history
-   ad-do-it)
-  ;; ---------------------------------------------------------
+    ;; run `eshell'
+    (setq result
+          (ecb-eshell-save-buffer-history
+           (apply orig-fun args)))
 
-  ;; some post processing
+    ;; add the buffer of the buffer used/created by `eshell' to
+    ;; `ecb-eshell-buffer-list'
+    (add-to-list 'ecb-eshell-buffer-list result)
 
-  ;; add the buffer of the buffer used/created by `eshell' to
-  ;; `ecb-eshell-buffer-list'
-  (add-to-list 'ecb-eshell-buffer-list ad-return-value)
+    (when ecb-eshell-enlarge-when-eshell
+      (ecb-toggle-compile-window-height 1))
 
-  (when ecb-eshell-enlarge-when-eshell
-    (ecb-toggle-compile-window-height 1))
+    ;;always recenter because if the point is at the top of the eshell buffer
+    ;;and we switch to it the user is not going to be able to type a command
+    ;;right away.
+    (ecb-eshell-recenter)
 
-  ;;always recenter because if the point is at the top of the eshell buffer
-  ;;and we switch to it the user is not going to be able to type a command
-  ;;right away.
-  (ecb-eshell-recenter)
+    ;;sync to the current buffer
+    (ecb-eshell-buffer-sync)
+    result))
 
-  ;;sync to the current buffer
-  (ecb-eshell-buffer-sync))
+(ecb-add-to-advice-set 'eshell :around 'ecb-advice-eshell
+                       'ecb-eshell-adviced-functions)
 
 
 

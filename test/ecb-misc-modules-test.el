@@ -1013,6 +1013,116 @@ signalled `void-variable'."
         (ecb-jde-update-ecb-source-paths)
         (should (equal ecb-source-path '("/a" "/b")))))))
 
+(defmacro ecb-eshell-test-with-eshell (&rest body)
+  "Run BODY with a disposable eshell bound to `esh'."
+  (declare (indent 0) (debug (body)))
+  `(let* ((eshell-dir (ecb-test-make-temp-dir "ecb-eshell"))
+          (eshell-directory-name (file-name-as-directory eshell-dir))
+          (eshell-buffer-name "*ecb-test-eshell*")
+          (eshell-history-file-name nil)
+          (eshell-last-dir-ring-file-name nil)
+          (eshell-login-script nil)
+          (eshell-rc-script nil)
+          (eshell-modules-list '(eshell-dirs eshell-hist eshell-prompt))
+          (existing (get-buffer eshell-buffer-name)))
+     (when existing
+       (let ((kill-buffer-query-functions nil))
+         (kill-buffer existing)))
+     (let ((esh (eshell)))
+       (unwind-protect
+           (progn ,@body)
+         (let ((kill-buffer-query-functions nil))
+           (when (buffer-live-p esh)
+             (kill-buffer esh)))
+         (delete-directory eshell-dir t)))))
+
+(defun ecb-eshell-test-name-elem ()
+  "The compilation-buffer entry the eshell advice registers."
+  (cons (concat ".*" (regexp-quote eshell-buffer-name) ".*") t))
+
+(ert-deftest ecb-eshell-advice-registers-the-compile-window ()
+  "Calling eshell with a compile window records the buffer and the hooks."
+  (ecb-test-with-ecb _proj
+    (ecb-test-with-compile-window
+      (let ((ecb-eshell-enlarge-when-eshell nil)
+            (ecb-eshell-buffer-sync-delay 0.5))
+        (ecb-eshell-test-with-eshell
+          (should (buffer-live-p esh))
+          (should (eq (window-buffer ecb-compile-window) esh))
+          (should (memq esh ecb-eshell-buffer-list))
+          (should (member (ecb-eshell-test-name-elem)
+                          ecb-compilation-buffer-names-internal))
+          (should (memq 'eshell-mode ecb-compilation-major-modes-internal))
+          ;; eshell makes these hooks buffer-local. The advice adds to the
+          ;; global value before `eshell' runs.
+          (should (memq 'ecb-eshell-recenter
+                        (default-value 'eshell-post-command-hook)))
+          (should (memq 'ecb-eshell-fit-window-to-output
+                        (default-value 'eshell-post-command-hook)))
+          (should (memq 'ecb-eshell-precommand-hook
+                        (default-value 'eshell-pre-command-hook)))
+          (should (memq 'ecb-eshell-window-size-change window-size-change-functions))
+          (should (assq 'ecb-eshell-buffer-sync ecb-idle-timer-alist)))))))
+
+(ert-deftest ecb-eshell-advice-drops-registration-without-a-compile-window ()
+  (ecb-test-with-ecb _proj
+    (let ((ecb-compile-window-height nil)
+          (ecb-eshell-enlarge-when-eshell nil)
+          (eshell-buffer-name "*ecb-test-eshell*"))
+      (add-to-list 'ecb-compilation-buffer-names-internal
+                   (ecb-eshell-test-name-elem))
+      (add-to-list 'ecb-compilation-major-modes-internal 'eshell-mode)
+      (ecb-eshell-test-with-eshell
+        (should-not (member (ecb-eshell-test-name-elem)
+                            ecb-compilation-buffer-names-internal))
+        (should-not (memq 'eshell-mode ecb-compilation-major-modes-internal))))))
+
+(defun ecb-eshell-test-record-height (&rest args)
+  "Record calls the eshell advice makes to the compile-window height command."
+  (push args ecb-eshell-test-height-args))
+
+(defvar ecb-eshell-test-height-args nil)
+
+(ert-deftest ecb-eshell-advice-shows-and-can-enlarge-the-compile-window ()
+  (ecb-test-with-ecb _proj
+    (ecb-test-with-compile-window
+      (ecb-toggle-compile-window -1)
+      (should (eq (ecb-compile-window-state) 'hidden))
+      (advice-add 'ecb-toggle-compile-window-height :before
+                  #'ecb-eshell-test-record-height)
+      (unwind-protect
+          (progn
+            (setq ecb-eshell-test-height-args nil)
+            (let ((ecb-eshell-enlarge-when-eshell nil))
+              (ecb-eshell-test-with-eshell
+                (should (eq (ecb-compile-window-state) 'visible))
+                (should (eq (window-buffer ecb-compile-window) esh))
+                ;; Displaying the buffer can shrink the compile window.
+                ;; The advice itself asks to enlarge only when the option is set.
+                (should-not (member '(1) ecb-eshell-test-height-args))))
+            (setq ecb-eshell-test-height-args nil)
+            (let ((ecb-eshell-enlarge-when-eshell t))
+              (ecb-eshell-test-with-eshell
+                (should (member '(1) ecb-eshell-test-height-args)))))
+        (advice-remove 'ecb-toggle-compile-window-height
+                       #'ecb-eshell-test-record-height)))))
+
+(ert-deftest ecb-eshell-without-integration-does-not-record-the-buffer ()
+  (ecb-test-with-ecb _proj
+    (ecb-eshell-deactivate-integration)
+    (unwind-protect
+        (let ((ecb-eshell-buffer-list nil))
+          (ecb-eshell-test-with-eshell
+            (should (buffer-live-p esh))
+            (should-not (memq esh ecb-eshell-buffer-list))
+            (should-not (memq 'ecb-eshell-recenter
+                              (default-value 'eshell-post-command-hook)))
+            (should-not (memq 'ecb-eshell-precommand-hook
+                              (default-value 'eshell-pre-command-hook)))
+            (should-not (memq 'ecb-eshell-window-size-change
+                              window-size-change-functions))))
+      (ecb-eshell-activate-integration))))
+
 (ert-deftest ecb-eshell-integration-enables-and-disables-advices ()
   (should (assq 'ecb-eshell-adviced-functions ecb-adviced-function-sets))
   (ecb-eshell-activate-integration)
