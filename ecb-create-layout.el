@@ -1,8 +1,9 @@
 ;;; ecb-create-layout.el --- creating new layouts
 
-;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
+;; Copyright (C) 2000 - 2015 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
+;;                           Ryan Ware,
 ;;                           Free Software Foundation, Inc.
 ;; Copyright (C) 2026 Ryan Ware
 
