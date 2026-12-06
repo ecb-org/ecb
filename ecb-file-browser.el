@@ -4050,17 +4050,38 @@ Directory- and sources nodes are handled appropriately."
         (tree-buffer-update node))
     (ecb-source-item-clicked node ecb-button edit-window-nr shift-mode meta-mode)))
 
+(defun ecb-directory-is-home-or-root-p (path)
+  "Return non-nil if PATH is the home directory or the filesystem root."
+  (when (stringp path)
+    (let ((dir (directory-file-name (expand-file-name path))))
+      (or (member dir '("" "/"))
+          (equal dir (directory-file-name (expand-file-name "~")))))))
+
 (defun ecb-expand-directory-nodes (level)
   "Set the expand level of the nodes in the ECB-directories-buffer.
 For argument LEVEL see `ecb-expand-methods-nodes'.
 
 Be aware that for deep structured paths and a lot of source-paths this command
-can last a long time - depending of machine- and disk-performance."
+can last a long time - depending of machine- and disk-performance. Expanding
+the home directory or the filesystem root asks for confirmation, because that
+walk can take minutes."
   (interactive "nLevel: ")
   (ecb-exec-in-window ecb-directories-buffer-name
-    (dolist (node (tree-node->children (tree-buffer-get-root)))
-      (tree-buffer-expand-node node level))
-    (tree-buffer-update))
+    (let* ((nodes (tree-node->children (tree-buffer-get-root)))
+           (wide (cl-remove-if-not
+                  (lambda (node)
+                    (ecb-directory-is-home-or-root-p (tree-node->data node)))
+                  nodes)))
+      (when (or (null wide)
+                (and (not noninteractive)
+                     (ecb-confirm
+                      (format "Expanding %s can take a long time. Proceed? "
+                              (mapconcat (lambda (node)
+                                           (tree-node->data node))
+                                         wide ", ")))))
+        (dolist (node nodes)
+          (tree-buffer-expand-node node level))
+        (tree-buffer-update))))
   (ecb-basic-buffer-sync 'force))
 
 

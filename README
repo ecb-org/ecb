@@ -102,8 +102,7 @@ these optional installation steps:
 
      This byte compiles ECB. You can safely ignore all messages if there are
      any. (You can also bytecompile ECB from the command-line either by using
-     the `Makefile' or by using the batch-file `make.bat'; just read the
-     comments in that file you choose.)
+     the `Makefile'.)
 
   8. Installing the Info-help of ECB
 

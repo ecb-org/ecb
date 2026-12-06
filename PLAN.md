@@ -842,8 +842,7 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   lexical variable. The compile still reports the pre-existing docstring
   warnings, the `ecb-eshell-save-buffer-history` macro-order warning, and
   the not-known-to-be-defined warnings that belong to the `declare-function`
-  pass. `html/ecb-html.el` and `html/html-helper.el` are outside the package
-  and still have no cookie.
+  pass. The old `html/` site, which had no cookie, is deleted in Step 6.
 - Remove dead guarded branches for functions that no longer exist in Emacs.
   **Done.** The calls and the compiler stubs are gone:
   `eieio-help-mode-augmentation-maybee`, `find-tag-internal`,
@@ -889,32 +888,32 @@ at end of data. Fixing these clears both compilers. The cookie warning for
 - Docstrings the byte compiler warns about. **Done** for the root
   libraries. A naked `'symbol` is now `` `symbol' ``, and a naked `'(`
   is `\='(`. Lines wider than 80 columns in those docstrings are
-  wrapped. `ecb2/` still has its own docstring warnings.
+  wrapped.
 - Flip CI to treat byte-compiler and native-compiler warnings as errors.
   `test/ecb-compile-warnings-test.el` already runs both compiles:
   `ecb-byte-compile` of the root libraries (`make ecb`), and
-  `byte-recompile-directory` of the MELPA set (root `*.el` plus
-  `ecb2/`). `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
-  fails on any error or warning and is `:expected-result :failed`
-  until Step 6 removes `ecb2/`. The root libraries no longer warn
-  about free variables, unused arguments, or a macro used before it
-  is defined.
-  Remove the marker when that test passes.
+  `byte-recompile-directory` of the root `*.el' files. `ecb2/' is
+  removed. `ecb-compiles-run` must pass. `ecb-compiles-report-no-warnings`
+  fails on any error or warning, and its expected-failure marker is
+  removed.
 
 ## Step 6: Repo hygiene
 
 - Delete `make.bat` (hardcoded to Emacs 22.3 and self-described as unusable),
   `ecb2/` (unfinished `jn-*` rewrite), and the obsolete `html/` site;
-  update `TODO` / `TODO.org`. `ecb-advice-test.el` was deleted in Step 4.
+  update `TODO`. `TODO.org` is not in the tree. `ecb-advice-test.el` was
+  deleted in Step 4. **Done.**
 - `ecb-multiframe.el` is removed. It was an unfinished 2003 experiment.
   `ecb.el` did not load it. A manual `require` replaced
   `ecb-deactivate-internal` for the whole session with a version that
   only cleared `ecb-minor-mode`. ECB reads buffer-name variables, not
   the frame parameters that file stored.
 - `ecb-show-help`: point the user at `make online-help` instead of a bare
-  "does not exist" error.
+  "does not exist" error. **Done.**
 - `ecb-expand-directory-nodes`: warn (or require confirmation) when the root
   is `~` or `/`; it ran for over two minutes on a home directory.
+  **Done.** Expanding either of those asks first. A batch Emacs skips
+  the walk instead of asking.
 
 ---
 
@@ -924,7 +923,8 @@ ECB is on MELPA today only because a maintainer added a recipe for it
 (`recipes/ecb`, `:fetcher github :repo "ecb-org/ecb"`,
 `:files ("*.el" "ecb-images" "ecb2" "ecb.texi")`). It would not pass the
 current submission checklist in `CONTRIBUTING.org`, and the recipe itself
-ships the unfinished `ecb2/` directory. This step makes ECB pass every item
+still names the `ecb2/` directory this tree no longer contains. This step
+makes ECB pass every item
 as if it were a new submission, so the listing rests on merit and MELPA
 stable gets a real release.
 
@@ -942,7 +942,7 @@ Checked against the repo on 2026-11-27; status of each MELPA requirement:
 | Faces must not `:inherit` and also override attributes | `ecb-face.el` has 13 `:inherit` uses | Audit; split into pure-inherit faces, or drop the overrides |
 | Prefer `#'` for function references | Mixed | Mechanical pass with `package-lint`/`elisp-lint` guidance; do it per file in Step 5 |
 | No README/ChangeLog in the package | Recipe already excludes them | Keep; `ecb.texi` is fine (info files are the allowed exception) |
-| Recipe `:files` minimal | Includes `ecb2/` (unfinished rewrite) and would pick up `ecb-examples.el`. `ecb-advice-test.el` was removed in Step 4 | After Step 6 removes `ecb2/`, open a MELPA PR updating the recipe to `("*.el" "ecb-images" "ecb.texi")` minus examples, and confirm the texi still builds to info in the sandbox |
+| Recipe `:files` minimal | The published recipe still names `ecb2/`, which this tree no longer contains, and it would pick up `ecb-examples.el`. `ecb-advice-test.el` was removed in Step 4 | Open a MELPA PR updating the recipe to `("*.el" "ecb-images" "ecb.texi")` minus examples, and confirm the texi still builds to info in the sandbox |
 | Tagged release for MELPA stable (`version-to-list`-compatible tag) | `v2.52` exists; nothing since | Tag `v2.53` when Steps 2-3 are merged (bug-fix release), then follow with tags per step |
 | Official repository, active maintainer, 1 month public history | Satisfied; recipe should point at the canonical repo, not a fork | Confirm the `:repo` in the recipe is the repo you consider canonical; fix in the same recipe PR if not |
 | AI policy: human first reviewer, `Assisted-by:` lines | `test/` files have the line; no shipped file has AI-generated code yet | Enforced per PR (see the policy note at the top). MELPA's stance on AI-generated *packages* is under review; disclosure and first-reviewer-is-human apply to every AI-assisted change, whatever its size |

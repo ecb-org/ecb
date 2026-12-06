@@ -266,6 +266,38 @@ string."
                    '(" |  [+] docs" " |  [+] empty" " `- [+] src")))
     (should (equal (substring-no-properties ecb-path-selected-directory) proj))))
 
+(ert-deftest ecb-expand-directory-nodes-skips-home-and-root-without-confirmation ()
+  "Home and the filesystem root are not expanded unless the user agrees.
+A batch Emacs does not ask, and does not walk those trees."
+  (should (ecb-directory-is-home-or-root-p "/"))
+  (should (ecb-directory-is-home-or-root-p (expand-file-name "~")))
+  (should-not (ecb-directory-is-home-or-root-p temporary-file-directory))
+  (ecb-test-with-ecb _proj
+    (let ((asked (cons nil nil))
+          (expanded (cons nil nil)))
+      (cl-letf (((symbol-function 'tree-buffer-expand-node)
+                 (lambda (&rest _) (setcar expanded t)))
+                ((symbol-function 'tree-buffer-update) #'ignore)
+                ((symbol-function 'ecb-basic-buffer-sync) #'ignore)
+                ((symbol-function 'yes-or-no-p)
+                 (lambda (_) (setcar asked t) nil)))
+        (with-current-buffer ecb-directories-buffer-name
+          (setf (tree-node->children (tree-buffer-get-root))
+                (list (tree-node-new "root" 0 "/" t))))
+        (let ((noninteractive nil))
+          (ecb-expand-directory-nodes 1)
+          (should (car asked))
+          (should-not (car expanded)))
+        (setcar asked nil)
+        (setcar expanded nil)
+        (with-current-buffer ecb-directories-buffer-name
+          (setf (tree-node->children (tree-buffer-get-root))
+                (list (tree-node-new "home" 0 (expand-file-name "~") t))))
+        (let ((noninteractive t))
+          (ecb-expand-directory-nodes 1)
+          (should-not (car asked))
+          (should-not (car expanded)))))))
+
 (ert-deftest ecb-expand-directory-nodes-and-emptyness-markers ()
   (ecb-test-with-ecb proj
     (ecb-expand-directory-nodes 1)

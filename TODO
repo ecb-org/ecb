@@ -1,8 +1,10 @@
-- decide if ecb should use lexical binding
+- lexical binding: done for the package files. `ecb-common-browser.el`
+  stays dynamically bound on purpose.
 
-- a lot of warning must be solved
+- byte-compiler warnings in the root libraries: done. `ecb2/' is removed.
 
 - remove some obsolete functions or macros like defadvice
+  (`ecb-ad-with-originals` in `ecb-compatibility.el`, issue #41)
 
 - check if semantic and cedet wrapper functions are necessary
 

@@ -215,7 +215,9 @@ Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
 (ert-deftest ecb-help-info-handles-missing-file ()
   (let ((called nil))
     (cl-letf (((symbol-function 'info) (lambda (file) (setq called file))))
-      (should-error (ecb-info "/no/such/ecb.info"))
+      (let ((err (should-error (ecb-info "/no/such/ecb.info"))))
+        (should (string-match-p "make online-help"
+                                (error-message-string err))))
       (should (null (ecb-info "/no/such/ecb.info" t)))
       (should (null called))
       (should (ecb-info (expand-file-name "ecb-util.el" ecb-test-root-dir)))
