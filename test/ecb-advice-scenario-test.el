@@ -1,7 +1,10 @@
 ;;; ecb-advice-scenario-test.el --- ERT port of the original advice-backbone test -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
+;; Assisted-by: Grok:grok-4.7
 
 ;;; Commentary:
 ;;
@@ -24,38 +27,55 @@
 (defun ecb-advice-port-defun-1 ()
   (ecb-test-record 'original-1))
 
-(defecb-advice ecb-advice-port-defun-1 around ecb-advice-port-test-set
-  "An advice"
+;; The around advice does not call the original.  That is what the old
+;; body did: it recorded the event and never ran `ad-do-it'.
+(defun ecb-advice-port-around-1 (orig &rest args)
+  (ignore orig args)
   (ecb-test-record 'around-1))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-1 :around
+                       'ecb-advice-port-around-1
+                       'ecb-advice-port-test-set)
 
 (defun ecb-advice-port-defun-2 ()
   (ecb-test-record 'original-2))
 
-(defecb-advice ecb-advice-port-defun-2 before ecb-advice-port-test-set
-  "An advice"
+(defun ecb-advice-port-before-2 (&rest _args)
   (ecb-test-record 'before-2))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-2 :before
+                       'ecb-advice-port-before-2
+                       'ecb-advice-port-test-set)
 
-(defecb-advice ecb-advice-port-defun-2 after ecb-advice-port-test-set
-  "An advice"
+(defun ecb-advice-port-after-2 (&rest _args)
   (ecb-test-record 'after-2))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-2 :after
+                       'ecb-advice-port-after-2
+                       'ecb-advice-port-test-set)
 
 (defun ecb-advice-port-defun-3 ()
   (ecb-test-record 'original-3))
 
-(defecb-advice ecb-advice-port-defun-3 around ecb-always-disabled-advices
-  "An always disabled advice"
+(defun ecb-advice-port-around-3 (orig &rest args)
+  (ignore orig args)
   (ecb-test-record 'around-3))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-3 :around
+                       'ecb-advice-port-around-3
+                       'ecb-always-disabled-advices)
 
-(defecb-advice ecb-advice-port-defun-3 after ecb-always-disabled-advices
-  "An always disabled advice"
+(defun ecb-advice-port-after-3 (&rest _args)
   (ecb-test-record 'after-3))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-3 :after
+                       'ecb-advice-port-after-3
+                       'ecb-always-disabled-advices)
 
 (defun ecb-advice-port-defun-4 ()
   (ecb-test-record 'original-4))
 
-(defecb-advice ecb-advice-port-defun-4 around ecb-always-disabled-advices
-  "An always disabled advice"
+(defun ecb-advice-port-around-4 (orig &rest args)
+  (ignore orig args)
   (ecb-test-record 'around-4))
+(ecb-add-to-advice-set 'ecb-advice-port-defun-4 :around
+                       'ecb-advice-port-around-4
+                       'ecb-always-disabled-advices)
 
 (defun ecb-advice-port-run-scenario ()
   "Run the scenario of the original `ecb-test-with-original-advice-set'.

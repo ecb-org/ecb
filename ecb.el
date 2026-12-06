@@ -1602,7 +1602,6 @@ exist."
                                   "defecb-stealthy"
                                   "defecb-tree-buffer-creator"
                                   "defecb-window-dedicator-to-ecb-buffer"
-                                  "defecb-advice"
                                   "defecb-autocontrol/sync-function"
                                   "defecb-tree-buffer-callback"
                                   ))

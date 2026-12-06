@@ -8,11 +8,10 @@
 
 ;;; Commentary:
 ;;
-;; The advice-set machinery (legacy `defecb-advice' and the new
-;; `ecb-add-to-advice-set'), the ECB buffer registry, source objects,
-;; `ecb-fix-filename' and friends.  The advice tests are the gate for the
-;; defadvice -> advice-add migration: both entry formats must keep working
-;; side by side until every advice is converted.
+;; The advice-set machinery (`ecb-add-to-advice-set'), the ECB buffer
+;; registry, source objects, `ecb-fix-filename' and friends.  Every advice
+;; is a named function.  `ecb-enable-ecb-advice' only accepts an
+;; `ecb-add-to-advice-set' entry.
 
 ;;; Code:
 
@@ -52,14 +51,13 @@
   "Advice-set whose permanence is decided by a predicate."
   'ecb-cb-test-permanent-pred)
 
-;; Legacy style advice (defadvice based).
-(defecb-advice ecb-cb-test-orig-1 around ecb-cb-test-set
-  "Doubles the result."
-  (ecb-test-record 'legacy-around (ad-get-arg 0))
-  ad-do-it
-  (setq ad-return-value (* ad-return-value 10)))
+(defun ecb-cb-test-around-1 (orig &rest args)
+  (ecb-test-record 'around-1 (car args))
+  (* (apply orig args) 10))
+(ecb-add-to-advice-set 'ecb-cb-test-orig-1 :around 'ecb-cb-test-around-1
+                       'ecb-cb-test-set)
 
-;; New style advice (advice-add based).
+;; Advice on the other test sets.
 (defun ecb-cb-test-new-before (&rest args)
   (ecb-test-record 'new-before (car args)))
 (ecb-add-to-advice-set 'ecb-cb-test-orig-2 :before 'ecb-cb-test-new-before 'ecb-cb-test-set)
@@ -73,17 +71,23 @@
   (ecb-test-record 'new-after (car args)))
 (ecb-add-to-advice-set 'ecb-cb-test-orig-3 :after 'ecb-cb-test-new-after 'ecb-cb-test-pred-set)
 
-;; An always-disabled advice for `ecb-with-ecb-advice'.
-(defecb-advice ecb-cb-test-orig-2 around ecb-always-disabled-advices
-  "Only on demand."
-  (ecb-test-record 'always-disabled-around (ad-get-arg 0))
-  (setq ad-return-value 'on-demand))
+;; Always-disabled advices for `ecb-with-ecb-advice'.  The around advice
+;; does not call the original, matching the old body that never ran
+;; `ad-do-it'.  The after advice is a second class on the same function;
+;; the on-demand lookup selects by keyword.
+(defun ecb-cb-test-always-disabled-around (orig &rest args)
+  (ignore orig)
+  (ecb-test-record 'always-disabled-around (car args))
+  'on-demand)
+(ecb-add-to-advice-set 'ecb-cb-test-orig-2 :around
+                       'ecb-cb-test-always-disabled-around
+                       'ecb-always-disabled-advices)
 
-;; A second legacy class on the same function. The on-demand lookup must
-;; skip this dotted pair while enabling `around'.
-(defecb-advice ecb-cb-test-orig-2 after ecb-always-disabled-advices
-  "Only on demand."
-  (ecb-test-record 'always-disabled-after (ad-get-arg 0)))
+(defun ecb-cb-test-always-disabled-after (&rest args)
+  (ecb-test-record 'always-disabled-after (car args)))
+(ecb-add-to-advice-set 'ecb-cb-test-orig-2 :after
+                       'ecb-cb-test-always-disabled-after
+                       'ecb-always-disabled-advices)
 
 (defun ecb-cb-test-orig-4 (x) x)
 (defun ecb-cb-test-new-around-disabled (orig-fun &rest args)
@@ -99,8 +103,10 @@
   (ecb-disable-advices 'ecb-cb-test-set t)
   (ecb-disable-advices 'ecb-cb-test-permanent-set t)
   (ecb-disable-advices 'ecb-cb-test-pred-set t)
-  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2 'around -1)
-  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2 'after -1))
+  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2
+                         '(:around ecb-cb-test-always-disabled-around) -1)
+  (ecb-enable-ecb-advice 'ecb-cb-test-orig-2
+                         '(:after ecb-cb-test-always-disabled-after) -1))
 
 ;;; ----------------------------------------------------------------------
 ;;; Advice machinery: registration
@@ -115,10 +121,9 @@
   (should-not (assq 'ecb-cb-test-set ecb-adviced-permanent-function-sets)))
 
 (ert-deftest ecb-advice-entries-have-expected-formats ()
-  ;; legacy: (FN . CLASS); new: (FN :CLASS ADVICE-FN)
-  (should (member '(ecb-cb-test-orig-1 . around) ecb-cb-test-set))
+  (should (member '(ecb-cb-test-orig-1 :around ecb-cb-test-around-1) ecb-cb-test-set))
   (should (member '(ecb-cb-test-orig-2 :before ecb-cb-test-new-before) ecb-cb-test-set))
-  (should (member '(ecb-cb-test-orig-1 . around) ecb-adviced-functions))
+  (should (member '(ecb-cb-test-orig-1 :around ecb-cb-test-around-1) ecb-adviced-functions))
   (should (member '(ecb-cb-test-orig-2 :before ecb-cb-test-new-before) ecb-adviced-functions)))
 
 (ert-deftest ecb-add-to-advice-set-rejects-unknown-set ()
@@ -156,15 +161,12 @@ Regression test: the class check used to run after the entry was pushed."
       (setq ecb-cb-test-set before
             ecb-adviced-functions before-all))))
 
-(ert-deftest ecb-defecb-advice-rejects-unknown-set-and-class ()
-  (let ((before (copy-sequence ecb-cb-test-set))
-        (before-all (copy-sequence ecb-adviced-functions)))
-    (unwind-protect
-        (progn
-          (should-error (eval '(defecb-advice car around ecb-cb-no-such-set "d" ad-do-it) t))
-          (should-error (eval '(defecb-advice car sideways ecb-cb-test-set "d" ad-do-it) t)))
-      (setq ecb-cb-test-set before
-            ecb-adviced-functions before-all))))
+(ert-deftest ecb-enable-ecb-advice-rejects-a-bare-class ()
+  "A bare advice class is not an `ecb-add-to-advice-set' entry.
+`defecb-advice' used to register `(FN . CLASS)' and enable it through
+`ad-enable-advice'. That path is gone."
+  (should-not (fboundp 'defecb-advice))
+  (should-error (ecb-enable-ecb-advice 'ecb-cb-test-orig-1 'around 1)))
 
 ;;; ----------------------------------------------------------------------
 ;;; Advice machinery: enabling / disabling
@@ -177,21 +179,20 @@ Regression test: the class check used to run after the entry was pushed."
   (should (equal (ecb-test-with-call-log (should (= (ecb-cb-test-orig-2 2) 3)))
                  '((orig-2 2)))))
 
-(ert-deftest ecb-enable-advices-enables-legacy-and-new-entries ()
+(ert-deftest ecb-enable-advices-enables-around-and-before ()
   (ecb-cb-test-reset-advices)
   (unwind-protect
       (progn
         (ecb-enable-advices 'ecb-cb-test-set)
-        ;; legacy around advice is active
         (should (equal (ecb-test-with-call-log (should (= (ecb-cb-test-orig-1 2) 40)))
-                       '((legacy-around 2) (orig-1 2))))
-        ;; new before advice is active
+                       '((around-1 2) (orig-1 2))))
         (should (equal (ecb-test-with-call-log (should (= (ecb-cb-test-orig-2 2) 3)))
                        '((new-before 2) (orig-2 2))))
+        (should (advice-member-p 'ecb-cb-test-around-1 'ecb-cb-test-orig-1))
         (should (advice-member-p 'ecb-cb-test-new-before 'ecb-cb-test-orig-2)))
     (ecb-cb-test-reset-advices)))
 
-(ert-deftest ecb-disable-advices-disables-legacy-and-new-entries ()
+(ert-deftest ecb-disable-advices-disables-around-and-before ()
   (ecb-cb-test-reset-advices)
   (ecb-enable-advices 'ecb-cb-test-set)
   (ecb-disable-advices 'ecb-cb-test-set)
