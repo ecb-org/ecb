@@ -821,8 +821,13 @@ at end of data. Fixing these clears both compilers. The cookie warning for
   builder reads them, and the highlight argument of `tree-buffer-insert-text`
   no longer shadows the Emacs option `mouse-highlight`. The compile now only
   reports the pre-existing docstring warnings.
+  `ecb-mode-line.el` is done: `ecb-path-selected-directory`,
+  `ecb-path-selected-source`, and `ecb-frame` are declared. The compile now
+  only reports the pre-existing docstring-quote warnings and the
+  not-known-to-be-defined warnings for `ecb-get-current-visible-ecb-buffers`
+  and `ecb-path-selected-source`.
   A current MELPA load warns for
-  `ecb-mode-line.el`, `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
+  `ecb-face.el`, `ecb-layout.el`, `ecb-compilation.el`,
   `ecb-create-layout.el`, `ecb-method-browser.el`, `ecb-speedbar.el`,
   `ecb-semantic.el`, and `ecb-semantic-wrapper.el`. The other files without
   the cookie warn when they are loaded.

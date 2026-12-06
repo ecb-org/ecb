@@ -1,13 +1,16 @@
-;;; ecb-mode-line.el --- mode-line for ECB
+;;; ecb-mode-line.el --- mode-line for ECB -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,
 ;;                           Kevin A. Burton,
 ;;                           Free Software Foundation, Inc.
+;; Copyright (C) 2026 Ryan Ware
 
 ;; Author: Klaus Berndl <klaus.berndl@sdm.de>
 ;;         Kevin A. Burton <burton@openprivacy.org>
-;; Maintainer: Klaus Berndl <klaus.berndl@sdm.de>
+;;         Ryan Ware <ware@opensourceware.me>
+;; Maintainer: Ryan Ware <ware@opensourceware.me>
+;; Assisted-by: Grok:grok-4.7
 ;; Keywords: browser, code, programming, tools
 ;; Created: 2001
 
@@ -42,6 +45,12 @@
 
 (require 'ecb-util)
 (require 'ecb-face)
+
+;; Defined in ecb-common-browser.el and ecb-layout.el. A bare defvar keeps
+;; the references dynamic under lexical binding.
+(defvar ecb-path-selected-directory)
+(defvar ecb-path-selected-source)
+(defvar ecb-frame)
 
 (silentcomp-defun force-mode-line-update)
 (silentcomp-defun propertize)
