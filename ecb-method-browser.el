@@ -4736,7 +4736,7 @@ moved over it."
 (defecb-advice-set ecb-methods-browser-advices
   "Adviced functions needed by the methods-browser of ECB.")
 
-(defecb-advice make-indirect-buffer after ecb-methods-browser-advices
+(defun ecb-advice-make-indirect-buffer (&rest args)
   "Clears the semantic topleven-cache for the newly created indirect-buffer.
 
 This is only done when the argument CLONE is not nil. But in this case it must
@@ -4744,11 +4744,14 @@ be ensured that the new clone gets its own tags and do not share it with its
 base-buffer. This is achieved by clearing the toplevel cache of semantic.
 
 Returns always the newly created indirect buffer."
-  (when (ad-get-arg 2)
-    (with-current-buffer ad-return-value
+  (when (nth 2 args)
+    (with-current-buffer (nth 1 args)
       (message "ECB: semantic cache for indirect buffer %s cleared!" (current-buffer))
-      (ecb--semantic-clear-toplevel-cache)))
-  ad-return-value)
+      (ecb--semantic-clear-toplevel-cache))))
+
+(ecb-add-to-advice-set 'make-indirect-buffer :after
+                       'ecb-advice-make-indirect-buffer
+                       'ecb-methods-browser-advices)
 
 
 (ecb-disable-advices 'ecb-methods-browser-advices t)

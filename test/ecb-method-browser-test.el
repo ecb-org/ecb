@@ -629,5 +629,42 @@
     (ecb-undo-maximize-ecb-buffer)
     (should (> (length (ecb-test-visible-ecb-buffers)) 1))))
 
+;;; ----------------------------------------------------------------------
+;;; Indirect-buffer advice
+;;; ----------------------------------------------------------------------
+
+(ert-deftest ecb-methods-indirect-buffer-advice-follows-activation ()
+  (should-not (advice-member-p #'ecb-advice-make-indirect-buffer
+                               'make-indirect-buffer))
+  (ecb-test-with-ecb _proj
+    (should (advice-member-p #'ecb-advice-make-indirect-buffer
+                             'make-indirect-buffer)))
+  (should-not (advice-member-p #'ecb-advice-make-indirect-buffer
+                               'make-indirect-buffer)))
+
+(ert-deftest ecb-methods-indirect-buffer-advice-clears-cache-only-for-clones ()
+  (let ((cleared nil)
+        (base (generate-new-buffer "ecb-mb-indirect-base")))
+    (unwind-protect
+        (progn
+          (ecb-enable-advices 'ecb-methods-browser-advices)
+          (cl-letf (((symbol-function 'ecb--semantic-clear-toplevel-cache)
+                     (lambda () (push (current-buffer) cleared))))
+            (let ((plain (make-indirect-buffer base "ecb-mb-plain" nil)))
+              (unwind-protect
+                  (progn
+                    (should (buffer-live-p plain))
+                    (should (eq plain (get-buffer "ecb-mb-plain")))
+                    (should-not cleared))
+                (when (buffer-live-p plain) (kill-buffer plain))))
+            (let ((clone (make-indirect-buffer base "ecb-mb-clone" t)))
+              (unwind-protect
+                  (progn
+                    (should (buffer-live-p clone))
+                    (should (equal cleared (list clone))))
+                (when (buffer-live-p clone) (kill-buffer clone))))))
+      (ecb-disable-advices 'ecb-methods-browser-advices t)
+      (when (buffer-live-p base) (kill-buffer base)))))
+
 (provide 'ecb-method-browser-test)
 ;;; ecb-method-browser-test.el ends here
