@@ -2117,7 +2117,7 @@ Each display-able key (e.g. all keys normally bound to `self-insert-command')
 is appended to the current search-pattern. The tree-buffer tries to jump to
 the current search-pattern. If no match is found then nothing is done. Some
 special keys:
-- [backspace] and [delete]: Delete the last character from the search-pattern.
+- [backspace], [delete], and DEL (character 127): Delete the last character from the search-pattern.
 - [home]: Delete the complete search-pattern
 - [end]: Expand either to a complete node if current search-pattern is
          already unique or expands to the greatest common prefix of the nodes.
@@ -2135,8 +2135,10 @@ mentioned above!"
     (let ((last-comm (tree-buffer-event-to-key last-command-event))
           (full-search-regexp nil))
       (cl-case last-comm
-        ((delete backspace)
-         ;; reduce by one from the end
+        ((?\d delete backspace)
+         ;; ?\d is the DEL a terminal Backspace sends.  [delete] and
+         ;; [backspace] are the graphical keys.  All three remove one
+         ;; character from the end of the search pattern.
          (setq tree-buffer-incr-searchpattern
                (substring tree-buffer-incr-searchpattern
                           0
@@ -3078,6 +3080,10 @@ AFTER-UPDATE-HOOK: A function or a list of functions (with no arguments)
                                  'tree-buffer-incremental-node-search
                                  tree-buffer-key-map
                                  global-map)
+      ;; [delete] and [backspace] are the graphical keys.  A terminal
+      ;; Backspace sends DEL, character 127, which is not those symbols.
+      (define-key tree-buffer-key-map (kbd "DEL")
+        'tree-buffer-incremental-node-search)
       (define-key tree-buffer-key-map [delete]
         'tree-buffer-incremental-node-search)
       (define-key tree-buffer-key-map [backspace]

@@ -641,6 +641,26 @@ data `(1 POSITION)'."
       (tree-buffer-incremental-node-search))
     (should (string= tree-buffer-incr-searchpattern ""))))
 
+(ert-deftest tree-buffer-terminal-del-removes-last-search-char ()
+  "Terminal DEL removes the last incremental-search character.
+Issue #34: a terminal Backspace sends character 127.  That key is
+bound to the search command and shortens the pattern, as the
+graphical `backspace' and `delete' keys do.
+https://github.com/ecb-org/ecb/issues/34"
+  (tree-buffer-test-with-buffer buf
+    (goto-char (point-min))
+    (let ((last-command-event ?C))
+      (tree-buffer-incremental-node-search))
+    (should (eq (lookup-key tree-buffer-key-map (kbd "DEL"))
+                #'tree-buffer-incremental-node-search))
+    (should (eq (lookup-key tree-buffer-key-map [backspace])
+                #'tree-buffer-incremental-node-search))
+    (should (eq (lookup-key tree-buffer-key-map [delete])
+                #'tree-buffer-incremental-node-search))
+    (let ((last-command-event ?\d))
+      (tree-buffer-incremental-node-search))
+    (should (string= tree-buffer-incr-searchpattern ""))))
+
 (ert-deftest tree-buffer-tab-pressed-toggles-expansion ()
   (tree-buffer-test-with-buffer buf
     (goto-char (point-min))

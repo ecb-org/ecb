@@ -964,19 +964,20 @@ activates ECB from a locally built package.
 ## Step 8: Validate open bug reports
 
 GitHub issues that predate the suite. None of them has a ledger test, so
-none of them is scheduled in Steps 2 or 3. For each issue, first write a
-test that reproduces the report on Emacs 29, 30 and 31. If the test passes,
-close the issue. If it fails, mark it `:expected-result :failed` with the
-report in the docstring and fix it in a follow-up that removes the marker.
-One issue per PR. Do not fix a report that has no test.
+none of them is scheduled in Steps 2 or 3. For each issue, write a
+test that reproduces the report on Emacs 29, 30 and 31, and fix it in
+that same PR. One issue per PR. Do not fix a report that has no test.
+If the test already passes, the report is already fixed; keep the test
+and close the issue.
 
 1. **Activation with a numeric bookmark** (#53). With the bookmark list
    open on a bookmark whose name is a number, `ecb-activate` signals
    `args-out-of-range`.
-2. **Incremental search in a terminal** (#34). In the methods window, a
-   failed incremental search leaves the tree unable to expand.
-   `tree-buffer-incremental-node-search` binds `[delete]` and
-   `(delete backspace)`; a terminal sends `DEL`.
+2. **Incremental search in a terminal** (#34). **Done.** A terminal
+   Backspace sends character 127. The search command treats that
+   character like `backspace` and `delete`, and the keymap binds `DEL`
+   along with `[delete]` and `[backspace]`.
+   `tree-buffer-terminal-del-removes-last-search-char`.
 3. **`delete-window` recurses** (#33). `C-x 0` on a window ECB did not
    create blows the stack. Distinct from the Step 4 migration of the
    `delete-window` advice.
@@ -1043,6 +1044,6 @@ choose to build it, or a decline.
 - Step 7: the metadata/COPYING PR is an evening; the rest is gated on
   Step 5. The MELPA recipe PR itself is small but expect a review cycle of
   a week or more.
-- Step 8: ten issues, one PR each for the reproducing test. A fix follows
-  only when that test fails.
+- Step 8: ten issues, one PR each. Each PR contains the reproducing test
+  and the fix.
 - Step 9: five replies. No code unless a reply turns into a new step.
