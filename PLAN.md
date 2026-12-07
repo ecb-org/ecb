@@ -1013,38 +1013,94 @@ comment for taking so long.
    Completion help was displayed in the minibuffer window, so the
    candidate was never inserted. It is shown in the edit window
    instead. `ecb-minibuffer-completion-inserts-the-candidate`.
-10. **Read-only prompt for a new file** (#9). After activation, visiting a
-    new file in a directory that does not exist prompts "File is read-only
-    on disk. Make buffer read-only, too?"
+10. **Read-only prompt for a new file** (#9). **Closed.** On Emacs
+    31.1, visiting a new file in a directory that does not exist leaves
+    the buffer writable, with or without ECB. Emacs prints "Use M-x
+    make-directory RET RET to create the directory and its parents".
+    The old read-only prompt is not in Emacs 29.4, 30.1, or 31.1. The
+    issue is closed as no longer relevant, with a request to reopen it
+    on Emacs 29.1 or later.
 
-## Step 9: Answer open requests
+## Step 9: Remaining open issues
 
-Not scheduled implementation. Each item ends with a reply on the issue:
-the existing mechanism and where it is documented, a new plan step if we
-choose to build it, or a decline.
+Step 8 is done. These are the issues still open, in this order: bug
+reports, then requests that also describe bugs, then questions, feature
+requests, and cleanup. A bug report gets a reproducing test and the
+fix in the same pull request, under the same rule as Step 8. A request
+ends with a reply: the existing mechanism and where it is documented, a
+new plan step if we choose to build it, or a decline. Comment on an
+issue when closing it. If it was opened more than a year earlier,
+apologize in that comment.
 
-1. **C++17 parsing** (#39). `override` and raw-string literals are not
-   handled. Decide whether ECB will track newer C++ in its semantic grammar
-   or tell users to rely on imenu or an external parser.
-2. **Exuberant Ctags** (#36). The question is how to make
-   `ecb-non-semantic-parsing-function` consume ctags output. Step 3 only
-   corrects that option's docstring (it says the value is a function; the
-   code requires a symbol). Answer the issue once that docstring matches
-   the code, or document a ctags function if one is supported.
-3. **Helm in the compile window** (#35). Adding `"*helm\\.*"` to
+### Bug reports
+
+1. **`pop-up-frames`** (#8). **Closed.** On Emacs 31.1,
+   `switch-to-buffer-other-window` after activation stays on the same
+   frame, with or without ECB. `ns-pop-up-frames` does not affect that
+   command. When `pop-up-frames` is non-nil, ECB requests a new frame
+   unless `ecb-ignore-pop-up-frames` suppresses it for a compile
+   window. The issue is closed as no longer relevant, with a request
+   to reopen it on Emacs 29.1 or later.
+2. **`ecb-activate-hook` replaced outside Customize** (#21).
+   **Closed.** The `add-hook` in `ecb-eshell.el` that overwrote a
+   customized hook is commented out. On Emacs 31.1 a hook set with
+   `custom-set-variables` before ECB loads is unchanged after load
+   and runs at activation. The issue is closed as no longer relevant,
+   with a request to reopen it on Emacs 29.1 or later.
+3. **Info-help directory missing** (#30). **Done.** README section 8
+   and the same section of `ecb.texi` say `make online-help` builds
+   `info-help` from `ecb.texi`. `ecb-show-help` reads that file.
+   `make install-help` stays optional. The generated Info files stay
+   gitignored. `ecb-help-docs-say-info-manual-is-built`.
+4. **Obsolete `ad-with-originals` warning** (#41). Startup warned that
+   `ad-with-originals` is obsolete as of Emacs 27.1. Call sites now use
+   `ecb-ad-with-originals`, which still calls `ad-get-orig-definition`.
+   Confirm whether Emacs 29, 30, and 31 still warn at activation, and
+   remove the obsolete call if they do.
+
+### Requests that also describe bugs
+
+5. **ECB in another frame** (#27). The request is an ECB frame that
+   stays attached to the edit frame, the way speedbar can. The same
+   report says opening neotree or speedbar erases the edit window, and
+   that the minibuffer in an ECB window either deletes the edit window
+   or stays open. Reproduce those two failures first. Answer the
+   separate-frame request after that.
+6. **Helm in the compile window** (#35). Adding `"*helm\\.*"` to
    `ecb-compilation-buffer-names` has no effect. The reporter wants a
    `helm-display-function` that uses the compile window. Step 2 item 5
    fixes `ecb-compilation-predicates`, which is a different option. Find
    out which option actually selects the window, and either fix the match
    or document the function to use.
-4. **`pop-up-frames`** (#8). The report says the window advices ignore
-   `pop-up-frames`. `ecb-ignore-pop-up-frames` is the control (default
-   `compile-window`). Confirm the option does what the report asks and
-   point the issue at it, or fix it if it does not. Step 0 already calls
-   for a test of that option's matrix.
-5. **Magit** (#4). No integration exists. Decide whether Magit status and
+
+### Questions, feature requests, and cleanup
+
+7. **Magit** (#4). No integration exists. Decide whether Magit status and
    diff buffers should be treated as compile buffers, edit buffers, or
    left alone.
+8. **Exuberant Ctags** (#36). The question is how to make
+   `ecb-non-semantic-parsing-function` consume ctags output. Step 3 only
+   corrects that option's docstring (it says the value is a function; the
+   code requires a symbol). Answer the issue once that docstring matches
+   the code, or document a ctags function if one is supported.
+9. **C++17 parsing** (#39). `override` and raw-string literals are not
+   handled. Decide whether ECB will track newer C++ in its semantic grammar
+   or tell users to rely on imenu or an external parser.
+10. **MELPA checklist** (#48). This is the unfinished part of Step 7.
+    The license, metadata, lexical-binding cookies, and a warning-free
+    byte-compile are merged. Still open: the published recipe names
+    `ecb2/` and would package `ecb-examples.el`, `v2.53` is not tagged,
+    `make sandbox INSTALL=ecb` has not been run, and the leftover
+    `package-lint` and `checkdoc` findings in Step 7 stay.
+11. **TODO comments** (#106). The three comments named in the issue are
+    still in `ecb.el` and `ecb-navigate.el`. Klaus Berndl's TODO comments
+    are still throughout the Lisp files. Remove a comment when the work
+    it names is done. Leave a comment that still names real work.
+12. **XEmacs comments** (#107). XEmacs comments remain in the Lisp files
+    and `ecb.texi`. Dead XEmacs code was removed in Step 5, including
+    the mode-line maps and the image-click branch. Remove a comment that
+    only describes XEmacs behavior Emacs 29 no longer has. Leave a
+    comment that still explains a branch the code takes.
 
 ## Sizing
 
@@ -1058,6 +1114,8 @@ choose to build it, or a decline.
 - Step 7: the metadata/COPYING PR is an evening; the rest is gated on
   Step 5. The MELPA recipe PR itself is small but expect a review cycle of
   a week or more.
-- Step 8: ten issues, one PR each. Each PR contains the reproducing test
-  and the fix.
-- Step 9: five replies. No code unless a reply turns into a new step.
+- Step 8: done. Ten reports. The ones that still failed were fixed.
+  The ones that did not reproduce were closed.
+- Step 9: twelve open issues. Bug reports first, one pull request each.
+  Requests end in a reply. No code for a request unless the reply turns
+  into a new step.
