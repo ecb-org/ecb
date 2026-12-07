@@ -85,13 +85,15 @@
 
 (defun ecb-eshell-directory-remote-p (directory)
   "Return non-nil if DIRECTORY is a remote file name.
-Load TRAMP before calling `file-remote-p'. On Emacs 29 and 30
-that call recurses through `tramp-cache' when TRAMP is not yet
-fully loaded.
+Bind `default-directory' to a local directory before loading
+TRAMP. Otherwise `require' looks up files such as `time-stamp'
+relative to DIRECTORY, and Emacs 29 and 30 recurse through
+`tramp-cache'.
 DIRECTORY is an argument."
   (and (stringp directory)
-       (require 'tramp nil t)
-       (file-remote-p directory)))
+       (let ((default-directory temporary-file-directory))
+         (require 'tramp nil t)
+         (file-remote-p directory))))
 
 ;; Defined in ecb.el and ecb-layout.el. A bare defvar keeps the
 ;; references dynamic under lexical binding.
