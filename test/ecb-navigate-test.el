@@ -1,5 +1,7 @@
 ;;; ecb-navigate-test.el --- tests for ecb-navigate.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -313,6 +315,19 @@ Regression test: the call passed the removed `:tag' initarg."
       ;; only the sentinel is before it -> stays put
       (ecb-nav-goto-previous)
       (should (looking-at "(defmacro alpha-with")))))
+
+(ert-deftest ecb-finished-leo-todo-comments-are-gone ()
+  "Finished notes named in issue #106 are not left in the sources.
+The error object exists, and history items are built with keywords.
+The notes that asked for that work are gone. Klaus Berndl's notes
+that still name work stay.
+https://github.com/ecb-org/ecb/issues/106"
+  (dolist (spec '(("ecb.el" "TODO : leo insert error object variable")
+                  ("ecb-navigate.el" "TODO : tec-leo remove tag-name")
+                  ("ecb-navigate.el" "TODO : tec-leo remove buffer name")))
+    (with-temp-buffer
+      (insert-file-contents (expand-file-name (car spec) ecb-test-root-dir))
+      (should-not (search-forward (cadr spec) nil t)))))
 
 (provide 'ecb-navigate-test)
 ;;; ecb-navigate-test.el ends here

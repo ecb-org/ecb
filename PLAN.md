@@ -1092,10 +1092,11 @@ apologize in that comment.
     `ecb2/` and would package `ecb-examples.el`, `v2.53` is not tagged,
     `make sandbox INSTALL=ecb` has not been run, and the leftover
     `package-lint` and `checkdoc` findings in Step 7 stay.
-11. **TODO comments** (#106). The three comments named in the issue are
-    still in `ecb.el` and `ecb-navigate.el`. Klaus Berndl's TODO comments
-    are still throughout the Lisp files. Remove a comment when the work
-    it names is done. Leave a comment that still names real work.
+11. **TODO comments** (#106). **Done.** The three finished notes
+    named in the issue are removed: the error-object variable exists,
+    and the history constructors already use keyword arguments. Klaus
+    Berndl's notes that still name work stay.
+    `ecb-finished-leo-todo-comments-are-gone`.
 12. **XEmacs comments** (#107). XEmacs comments remain in the Lisp files
     and `ecb.texi`. Dead XEmacs code was removed in Step 5, including
     the mode-line maps and the image-click branch. Remove a comment that
