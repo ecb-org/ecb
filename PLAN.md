@@ -1005,10 +1005,10 @@ comment for taking so long.
    `ecb-eshell-buffer-sync` does not `cd` when either directory is
    remote, so a TRAMP path does not open a connection. A local
    directory change still syncs. `ecb-eshell-sync-skips-a-remote-directory`.
-8. **Compile window stays enlarged** (#13). After
-   `ecb-compile-window-temporally-enlarge`, moving point from the compile
-   window to an edit window does not always shrink it. The Step 2
-   compile-window items do not cover this.
+8. **Compile window stays enlarged** (#13). **Done.** With
+   `after-selection` or `both`, leaving the compile window for an
+   edit window shrinks it even when `display-buffer' suppressed the
+   selection handler. `ecb-compile-window-shrinks-when-leaving-for-edit-window`.
 9. **Minibuffer completion after activation** (#10). Once ECB is active,
    completion in the minibuffer does not insert the selected candidate.
    Reported against Emacs 25; reproduce on 29 and newer before treating it

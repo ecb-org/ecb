@@ -2316,19 +2316,24 @@ can use these variables."
 some special tasks:
 - handling of `ecb-compile-window-temporally-enlarge'
 - handling of `ecb-maximize-ecb-window-after-selection'"
-  (if ecb-layout-prevent-handle-compile-window-selection
-      (setq ecb-layout-prevent-handle-compile-window-selection nil)
+  ;; `display-buffer' sets the prevent flag so this command does not
+  ;; enlarge again after it has already sized the compile window. Leaving
+  ;; the window still has to shrink it. Otherwise that one skipped
+  ;; command is the leave, and later commands no longer see the window
+  ;; as previously selected. Issue #13.
+  (let ((prevent ecb-layout-prevent-handle-compile-window-selection))
+    (setq ecb-layout-prevent-handle-compile-window-selection nil)
     (when (and ecb-minor-mode
                (equal (selected-frame) ecb-frame)
                (member ecb-compile-window-temporally-enlarge
                        '(after-selection both))
                (ecb-compile-window-live-p)
                (= (minibuffer-depth) 0))
-      (cond ((and (ecb-point-in-compile-window)
+      (cond ((and (not prevent)
+                  (ecb-point-in-compile-window)
                   (not ecb-compile-window-was-selected-before-command))
              (ecb-layout-debug-error "ecb-layout-post-command-hook: enlarge")
-             (ecb-toggle-compile-window-height 1)
-             )
+             (ecb-toggle-compile-window-height 1))
             ((and ecb-compile-window-was-selected-before-command
                   (not (ecb-point-in-compile-window)))
              (ecb-layout-debug-error "ecb-layout-post-command-hook: shrink")

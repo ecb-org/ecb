@@ -375,6 +375,32 @@ edit window, and that advice hid the compile window."
       (ecb-goto-window-edit1)
       (should-not (ecb-point-in-compile-window)))))
 
+(ert-deftest ecb-compile-window-shrinks-when-leaving-for-edit-window ()
+  "Leaving an enlarged compile window for an edit window shrinks it.
+Issue #13: `display-buffer' sets
+`ecb-layout-prevent-handle-compile-window-selection' after showing
+a compilation buffer when enlargement is `after-selection' or
+`both'. The next command used to clear that flag and skip the
+shrink. If that command was the leave, the window stayed large.
+https://github.com/ecb-org/ecb/issues/13"
+  (ecb-test-with-ecb _proj
+    (ecb-test-with-compile-window
+      (dolist (option '(after-selection both))
+        (let ((ecb-compile-window-temporally-enlarge option))
+          (ecb-goto-window-compilation)
+          (ecb-toggle-compile-window-height 1)
+          (let ((large (window-total-height ecb-compile-window)))
+            (setq ecb-layout-prevent-handle-compile-window-selection t)
+            (ecb-layout-pre-command-hook)
+            (ecb-goto-window-edit1)
+            (ecb-layout-post-command-hook)
+            (should (< (window-total-height ecb-compile-window) large))
+            (should-not ecb-layout-prevent-handle-compile-window-selection)
+            ;; A later command must not be what finally shrinks it.
+            (ecb-layout-pre-command-hook)
+            (ecb-layout-post-command-hook)
+            (should (< (window-total-height ecb-compile-window) large))))))))
+
 (ert-deftest ecb-toggle-compile-window-height-enlarges-and-shrinks ()
   (ecb-test-with-ecb _proj
     (ecb-test-with-compile-window
