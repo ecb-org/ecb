@@ -233,7 +233,8 @@ winring.el!"
 
 (defun ecb-advice-winring-set-name (&rest args)
   "Store frame if name is equal with `ecb-winman-winring-name' and activate
-ECB if we set the name `ecb-winman-winring-name'."
+ECB if we set the name `ecb-winman-winring-name'.
+ARGS is an argument."
   ;; Because this is an after advice of winring-name-of-current returns here
   ;; already the new name! The optional second argument is the frame.
   (when (ecb-string= (winring-name-of-current) ecb-winman-winring-name)

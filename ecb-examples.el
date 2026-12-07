@@ -369,7 +369,8 @@ contains two buttons \[prior] and \[next] and mouse-2 calls
   "Perform the right action for the mouse-click.
 If the user clicks onto \[prior] the buffer in the edit-window is scrolled up,
 if clicks onto \[next] the buffer in the edit-window is scrolled down.
-Otherwise nothing will be done."
+Otherwise nothing will be done.
+E is an argument."
   (interactive "e")
   (mouse-set-point e)
   (let ((line (ecb-buffer-substring (ecb-line-beginning-pos) (ecb-line-end-pos))))

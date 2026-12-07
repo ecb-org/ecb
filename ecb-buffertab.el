@@ -80,7 +80,8 @@
     (popup-menu menu)))
 
 (defun ecb-buffertab-make-menu(name)
-  "Make a menu for use on the buffertab."
+  "Make a menu for use on the buffertab.
+NAME is an argument."
 
   (let((menu (list 'keymap name)))
 

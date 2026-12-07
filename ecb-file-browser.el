@@ -1402,7 +1402,8 @@ beginning of this option."
 ;; accessors for the FILES-AND-SUBDIRS-cache
 
 (defun ecb-files-and-subdirs-cache-add (dir cached-value)
-  "Add the files and subdirs of DIR to the cache."
+  "Add the files and subdirs of DIR to the cache.
+CACHED-VALUE is an argument."
   (ecb-multicache-put-value 'ecb-filename-cache dir 'FILES-AND-SUBDIRS
                              cached-value))
 
@@ -1430,7 +1431,8 @@ intended for end-users of ECB."
 ;; accessors for the EMPTY-DIR-P-cache
 
 (defun ecb-directory-empty-cache-add (dir cached-value)
-  "Add information if DIR is empty or not to the cache."
+  "Add information if DIR is empty or not to the cache.
+CACHED-VALUE is an argument."
   (ecb-multicache-put-value 'ecb-filename-cache dir 'EMPTY-DIR-P
                              cached-value))
 
@@ -1614,7 +1616,8 @@ ECB."
 
 (defun ecb-host-accessible-cache-get (host valid-time)
   "Get the accessible-p value from the HOST-ACCESSIBLE-cache. If the cache
-entry is older then VALID-TIME \(in seconds) then it is discarded."
+entry is older then VALID-TIME \(in seconds) then it is discarded.
+HOST is an argument."
   (let ((value (ecb-multicache-get-value 'ecb-filename-cache host
                                          'HOST-ACCESSIBLE)))
     (if (or (null value)
@@ -1912,7 +1915,8 @@ related threshold."
 
 (defun ecb-files-from-cvsignore (dir)
   "Return an expanded list of filenames which are excluded by the .cvsignore
-file in current directory."
+file in current directory.
+DIR is an argument."
   (let ((cvsignore-content (ecb-file-content-as-string
                             (ecb-expand-file-name ".cvsignore" dir)))
         (files nil))
@@ -2109,7 +2113,10 @@ directory has its own filtered sources-buffer."
 (defun ecb-sources-filter-modeline-prefix (buffer-name sel-dir sel-source)
   "Compute a mode-line prefix for the Sources-buffer so the current filter
 applied to the sources is displayed. This function is only for using by
-the option `ecb-mode-line-prefixes'."
+the option `ecb-mode-line-prefixes'.
+BUFFER-NAME is an argument.
+SEL-DIR is an argument.
+SEL-SOURCE is an argument."
   (ignore buffer-name sel-source)
   (let ((filtered-cache-elem (ecb-sources-cache-get-filtered sel-dir)))
     (if (null filtered-cache-elem)
@@ -2121,7 +2128,8 @@ the option `ecb-mode-line-prefixes'."
 `ecb-path-selected-directory' and display only the filtered files in the
 Sources-buffer. If FILTER-REGEXP is nil then any applied filter is removed and
 all files are displayed. Returns t if the filter has been applied otherwise
-nil. Returns `window-not-visible' if the ECB-sources-buffer is not visible."
+nil. Returns `window-not-visible' if the ECB-sources-buffer is not visible.
+FILTER-DISPLAY is an argument."
   (prog1
       (ecb-exec-in-window ecb-sources-buffer-name
         (if (or (null filter-regexp) (= (length filter-regexp) 0))
@@ -2342,7 +2350,8 @@ then nothing is done unless first optional argument FORCE is not nil."
 
 
 (defun ecb-get-source-name (filename)
-  "Returns the source name of a file."
+  "Returns the source name of a file.
+FILENAME is an argument."
   (let ((f (ecb-file-name-nondirectory filename)))
     (if ecb-show-source-file-extension
         f
@@ -2783,7 +2792,10 @@ Returns t if the current history filter has been applied otherwise nil."
 (defun ecb-history-filter-modeline-prefix (buffer-name sel-dir sel-source)
   "Compute a mode-line prefix for the History-buffer so the current filter
 applied to the history-entries is displayed. This function is only for using
-by the option `ecb-mode-line-prefixes'."
+by the option `ecb-mode-line-prefixes'.
+BUFFER-NAME is an argument.
+SEL-DIR is an argument.
+SEL-SOURCE is an argument."
   (ignore buffer-name sel-dir sel-source)
   (and (cdr ecb-history-filter)
        (format "[Filter: %s]" (cdr ecb-history-filter))))
@@ -3442,7 +3454,8 @@ and `unlocked-changes'."
 (defun ecb-advice-clearcase-sync-from-disk (&rest args)
   "Ensures that the ECB-cache is reset and the entry for the currently
 checked-in/out or added file is cleared. Does nothing if the function
-`ecb-vc-dir-managed-by-CC' is not contained in `ecb-vc-supported-backends'!"
+`ecb-vc-dir-managed-by-CC' is not contained in `ecb-vc-supported-backends'!
+ARGS is an argument."
   (when (assoc 'ecb-vc-dir-managed-by-CC ecb-vc-supported-backends)
     (ecb-vc-cache-remove (ecb-fix-filename (car args)))
     (ecb-vc-reset-vc-stealthy-checks)))
@@ -3756,7 +3769,8 @@ checked-in file.")
 
 (defun ecb-advice-vc-checkin (&rest args)
   "Simply stores the filename of the checked-in file in `ecb-checkedin-file'
-so it is available in the `vc-checkin-hook'."
+so it is available in the `vc-checkin-hook'.
+ARGS is an argument."
   (ignore-errors
     (setq ecb-checkedin-file (ecb-fix-filename (car args)))))
 
@@ -3822,7 +3836,8 @@ performing a `tree-buffer-update' for this buffer."
 
 (defun ecb-tree-node-add-files
   (node path files type include-extension old-children &optional not-expandable)
-  "For every file in FILES add a child-node to NODE."
+  "For every file in FILES add a child-node to NODE.
+PATH is an argument."
   (let* ((no-vc-state-display
           ;; no vc-state-display when the type of FILES means subdirs in
           ;; the directories-buffer
@@ -3873,7 +3888,10 @@ is created."
     (tree-node-new name type data not-expandable nil shrink-name)))
 
 (defun ecb-add-source-path (&optional dir alias no-prompt-for-future-session)
-  "Add a directory to the `ecb-source-path'."
+  "Add a directory to the `ecb-source-path'.
+DIR is an argument.
+ALIAS is an argument.
+NO-PROMPT-FOR-FUTURE-SESSION is an argument."
   (interactive)
   ;; we must manually cut a filename because we must not add filenames to
   ;; `ecb-source-path'!
@@ -3931,7 +3949,8 @@ is created."
   (ecb-sources-cache-remove dir))
 
 (defun ecb-directory-update-speedbar (dir)
-  "Update the integrated speedbar if necessary."
+  "Update the integrated speedbar if necessary.
+DIR is an argument."
   (and (ecb-speedbar-active-p)
        ;; depending on the value of `ecb-directory-update-speedbar' we have to
        ;; check if it is senseful to update the speedbar.
@@ -4087,7 +4106,8 @@ walk can take minutes."
 
 
 (defun ecb-get-file-info-text (file)
-  "Return a file-info string for a file in the ECB sources buffer"
+  "Return a file-info string for a file in the ECB sources buffer
+FILE is an argument."
   (let ((attrs (ecb-file-attributes file)))
     (format "%s %8s %4d %10d %s %s"
 	    (nth 8 attrs)
@@ -4367,7 +4387,9 @@ edit-windows. Otherwise return nil."
 
 
 (defun ecb-directories-menu-creator (tree-buffer-name node)
-  "Creates the popup-menus for the directories-buffer."
+  "Creates the popup-menus for the directories-buffer.
+TREE-BUFFER-NAME is an argument.
+NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((dyn-user-extension
          (and (functionp ecb-directories-menu-user-extension-function)
@@ -4494,7 +4516,9 @@ edit-windows. Otherwise return nil."
 `ecb-directories-menu-title-creator'.")
 
 (defun ecb-sources-menu-creator (tree-buffer-name node)
-  "Creates the popup-menus for the sources-buffer."
+  "Creates the popup-menus for the sources-buffer.
+TREE-BUFFER-NAME is an argument.
+NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((dyn-user-extension
          (and (functionp ecb-sources-menu-user-extension-function)
@@ -4524,7 +4548,8 @@ edit-windows. Otherwise return nil."
 
 (defun ecb-history-filter-by-ext (ext-str)
   "Filter history entries by extension. Returns t if the filter has been
-applied otherwise nil."
+applied otherwise nil.
+EXT-STR is an argument."
   (if (= (length ext-str) 0)
       (setq ecb-history-filter
             (cons `(lambda (buffername filename)
@@ -4686,7 +4711,9 @@ So you get a better overlooking. There are three choices:
 `ecb-directories-menu-title-creator'.")
 
 (defun ecb-history-menu-creator (tree-buffer-name node)
-  "Creates the popup-menus for the history-buffer."
+  "Creates the popup-menus for the history-buffer.
+TREE-BUFFER-NAME is an argument.
+NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((dyn-user-extension
          (and (functionp ecb-history-menu-user-extension-function)

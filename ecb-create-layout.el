@@ -218,7 +218,8 @@ Enabled by `ecb-create-new-layout'. The before advice is removed by
 
 (defun ecb-advice-delete-frame-before-create-layout (&rest args)
   "Ensure calling `ecb-create-layout-cancel' during deleting the
-layout-creation frame. Does nothing for any other other frame!"
+layout-creation frame. Does nothing for any other other frame!
+ARGS is an argument."
   (let ((frame (or (car args) (selected-frame))))
     (when (ecb-string= (ecb-frame-parameter frame 'name)
                        ecb-create-layout-frame-name)
@@ -437,7 +438,8 @@ DELETE-FRAME is not nil then the new created frame will be deleted and the
 
 
 (defun ecb-create-layout-set-buffer-to-type (&optional type)
-  "Give current ECB-buffer a type."
+  "Give current ECB-buffer a type.
+TYPE is an argument."
   (interactive)
   (when (ecb-create-layout-frame-ok)
     ;; adding the old buffer type to the available-list

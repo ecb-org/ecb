@@ -273,7 +273,8 @@ contains a text-property `help-echo'."
 displays BUFFER-NAME and is only displayed if the option
 `ecb-mode-line-display-window-number' is not nil and if NO-WIN-NR is nil. See
 this option for a description of the window-number. WIN-NR will be displayed
-as \"W-<number>\"."
+as \"W-<number>\".
+FRAME is an argument."
   (when (get-buffer-window buffer-name frame)
     (let ((shown-prefix (if (stringp prefix)
                             (concat " " prefix (if (stringp text) ": " ""))
@@ -307,7 +308,9 @@ as \"W-<number>\"."
 
 
 (defun ecb-mode-line-update-buffer (buffer-name new-mode-line-format)
-  "Update the given buffer...."
+  "Update the given buffer....
+BUFFER-NAME is an argument.
+NEW-MODE-LINE-FORMAT is an argument."
   (if (ecb-buffer-obj buffer-name)
       (with-current-buffer buffer-name
         (setq mode-line-format new-mode-line-format)

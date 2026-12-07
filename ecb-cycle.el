@@ -127,7 +127,9 @@ Afterwards always the compile-window of ECB is selected."
   
 
 (defun ecb-cycle-set-compilation-buffer(index compilation-buffers)
-  "Set the buffer in the compilation window."
+  "Set the buffer in the compilation window.
+INDEX is an argument.
+COMPILATION-BUFFERS is an argument."
 
   (let ((buffer-name (car (nth index compilation-buffers))))
     (switch-to-buffer buffer-name)))

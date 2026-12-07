@@ -225,7 +225,9 @@ in exactly this sequence."
 
 
 (defun ecb-filter (seq pred)
-  "Filter out those elements of SEQUENCE for which PREDICATE returns nil."
+  "Filter out those elements of SEQUENCE for which PREDICATE returns nil.
+SEQ is an argument.
+PRED is an argument."
   (let ((res))
     (dolist (elem seq)
       (if (if pred (funcall pred elem) elem)
@@ -234,7 +236,10 @@ in exactly this sequence."
 
 (defun ecb-some (cl-pred cl-seq &rest cl-rest)
   "Return true if PREDICATE is true of any element of SEQ or SEQs.
-If so, return the true (non-nil) value returned by PREDICATE."
+If so, return the true (non-nil) value returned by PREDICATE.
+CL-PRED is an argument.
+CL-SEQ is an argument.
+CL-REST is an argument."
   (if (or cl-rest (nlistp cl-seq))
       ;; `map' is not a GNU Emacs function. `cl-some' covers a vector
       ;; and more than one sequence, which the list loop below does not.
@@ -379,7 +384,10 @@ copy of CL-SEQ with removed duplicates is returned."
 Comparison is done with `equal' unless CL-TEST-FCN is not nil: In
 this case TEST-FCN will be used to compare CL-ITEM with the elements
 of CL-SEQ.
-Return the 0-based index of the matching item, or nil if not found."
+Return the 0-based index of the matching item, or nil if not found.
+CL-START is an argument.
+CL-END is an argument.
+CL-FROM-END is an argument."
   (let ((cl-test (or cl-test-fcn 'equal)))
     (or cl-start (setq cl-start 0))
     (if (listp cl-seq)
@@ -428,7 +436,8 @@ Return the 0-based index of the matching item, or nil if not found."
 
 (defun ecb-set-elt (seq n val)
   "Set VAL as new N-th element of SEQ. SEQ can be any sequence. SEQ will be
-changed because this is desctructive function. SEQ is returned."
+changed because this is desctructive function. SEQ is returned.
+N is an argument."
   (if (listp seq)
       (setcar (nthcdr n seq) val)
     (aset seq n val))
@@ -436,7 +445,8 @@ changed because this is desctructive function. SEQ is returned."
 
 (defun ecb-remove-elt (seq n)
   "Remove N-th element from SEQ. SEQ can be any sequence. SEQ will be
-changed because this is desctructive function. SEQ is returned."
+changed because this is desctructive function. SEQ is returned.
+N is an argument."
   (delq 'ecb-util-remove-marker (ecb-set-elt seq n 'ecb-util-remove-marker)))
 
 (defun ecb-replace-first-occurence (seq old-elem new-elem)
@@ -496,7 +506,8 @@ If START or END is negative, it counts from the end."
 
 (defun ecb-concatenate (type &rest seqs)
   "Concatenate, into a sequence of type TYPE, the argument SEQUENCES.
-TYPE can be `string', `vector' or `list'."
+TYPE can be `string', `vector' or `list'.
+SEQS is an argument."
   (cl-case type
     (vector (apply 'vconcat seqs))
     (string (apply 'concat seqs))
@@ -808,7 +819,8 @@ So apply `assoc' and `cdr' to the result of this function.to get the value of
 a certain subcache.
 
 This function is useful when the values of more than one subcache for a key are
-needed at the same time, i.e. with one cache-lookup."
+needed at the same time, i.e. with one cache-lookup.
+KEY is an argument."
   (ecb-multicache-init cache-var)
   (let ((cache-val (gethash key (symbol-value cache-var))))
     (when cache-val
@@ -1121,7 +1133,8 @@ If `window-system' is nil then a simple message is displayed in the echo-area."
 ;; ----- Information-display - errors, warnings, infos ----
 
 (defun ecb-nolog-message (&rest args)
-  "Works exactly like `message' but does not log the message"
+  "Works exactly like `message' but does not log the message
+ARGS is an argument."
   (let ((msg (cond ((or (null args)
                         (null (car args)))
                     nil)
@@ -1135,17 +1148,20 @@ If `window-system' is nil then a simple message is displayed in the echo-area."
 (defun ecb-error (&rest args)
   "Signals an error but prevents it from entering the debugger. This is
 useful if an error-message should be signaled to the user and evaluating
-should stopped but no debugging is senseful."
+should stopped but no debugging is senseful.
+ARGS is an argument."
   (let ((debug-on-error nil))
     (error (concat "ECB " ecb-version " - Error: "
                    (apply 'format args)))))
 
 (defun ecb-warning (&rest args)
-  "Displays a warning."
+  "Displays a warning.
+ARGS is an argument."
   (message (concat "ECB " ecb-version " - Warning: " (apply 'format args))))
 
 (defun ecb-info-message (&rest args)
-  "Displays an information."
+  "Displays an information.
+ARGS is an argument."
   (message (concat "ECB " ecb-version " - Info: " (apply 'format args))))
 
 ;;; ----- Text and string-stuff ----------------------------
@@ -1482,7 +1498,9 @@ During the evaluation of BODY the following local variables are bound:
 (defun ecb-buffer-substring (minpoint maxpoint &optional buffer)
   "Return the contents of part of BUFFER as a string.
 If BUFFER is nil then the current-buffer is used. BUFFER can be a buffer-name
-or a buffer-object."
+or a buffer-object.
+MINPOINT is an argument.
+MAXPOINT is an argument."
   (with-current-buffer (or buffer (current-buffer))
     (buffer-substring minpoint maxpoint)))
 
@@ -1800,7 +1818,9 @@ If WINDOW is nil then the currently selected window is used."
 	(floor (* (- seconds (ffloor seconds)) 1000000))))
 
 (defun ecb-subtract-time (t1 t2)
-  "Subtract two internal times and return the result as internal time."
+  "Subtract two internal times and return the result as internal time.
+T1 is an argument.
+T2 is an argument."
   (let ((borrow (< (cadr t1) (cadr t2))))
     (list (- (car t1) (car t2) (if borrow 1 0))
 	  (- (+ (if borrow 65536 0) (cadr t1)) (cadr t2)))))

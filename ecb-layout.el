@@ -270,7 +270,8 @@ layout with `ecb-redraw-layout'"
 (defun ecb-enable-temp-buffer-shrink-to-fit (arg)
   "Enables `temp-buffer-resize-mode' (GNU Emacs) when a comile-window is used.
 When the compile-window is disabled or when ECB is deactivated then the old
-state of these modes/variables is restored."
+state of these modes/variables is restored.
+ARG is an argument."
   (if arg
       (progn
         ;; store old value if not already done
@@ -1288,7 +1289,8 @@ command. If not nil it contains the buffer-name of this special ecb-buffer.")
 Such a window must be dedicated to its ecb-buffer and defined for
 the related buffer with `defecb-window-dedicator-to-ecb-buffer'. The list
 starts from the left-most top-most window in the order
-`other-window' would walk through these windows."
+`other-window' would walk through these windows.
+WINLIST is an argument."
   (let ((windows-list (or winlist (ecb-canonical-windows-list)))
         (registered-ecb-buffers (ecb-dedicated-special-buffers))
         )
@@ -1306,7 +1308,8 @@ starts from the left-most top-most window in the order
 top-most window) in the order `other-window' would walk through these windows.
 These are all windows in the `ecb-frame' which are not identical to the
 compile-window and not identical to one of the visible ECB-windows and which
-are not dedicated."
+are not dedicated.
+WINLIST is an argument."
   (let ((comp-win-state (ecb-compile-window-state))
         (windows-list (or winlist (ecb-canonical-windows-list))))
     (delq nil (mapcar (function (lambda (elem)
@@ -1325,7 +1328,8 @@ These are all windows in the `ecb-frame' which are not identical to the
 compile-window and not identical to one of the visible ECB-windows.
 
 Note the difference to `ecb-canonical-edit-windows-list': That function checks
-additionaly if a window is not dedicated."
+additionaly if a window is not dedicated.
+WINLIST is an argument."
   (let ((comp-win-state (ecb-compile-window-state))
         (windows-list (or winlist (ecb-canonical-windows-list)))
         (registered-ecb-buffers (ecb-dedicated-special-buffers)))
@@ -2253,7 +2257,8 @@ Functions registered with a ecb-buffer run only if that buffer is currently
 displayed in an ecb-window.
 
 If WINDOWS-LIST is not nil then this list of ecb-windows is used otherwise
-it will be computed."
+it will be computed.
+WINDOW-LIST is an argument."
   (when (and ecb-minor-mode
              (not (ecb-windows-all-hidden))
              (ecb-point-in-edit-window-number))
@@ -2665,7 +2670,14 @@ If called for other frames it works like the original version."
                                             point-loc
                                             nth-window)
   "Implements the situation of an active minibuffer, see
-`ecb-other-window-behavior'."
+`ecb-other-window-behavior'.
+WIN-LIST is an argument.
+EDIT-WIN-LIST is an argument.
+ECB-WIN-LIST is an argument.
+COMP-WIN is an argument.
+MINIBUF-WIN is an argument.
+POINT-LOC is an argument.
+NTH-WINDOW is an argument."
   (let ((nth-win (or nth-window 1)))
     (ignore ecb-win-list)
     (if (equal (car point-loc) 'minibuf)
@@ -2695,7 +2707,14 @@ If called for other frames it works like the original version."
                                    minibuf-win
                                    point-loc
                                    nth-window)
-  "Implements the smart-setting of `ecb-other-window-behavior'."
+  "Implements the smart-setting of `ecb-other-window-behavior'.
+WIN-LIST is an argument.
+EDIT-WIN-LIST is an argument.
+ECB-WIN-LIST is an argument.
+COMP-WIN is an argument.
+MINIBUF-WIN is an argument.
+POINT-LOC is an argument.
+NTH-WINDOW is an argument."
   (if minibuf-win
       ;; if we have an active mini-buffer we delegate this to
       ;; `ecb-get-other-window-minibuf-active'
@@ -3473,7 +3492,8 @@ macro `ecb-with-ecb-advice' instead if you need this adviced version of
 (defun ecb-split-hor (amount &optional dont-switch-window use-frame)
   "Splits the current-window horizontally and returns the absolute amount in
 columns. If AMOUNT is greater than -1.0 and lower than +1.0 then the value is
-multiplied with the current window-width \(frame-width if USE-FRAME is not nil)."
+multiplied with the current window-width \(frame-width if USE-FRAME is not nil).
+DONT-SWITCH-WINDOW is an argument."
   (let ((abs-amout (ecb-normalize-number amount (if use-frame
                                                     (frame-width)
                                                   (window-width)))))
@@ -3488,7 +3508,8 @@ multiplied with the current window-width \(frame-width if USE-FRAME is not nil).
 (defun ecb-split-ver (amount &optional dont-switch-window use-frame)
   "Splits the current-window and returns the absolute amount in lines. If
 AMOUNT is greater than -1.0 and lower than +1.0 then the value is multiplied
-with the current window-height \(frame-height if USE-FRAME is not nil)."
+with the current window-height \(frame-height if USE-FRAME is not nil).
+DONT-SWITCH-WINDOW is an argument."
   (let ((abs-amout (ecb-normalize-number amount (if use-frame
                                                     (1- (frame-height))
                                                   (ecb-window-full-height)))))
@@ -3530,7 +3551,8 @@ dedicated special ecb-window. The superset of all possible \(because
 registered) special ecb-buffers are available by
 `ecb-dedicated-special-buffers'.
 If window-list is not nil then this list is used otherwise it will be
-computed by `ecb-canonical-ecb-windows-list'."
+computed by `ecb-canonical-ecb-windows-list'.
+WINDOW-LIST is an argument."
   (mapcar (function (lambda (window)
                       (window-buffer window)))
           (or window-list (ecb-canonical-ecb-windows-list))))
@@ -4448,7 +4470,8 @@ informations needed by ECB will be set by the adviced version of
   (set-window-configuration (car ecb-window-config)))
 
 (defmacro ecb-save-window-excursion (&rest body)
-  "Same as `save-window-excursion' but it takes care of the ECB-needs."
+  "Same as `save-window-excursion' but it takes care of the ECB-needs.
+BODY is an argument."
   (let ((current-window-config (make-symbol "curr-win-conf")))
     `(let ((,current-window-config (ecb-current-window-configuration)))
        (unwind-protect
@@ -4520,7 +4543,8 @@ Please note: It's strongly recommended to use the quick redraw only if you have
 really slow machines where a full redraw takes several seconds because the
 quick redraw is not really safe and has some annoying drawbacks! On normal
 machines the full redraw should be done in << 1s so there should be no need
-for the quick version!"
+for the quick version!
+ARG is an argument."
   (interactive "P")
 
   (when (and ecb-minor-mode
@@ -4671,7 +4695,8 @@ maximized.
 
 If RESIDUAL-WINDOW is not nil it must be one of the windows
 `ecb-canonical-residual-windows-list' would compute. If nil then
-it will be computed."
+it will be computed.
+EXCEPT-ECB-WINDOW-OR-BUFFER is an argument."
   (message "Klausi - del ecb-windows: side: %s" side)
   (let ((err-p (or (not (memq side '(left-side right-side top-side)))
                    (cl-case (ecb-get-layout-type)
