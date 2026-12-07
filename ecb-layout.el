@@ -4579,6 +4579,9 @@ ARG is an argument."
   ;; In the following situation repairing the layout with preserving all
   ;; states of all edit-windows and the compile-window (incl. all sizes) makes
   ;; sense:
+  ;; 0. The selected frame is the ECB frame. Redrawing selects the edit
+  ;;    window, and `select-window' selects that window's frame, so a
+  ;;    repair from another frame pulls focus back. Issue #22.
   ;; 1. There is a permanent compile-window visible
   ;; 2. The ecb-windows are not hidden
   ;; 3. there is no ecb-window maximized
@@ -4591,7 +4594,8 @@ ARG is an argument."
   ;; (i.e. all data of all edit-windows and all data of the compile window) so
   ;; we get back all ecb-windows of current lyout but preserve the
   ;; edit-windows and also the compile-window (incl. its height).
-  (if (and (ecb-compile-window-live-p)
+  (if (and (eq (selected-frame) ecb-frame)
+           (ecb-compile-window-live-p)
            (not (ecb-windows-all-hidden))
            (not (ecb-buffer-is-maximized-p))
            (not (minibuffer-window-active-p (minibuffer-window ecb-frame)))
