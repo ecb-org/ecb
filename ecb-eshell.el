@@ -83,6 +83,16 @@
 
 (declare-function file-remote-p "tramp" (file &optional identification connected))
 
+(defun ecb-eshell-directory-remote-p (directory)
+  "Return non-nil if DIRECTORY is a remote file name.
+Load TRAMP before calling `file-remote-p'. On Emacs 29 and 30
+that call recurses through `tramp-cache' when TRAMP is not yet
+fully loaded.
+DIRECTORY is an argument."
+  (and (stringp directory)
+       (require 'tramp nil t)
+       (file-remote-p directory)))
+
 ;; Defined in ecb.el and ecb-layout.el. A bare defvar keeps the
 ;; references dynamic under lexical binding.
 (defvar ecb-minor-mode)
@@ -308,8 +318,8 @@ because changing to it would open a TRAMP connection."
                  ;; `eshell/cd' of a TRAMP path opens a connection.
                  ;; Repeating that on every visit freezes Emacs until
                  ;; `C-g'. Issue #14.
-                 (not (file-remote-p my-reference-directory))
-                 (not (file-remote-p my-eshell-directory))
+                 (not (ecb-eshell-directory-remote-p my-reference-directory))
+                 (not (ecb-eshell-directory-remote-p my-eshell-directory))
                  (not (ecb-string= (ecb-fix-filename my-reference-directory)
                                    (ecb-fix-filename my-eshell-directory))))
         (ecb-eshell-save-buffer-history
