@@ -238,10 +238,10 @@ in the buffer list or at all if it currently doesn't exist."
     (ecb-activate-ecb-autocontrol-function ecb-eshell-buffer-sync-delay
                                            'ecb-eshell-buffer-sync)
     ;; some hooks
-    (add-hook 'eshell-post-command-hook 'ecb-eshell-recenter)
-    (add-hook 'eshell-post-command-hook 'ecb-eshell-fit-window-to-output)
-    (add-hook 'eshell-pre-command-hook 'ecb-eshell-precommand-hook)
-    (add-hook 'window-size-change-functions 'ecb-eshell-window-size-change)
+    (add-hook 'eshell-post-command-hook #'ecb-eshell-recenter)
+    (add-hook 'eshell-post-command-hook #'ecb-eshell-fit-window-to-output)
+    (add-hook 'eshell-pre-command-hook #'ecb-eshell-precommand-hook)
+    (add-hook 'window-size-change-functions #'ecb-eshell-window-size-change)
 
     ;; run `eshell'
     (setq result
@@ -277,10 +277,10 @@ load or activate eshell - it just prepares ECB to work perfectly with eshell."
 (defun ecb-eshell-deactivate-integration ()
   (ecb-disable-advices 'ecb-eshell-adviced-functions)
   (ecb-stop-autocontrol/sync-function 'ecb-eshell-buffer-sync)
-  (remove-hook 'eshell-post-command-hook 'ecb-eshell-recenter)
-  (remove-hook 'eshell-post-command-hook 'ecb-eshell-fit-window-to-output)
-  (remove-hook 'eshell-pre-command-hook 'ecb-eshell-precommand-hook)
-  (remove-hook 'window-size-change-functions 'ecb-eshell-window-size-change))
+  (remove-hook 'eshell-post-command-hook #'ecb-eshell-recenter)
+  (remove-hook 'eshell-post-command-hook #'ecb-eshell-fit-window-to-output)
+  (remove-hook 'eshell-pre-command-hook #'ecb-eshell-precommand-hook)
+  (remove-hook 'window-size-change-functions #'ecb-eshell-window-size-change))
 
 (defecb-autocontrol/sync-function ecb-eshell-buffer-sync nil ecb-eshell-buffer-sync t
   "Synchronize the eshell with the directory of current source-buffer.

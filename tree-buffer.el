@@ -1051,7 +1051,7 @@ image-object for TREE-IMAGE-NAME."
        ;; not able to display adjacent images.
        (not (member tree-image-name '("handle" "no-handle")))
        (or (tree-buffer-image-cache-get tree-image-name)
-           (let ((dirs (mapcar 'expand-file-name
+           (let ((dirs (mapcar #'expand-file-name
                                (if (tree-buffer-spec->additional-images-dir
                                     tree-buffer-spec)
                                    (list (tree-buffer-spec->additional-images-dir

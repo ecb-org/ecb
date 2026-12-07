@@ -296,20 +296,20 @@ does all necessary after finishing ediff."
       (put 'ediff-quit-hook 'ecb-ediff-quit-hook-value
            ediff-quit-hook))
   (add-hook 'ediff-quit-hook 'ediff-cleanup-mess)
-  (add-hook 'ediff-quit-hook 'ecb-ediff-quit-hook t)
+  (add-hook 'ediff-quit-hook #'ecb-ediff-quit-hook t)
   ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: suspending ediff and
   ;; especially reactivating does currently not really work well...
   ;; (add-hook 'ediff-suspend-hook 'ecb-ediff-quit-hook t)
   (add-hook 'ediff-before-setup-hook
-            'ecb-ediff-before-setup-hook))
+            #'ecb-ediff-before-setup-hook))
 
 (defun ecb-deactivate-ediff-compatibility ()
   (if (get 'ediff-quit-hook 'ecb-ediff-quit-hook-value)
       (setq ediff-quit-hook (get 'ediff-quit-hook
                                  'ecb-ediff-quit-hook-value))
-    (remove-hook 'ediff-quit-hook 'ecb-ediff-quit-hook))
+    (remove-hook 'ediff-quit-hook #'ecb-ediff-quit-hook))
   (remove-hook 'ediff-before-setup-hook
-               'ecb-ediff-before-setup-hook))
+               #'ecb-ediff-before-setup-hook))
 
 
 ;; view-stuff --------------------------------------------------------------------

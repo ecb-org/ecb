@@ -1183,33 +1183,33 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
 
               ;; we need some hooks
               (add-hook (ecb--semantic-after-partial-cache-change-hook)
-                        'ecb-update-after-partial-reparse t)
+                        #'ecb-update-after-partial-reparse t)
               (add-hook (ecb--semantic-after-toplevel-cache-change-hook)
-                        'ecb-rebuild-methods-buffer-with-tagcache t)
+                        #'ecb-rebuild-methods-buffer-with-tagcache t)
 ;;               (add-hook (ecb--semantic--before-fetch-tags-hook)
 ;;                         'ecb-prevent-from-parsing-if-exceeding-threshold)
               (ecb-activate-ecb-autocontrol-function ecb-highlight-tag-with-point-delay
-                                                     'ecb-tag-sync)
+                                                     #'ecb-tag-sync)
               (ecb-activate-ecb-autocontrol-function ecb-basic-buffer-sync-delay
-                                                     'ecb-basic-buffer-sync)
+                                                     #'ecb-basic-buffer-sync)
               (ecb-activate-ecb-autocontrol-function ecb-compilation-update-idle-time
-                                                     'ecb-compilation-buffer-list-changed-p)
+                                                     #'ecb-compilation-buffer-list-changed-p)
               (ecb-activate-ecb-autocontrol-function 'post
-                                                     'ecb-layout-post-command-hook)
+                                                     #'ecb-layout-post-command-hook)
               (ecb-activate-ecb-autocontrol-function 'pre
-                                                     'ecb-layout-pre-command-hook)
+                                                     #'ecb-layout-pre-command-hook)
               (ecb-activate-ecb-autocontrol-function 0.5
-                                                     'ecb-repair-only-ecb-window-layout)
+                                                     #'ecb-repair-only-ecb-window-layout)
               (ecb-activate-ecb-autocontrol-function 'post
-                                                     'ecb-handle-major-mode-visibilty)
-              (add-hook 'after-save-hook 'ecb-update-methods-after-saving)
-              (add-hook 'kill-buffer-hook 'ecb-kill-buffer-hook)
+                                                     #'ecb-handle-major-mode-visibilty)
+              (add-hook 'after-save-hook #'ecb-update-methods-after-saving)
+              (add-hook 'kill-buffer-hook #'ecb-kill-buffer-hook)
 
-              (add-hook 'find-file-hook 'ecb-find-file-hook)
+              (add-hook 'find-file-hook #'ecb-find-file-hook)
 
               ;; after adding all idle-timers and post- and pre-command-hooks we
               ;; activate the monitoring
-              (ecb-activate-ecb-autocontrol-function 1 'ecb-monitor-autocontrol-functions)
+              (ecb-activate-ecb-autocontrol-function 1 #'ecb-monitor-autocontrol-functions)
 
               ;; We activate the stealthy update mechanism
               (ecb-stealthy-function-state-init)
@@ -1226,7 +1226,7 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
               ;; enabling the VC-support
               (ecb-vc-enable-internals 1)
 
-              (add-hook 'menu-bar-update-hook 'ecb-compilation-update-menu)
+              (add-hook 'menu-bar-update-hook #'ecb-compilation-update-menu)
               )
           (error
            ;;          (backtrace)
@@ -1387,19 +1387,19 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
 
       ;; remove the hooks
       (remove-hook (ecb--semantic-after-partial-cache-change-hook)
-                   'ecb-update-after-partial-reparse)
+                   #'ecb-update-after-partial-reparse)
       (remove-hook (ecb--semantic-after-toplevel-cache-change-hook)
-                   'ecb-rebuild-methods-buffer-with-tagcache)
+                   #'ecb-rebuild-methods-buffer-with-tagcache)
 ;;       (remove-hook (ecb--semantic--before-fetch-tags-hook)
 ;;                 'ecb-prevent-from-parsing-if-exceeding-threshold)
       (ecb-stop-all-autocontrol/sync-functions)
-      (remove-hook 'after-save-hook 'ecb-update-methods-after-saving)
-      (remove-hook 'kill-buffer-hook 'ecb-kill-buffer-hook)
+      (remove-hook 'after-save-hook #'ecb-update-methods-after-saving)
+      (remove-hook 'kill-buffer-hook #'ecb-kill-buffer-hook)
 
-      (remove-hook 'find-file-hook 'ecb-find-file-hook)
+      (remove-hook 'find-file-hook #'ecb-find-file-hook)
       ;; `ecb-find-file-hook' pushes this and it removes itself only after
       ;; it runs. Deactivation before the next command must drop it too.
-      (remove-hook 'post-command-hook 'ecb-apply-default-tag-filter)
+      (remove-hook 'post-command-hook #'ecb-apply-default-tag-filter)
 
       ;; ediff-stuff
       (ecb-deactivate-ediff-compatibility)
@@ -1408,7 +1408,7 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
       (ecb-vc-enable-internals -1)
 
       (remove-hook 'menu-bar-update-hook
-                   'ecb-compilation-update-menu)
+                   #'ecb-compilation-update-menu)
 
       ;; run any personal hooks
       (unless run-no-hooks
@@ -1565,7 +1565,7 @@ exist."
   (when ecb-auto-activate
     (ecb-activate)))
 
-(add-hook 'emacs-startup-hook 'ecb-auto-activate-hook)
+(add-hook 'emacs-startup-hook #'ecb-auto-activate-hook)
 
 (defvar menu-bar-tools-menu)
 (condition-case oops

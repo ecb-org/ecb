@@ -309,7 +309,7 @@ future this could break."
   (run-hooks 'ecb-speedbar-before-activate-hook)
 
   (add-hook 'dframe-after-select-attached-frame-hook
-            'ecb-speedbar-dframe-select-attached-window)
+            #'ecb-speedbar-dframe-select-attached-window)
 
   ;; `speedbar-disable-update' calls `speedbar-set-timer', and since Emacs 31
   ;; that must run inside `speedbar-buffer'. Create the buffer first.
@@ -358,7 +358,7 @@ future this could break."
   (setq speedbar-update-flag nil)
 
   (ecb-activate-ecb-autocontrol-function ecb-speedbar-buffer-sync-delay
-                                          'ecb-speedbar-buffer-sync)
+                                          #'ecb-speedbar-buffer-sync)
 
   ;;reset the selection variable
   (setq speedbar-last-selected-file nil))
@@ -369,7 +369,7 @@ future this could break."
   (ecb-disable-advices 'ecb-speedbar-adviced-functions)
 
   (remove-hook 'dframe-after-select-attached-frame-hook
-               'ecb-speedbar-dframe-select-attached-window)
+               #'ecb-speedbar-dframe-select-attached-window)
 
   (setq speedbar-frame nil)
   (setq dframe-attached-frame nil)
