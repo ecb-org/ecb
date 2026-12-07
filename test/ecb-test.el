@@ -206,6 +206,26 @@
       (let ((key (kbd (concat (car ecb-key-map) " " (nth 1 entry)))))
         (should (eq (lookup-key ecb-mode-map key) (nth 2 entry)))))))
 
+(ert-deftest ecb-goto-prefix-wins-over-ede ()
+  "ECB's goto prefix still wins after EDE minor mode turns on.
+Issue #19: EDE binds `C-c . g' to `ede-rescan-toplevel'. With
+that map in front, `C-c . gs' never reaches
+`ecb-goto-window-sources' and EDE signals that no project is
+open.
+https://github.com/ecb-org/ecb/issues/19"
+  (ecb-test-with-ecb _proj
+    (require 'ede)
+    (unwind-protect
+        (progn
+          (ede-minor-mode 1)
+          (should (eq (key-binding (kbd "C-c . gs")) #'ecb-goto-window-sources))
+          (should (eq (key-binding (kbd "C-c . gm")) #'ecb-goto-window-methods))
+          (should (eq (key-binding (kbd "C-c . gd")) #'ecb-goto-window-directories))
+          (should (eq (key-binding (kbd "C-c . gh")) #'ecb-goto-window-history))
+          (should (keymapp (key-binding (kbd "C-c . g"))))
+          (should-not (eq (key-binding (kbd "C-c . g")) #'ede-rescan-toplevel)))
+      (ede-minor-mode -1))))
+
 (ert-deftest ecb-minor-mode-registered-in-minor-mode-alist ()
   (should (assq 'ecb-minor-mode minor-mode-alist))
   (should (assq 'ecb-minor-mode minor-mode-map-alist))

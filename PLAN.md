@@ -996,9 +996,11 @@ comment for taking so long.
    timer and redraws only when the selected frame is the ECB frame.
    Redrawing selects the edit window, which would otherwise select
    the ECB frame. `ecb-repair-layout-does-not-steal-another-frame`.
-6. **Goto commands rescan a project that is not open** (#19). `C-c .`
-   followed by a window key (`g`, `s`, `m`, `d`, `h`) reports "Attempt to
-   rescan a project that isn't open".
+6. **Goto commands rescan a project that is not open** (#19). **Done.**
+   That message is EDE's `ede-rescan-toplevel`, bound to `C-c . g`.
+   Loading EDE put its map ahead of ECB, so `C-c . gs`, `gm`, `gd`,
+   and `gh` never ran. `ecb-prefer-minor-mode-map` puts ECB's map
+   first again. `ecb-goto-prefix-wins-over-ede`.
 7. **Eshell sync on a remote path** (#14). `ecb-eshell-buffer-sync` does
    not return when the current directory is a TRAMP path.
 8. **Compile window stays enlarged** (#13). After
