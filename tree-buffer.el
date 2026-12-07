@@ -160,7 +160,8 @@ compare ITEM with the elements of SEQ."
 
 (defun tree-buffer-set-elt (seq n val)
   "Set VAL as new N-th element of SEQ. SEQ can be any sequence. SEQ will be
-changed because this is desctructive function. SEQ is returned."
+changed because this is desctructive function. SEQ is returned.
+N is an argument."
   (if (listp seq)
       (setcar (nthcdr n seq) val)
     (aset seq n val))
@@ -168,17 +169,21 @@ changed because this is desctructive function. SEQ is returned."
 
 (defun tree-buffer-remove-elt (seq n)
   "Remove N-th element from SEQ. SEQ can be any sequence. SEQ will be
-changed because this is desctructive function. SEQ is returned."
+changed because this is desctructive function. SEQ is returned.
+N is an argument."
   (delq 'tree-buffer-remove-marker
         (tree-buffer-set-elt seq n 'tree-buffer-remove-marker)))
 
 (defsubst tree-buffer-aset (array idx newelt)
-  "Same as `aset' but returns changed ARRAY."
+  "Same as `aset' but returns changed ARRAY.
+IDX is an argument.
+NEWELT is an argument."
   (aset array idx newelt)
   array)
 
 (defun tree-buffer-nolog-message (&rest args)
-  "Works exactly like `message' but does not log the message"
+  "Works exactly like `message' but does not log the message
+ARGS is an argument."
   (let ((msg (cond ((or (null args)
                         (null (car args)))
                     nil)
@@ -336,7 +341,8 @@ See Info node `(ecb)tree-buffer' for all details of using tree-nodes."
     n))
 
 (defsubst tree-node-indentlength (node)
-  "Return the length of slot INDENTSTR."
+  "Return the length of slot INDENTSTR.
+NODE is an argument."
   (length (tree-node->indentstr node)))
 
 (defsubst tree-node-linelength (node)
@@ -347,7 +353,8 @@ slot DISPLAYED-NAME of NODE."
      (tree-node-indentlength node)))
 
 (defsubst tree-node-toggle-expanded (node)
-  "Toggle the value of slot EXPANDED."
+  "Toggle the value of slot EXPANDED.
+NODE is an argument."
   (setf (tree-node->expanded node) (not (tree-node->expanded node))))
 
 (defun tree-node-indent-level (node)
@@ -577,7 +584,8 @@ top-to-bottom order. This variable is buffer-local in each tree-buffer!")
 
 (defsubst tree-buffer-nth-displayed-node (n)
   "Return the N-th displayed node of current tree-buffer.
-Counts from 0 whereas the 0-th node is the topmost displayed node."
+Counts from 0 whereas the 0-th node is the topmost displayed node.
+N is an argument."
   (nth n tree-buffer-displayed-nodes))
 
 (defun tree-buffer-find-displayed-node-by-data/name (node-data &optional
@@ -589,7 +597,8 @@ with the first one otherwise START-NODE is the startpoint for the search.
 If NODE-NAME is not nil then it must be A STRING and only a node
 is found which has the same node-NAME.
 
-If the search has success then the found node is returend."
+If the search has success then the found node is returend.
+NODE-DATA is an argument."
   (catch 'exit
     (let ((node-list (if (or (null start-node)
                              (eq start-node (tree-buffer-get-root)))
@@ -637,17 +646,20 @@ Nodes are compared by `eq'."
         (append tree-buffer-displayed-nodes (list node))))
 
 (defsubst tree-buffer-displayed-nodes-remove-nth (n)
-  "Remove the N-th node from the displayed nodes `tree-buffer-displayed-nodes'."
+  "Remove the N-th node from the displayed nodes `tree-buffer-displayed-nodes'.
+N is an argument."
   (tree-buffer-remove-elt tree-buffer-displayed-nodes n))
 
 (defsubst tree-buffer-displayed-nodes-remove-node (node)
-  "Remove NODE from the displayed nodes `tree-buffer-displayed-nodes'."
+  "Remove NODE from the displayed nodes `tree-buffer-displayed-nodes'.
+N is an argument."
   (setq tree-buffer-displayed-nodes
         (delq node tree-buffer-displayed-nodes)))
 
 (defsubst tree-buffer-displayed-nodes-replace-nth (n new-node)
   "Replace the N-th node with NEW-NODE in `tree-buffer-displayed-nodes'.
-Return the updated list."
+Return the updated list.
+N is an argument."
   (tree-buffer-set-elt tree-buffer-displayed-nodes n new-node))
 
 (defun tree-buffer-displayed-nodes-replace-node (node new-node)
@@ -672,7 +684,8 @@ Only the list-structure is copied not the elements itself."
 (defsubst tree-buffer-map-displayed-nodes (function)
   "Apply function to each node of `tree-buffer-displayed-nodes'.
 Make a list of the results. The result is a list just as long as
-`tree-buffer-displayed-nodes'."
+`tree-buffer-displayed-nodes'.
+FUNCTION is an argument."
   (mapcar (function (lambda (n)
                       (funcall function n)))
           tree-buffer-displayed-nodes))
@@ -700,7 +713,9 @@ The value is buffer-local in current tree-buffer.")
 (defun tree-buffer-highlighted-node-matches-data/name-p (data name)
   "return not nil iff currently highlighted node matches passed data and name.
 
-Currently highlighted node is stored in `tree-buffer-highlighted-node'."
+Currently highlighted node is stored in `tree-buffer-highlighted-node'.
+DATA is an argument.
+NAME is an argument."
   (and (tree-buffer-node-data-equal-p data (nth 0 tree-buffer-highlighted-node))
        ;; if stored name is nil then it has not been set by
        ;; `tree-buffer-highlight-node-by-data/name' and is therefore not
@@ -812,7 +827,8 @@ The key-arguments can be arranged in any arbitrary order but all of them are
 not-optional! The key-arg-name is always a : followed by the lowercase version
 of the mentioned argument (e.g. MENU-CREATOR --> :menu-creator)
 
-See `tree-buffer-create' for a description of the arguments."
+See `tree-buffer-create' for a description of the arguments.
+TREE-INDENT is an argument."
   (let ((my-style (tree-buffer-real-style style)))
     (-tree-buffer-spec-new :menu-creator menu-creator
                            :menu-titles menu-titles
@@ -1109,7 +1125,8 @@ image-object for TREE-IMAGE-NAME."
 ;; ------- utilities --------------------------------------------------
 
 (defun tree-buffer-get-node-name-start-column (node)
-  "Returns the buffer column where the name of the node starts."
+  "Returns the buffer column where the name of the node starts.
+NODE is an argument."
   (+ (tree-node-indentlength node)
      (if (and (tree-buffer-spec->expand-symbol-before-p
                tree-buffer-spec)
@@ -1269,7 +1286,9 @@ to test NODE-DATA-1 and NODE-DATA-2 for equality."
             (window-width window)))))
 
 (defun tree-buffer-get-event-column (e &optional include-fringe-scrollbar)
-  "Return the clicked column on a char-base."
+  "Return the clicked column on a char-base.
+E is an argument.
+INCLUDE-FRINGE-SCROLLBAR is an argument."
   (let* ((x-point (car (nth 2 (car (cdr e)))))
 	 (pixels-per-10-col (/ (* 10 (frame-pixel-width))
 			       (frame-width)))
@@ -1478,7 +1497,10 @@ nil is returned."
 
 (defun tree-buffer-help-echo-fn (win obj pos)
   "This function is the value of the `help-echo' property of each
-tree-node. This is only used with GNU Emacs >= 21!"
+tree-node. This is only used with GNU Emacs >= 21!
+WIN is an argument.
+OBJ is an argument.
+POS is an argument."
   ;; OBJ is the buffer or string Emacs passes to a help-echo function.
   (ignore obj)
   (let* ((window win)
@@ -1528,7 +1550,8 @@ text gets this face or it can be a function-symbol which is called to face the
 inserted TEXT. Such a function gets two arguments: Point where TEXT has been
 inserted and the TEXT itself.
 MOUSE-FACE non-nil puts the `highlight' mouse face on TEXT. It does not bind
-the Emacs option `mouse-highlight'."
+the Emacs option `mouse-highlight'.
+HELP-ECHO is an argument."
   (when (stringp text)
     (let ((p (point)))
       (insert text)
@@ -1788,7 +1811,8 @@ be completely redisplayed according to its new data. Nil for REDISLAY makes
 sense for example if the caller wants to update a bunch of nodes but wants to
 update the display itself first at the end of all node-updates (for
 efficiency). In that case the caller has to ensure that `tree-buffer-update'
-is called after updating all needed nodes."
+is called after updating all needed nodes.
+REDISPLAY is an argument."
   (let* ((my-node (or node (tree-buffer-get-node-at-point)))
          (node-line (when redisplay
                       ;; Klaus Berndl <klaus.berndl@sdm.de>: We could simply
@@ -1832,7 +1856,8 @@ is called after updating all needed nodes."
     ))
 
 (defun tree-buffer-clear-tree ()
-  "Clear current tree-buffer, i.e. remove all children of the root-node"
+  "Clear current tree-buffer, i.e. remove all children of the root-node
+REDISPLAY is an argument."
   (dolist (child (tree-node->children (tree-buffer-get-root)))
     (tree-buffer-remove-node child)))
 
@@ -1845,7 +1870,8 @@ tree-display otherwise only from the internal tree-structure. If second
 optional arg EMPTY-PARENT-TYPES is not nil and a list of node-types (see
 `tree-buffer-create') and if the node-type of the parent of NODE is contained
 in EMPTY-PARENT-TYPES and if NODE is the only children of its parent then its
-parent is recursively removed too."
+parent is recursively removed too.
+REDISPLAY is an argument."
   (let ((my-node (or node (tree-buffer-get-node-at-point))))
     (when (and my-node (not (eq (tree-buffer-get-root) my-node)))
       (let* ((parent (tree-node->parent my-node))
@@ -2266,7 +2292,8 @@ The car is a node-type (see slot TYPE of a tree-node) and the cdr is a menu
 in the sense of `tree-buffer-create-menu', i.e. the cdr is a list of
 menu-items expected as argument by `tree-buffer-create-menu'.
 
-For a description of NODE-COMMAND-P see `tree-buffer-create-menu'."
+For a description of NODE-COMMAND-P see `tree-buffer-create-menu'.
+NODE-COMMANDS-P is an argument."
   (when menus
     (cons (cons (caar menus)
 		(tree-buffer-create-menu (cdar menus) node-commands-p))
@@ -2279,7 +2306,8 @@ For a description of NODE-COMMAND-P see `tree-buffer-create-menu'."
 (defun tree-buffer-show-node-menu-keyboard (&optional use-tmm)
   "Activate the popup-menu of current tree-buffer via keyboard. If called with
 a prefix-arg then the library tmm.el is used for displaying the popup-menu -
-ignored with XEmacs."
+ignored with XEmacs.
+USE-TMM is an argument."
   (interactive "P")
   (if use-tmm
     (unless (not (equal (selected-frame) tree-buffer-frame))
@@ -2308,7 +2336,8 @@ MENU-TITLE is the string which should be displayed as menu-title.
 If optional arg NODE is a tree-node then the selected menu-command will be
 called with that node as argument.
 If NODE is nil then the selected menu-command will be called with no
-argument otherwise with NODE as the only argument."
+argument otherwise with NODE as the only argument.
+MENU is an argument."
   ;; we must set the title for the menu-keymap
   (setcar (member (nth (1- (length menu)) menu) menu)
           menu-title)
@@ -2605,7 +2634,8 @@ determines when the command is triggered, values can be `button-press' and
 `button-release'. The third optional modifier can be one of the symbols `shift',
 `control' or `meta'. The fourth optional argument KEY-QUALIFIER is only used by
 GUN Emacs and can be an additional key-qualifier symbol like `mode-line' or
-`header-line'."
+`header-line'.
+MODIFIER is an argument."
   (let ((mouse-button (format "%smouse-%d"
                          (if (equal trigger 'button-press)
                            "down-"

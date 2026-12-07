@@ -1217,13 +1217,16 @@ Return nil if ver-str has not the required syntax:
              (< v1-3 v2-3)))))
 
 (defun ecb-package-version-string< (ver1-str ver2-str)
-  "Return non nil if VER-STR1 is logically less then VER-STR2."
+  "Return non nil if VER-STR1 is logically less then VER-STR2.
+VER1-STR is an argument.
+VER2-STR is an argument."
   (let ((ver1 (ecb-package-version-str2list ver1-str))
         (ver2 (ecb-package-version-str2list ver2-str)))
     (ecb-package-version-list< ver1 ver2)))
 
 (defun ecb-package-version-list2str (ver)
-  "Complementary function to `ecb-package-version-str2list'."
+  "Complementary function to `ecb-package-version-str2list'.
+VER is an argument."
   (concat (number-to-string (nth 0 ver))
           "."
           (number-to-string (nth 1 ver))

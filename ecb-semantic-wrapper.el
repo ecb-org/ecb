@@ -211,7 +211,8 @@ function ECB uses from the semanticdb library.")
     '(satisfies ecb--semantic-tag-p)))
 
 (defsubst ecb--semantic-tag (name class &rest ignore)
-  "Create a new semantic tag with name NAME and tag-class CLASS."
+  "Create a new semantic tag with name NAME and tag-class CLASS.
+IGNORE is an argument."
   (if (fboundp 'semantic-tag)
       (apply 'semantic-tag name class ignore)
     (list name class nil nil nil nil)))

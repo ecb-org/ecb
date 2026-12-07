@@ -186,7 +186,8 @@ active.")
 
 (defmacro ecb-eshell-save-buffer-history (&rest body)
   "Protect the buffer-list so that the eshell buffer name is not placed early
-in the buffer list or at all if it currently doesn't exist."
+in the buffer list or at all if it currently doesn't exist.
+BODY is an argument."
   (let ((eshell-buffer-list (make-symbol "my-buffer-list")))
     `(let ((,eshell-buffer-list (ecb-frame-parameter (selected-frame)
                                                      'buffer-list)))
@@ -327,7 +328,8 @@ ECB and if either this function is called interactively or
         (bury-buffer eshell-buffer-name)))))
 
 (defun ecb-eshell-recenter(&optional display-errors)
-  "Recenter the eshell window so that the prompt is at the buffer-end."
+  "Recenter the eshell window so that the prompt is at the buffer-end.
+DISPLAY-ERRORS is an argument."
   (interactive (list t))
 
   (if (and (equal (selected-frame) ecb-frame)
@@ -391,7 +393,8 @@ enlarge the compile-window over half of the frame-height and also not below
     (ignore-errors (eshell))))
 
 (defun ecb-eshell-window-size-change(frame)
-  "Called when we change window sizes so that the eshell can resize."
+  "Called when we change window sizes so that the eshell can resize.
+FRAME is an argument."
   (when (and ecb-minor-mode
              (equal frame ecb-frame))
     (ignore-errors (ecb-eshell-recenter))))

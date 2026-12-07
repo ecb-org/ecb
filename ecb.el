@@ -493,7 +493,8 @@ ecb-window."
 ;;====================================================
 
 (defun ecb-menu-item (item)
-  "Removed XEmacs compatible menu item"
+  "Removed XEmacs compatible menu item
+ITEM is an argument."
     item)
 
 (defvar ecb-menu-name "ECB")
@@ -1058,7 +1059,8 @@ always the ECB-frame if called from another frame."
 (defvar ecb-upgrade-check-done nil)
 
 (defun ecb-clean-up-after-activation-failure (msg err)
-  "Complete cleanup of all ECB-setups and report an error with message MSG."
+  "Complete cleanup of all ECB-setups and report an error with message MSG.
+ERR is an argument."
   (let ((ecb-minor-mode t))
     (ecb-deactivate-internal t))
   (setq ecb-minor-mode nil)
@@ -1363,7 +1365,8 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
   (ecb-minor-mode 0))
 
 (defun ecb-deactivate-internal (&optional run-no-hooks)
-  "Deactivates the ECB and kills all ECB buffers and windows."
+  "Deactivates the ECB and kills all ECB buffers and windows.
+RUN-NO-HOOKS is an argument."
   (unless (not ecb-minor-mode)
     (when (or run-no-hooks
               (run-hook-with-args-until-failure 'ecb-before-deactivate-hook))

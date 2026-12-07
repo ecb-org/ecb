@@ -232,7 +232,9 @@ could slow down dramatically!"
 
 (defun ecb-symboldef-find-null (symbol-name edit-buffer)
   "Empty symbol-definition find function.
-Only prints mode and info but does not find any symbol-definition."
+Only prints mode and info but does not find any symbol-definition.
+SYMBOL-NAME is an argument.
+EDIT-BUFFER is an argument."
   (ignore symbol-name edit-buffer)
   (let ((symboldef-window-height (ecb-window-full-height
                                   (get-buffer-window (current-buffer)))))
@@ -314,7 +316,8 @@ list containing point.  If that doesn't give a function, return nil."
 	      (and (symbolp obj) (fboundp obj) obj)))))))
 
 (defun ecb-symboldef-find-lisp-doc (symbol-name edit-buffer)
-  "Insert the lisp-documentation of symbol with name SYMBOL-NAME."
+  "Insert the lisp-documentation of symbol with name SYMBOL-NAME.
+EDIT-BUFFER is an argument."
   (setq truncate-lines nil)
   (let ((symbol (intern symbol-name))
         (fsymbol nil)
@@ -479,7 +482,8 @@ list containing point.  If that doesn't give a function, return nil."
 
 (defun ecb-symboldef-find-tag-by-semanticdb (symbol-name edit-buffer)
   "Function to find a semantic-tag by SYMBOL-NAME.
-Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)"
+Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)
+EDIT-BUFFER is an argument."
   (with-current-buffer edit-buffer
     (let* ((mytag-list (ecb--semanticdb-brute-deep-find-tags-by-name symbol-name
                                                                      nil t))
@@ -497,7 +501,8 @@ Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)"
 (defun ecb-symboldef-find-tag-by-etags (symbol-name edit-buffer)
   "Try to find the definition of SYMBOL-NAME via etags.
 Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)
-whereas tag-end is currently always nil."
+whereas tag-end is currently always nil.
+EDIT-BUFFER is an argument."
   (ignore edit-buffer)
   (let* ((result-buf (ignore-errors (find-tag-noselect symbol-name)))
          (result-point (if result-buf
@@ -510,7 +515,8 @@ whereas tag-end is currently always nil."
   "Inserts the definition of symbol with name SYMBOL-NAME.
 Fill the upper-half of the special ecb-window with text preceding the
 symbol-definition in the definition-file. First tries to find the definition
-with semanticdb and then - if no success - with current etags-file."
+with semanticdb and then - if no success - with current etags-file.
+EDIT-BUFFER is an argument."
   (let* ((symboldef-window-height (ecb-window-full-height
                                    (get-buffer-window (current-buffer))))
          ;; first lookup via semnaticdb, then via etags:

@@ -714,7 +714,9 @@ not nil.
 Example:
 
 \(defecb-advice-set ecb-always-disabled-advices
-  \"These advices are always disabled.\")"
+  \"These advices are always disabled.\")
+ADVICE-SET is an argument.
+DOCSTRING is an argument."
   `(eval-and-compile
      (add-to-list 'ecb-adviced-function-sets (cons (quote ,advice-set), nil))
      ,(if permanent
@@ -750,7 +752,8 @@ FUNC-SYM. Otherwise disable the adviced version. The advice must be
 registered with AD-CLASS by `ecb-add-to-advice-set'.
 
 IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
-`ecb-disable-advices' or `ecb-with-original-adviced-function-set'!."
+`ecb-disable-advices' or `ecb-with-original-adviced-function-set'!.
+AD-FUNC is an argument."
   (if (< arg 0)
     (progn
 ;      (message "Advice disable : %s class %s with %s" func-sym ad-class ad-func )
@@ -1406,7 +1409,8 @@ Do not use this function for own traces, but use the function
 `ecb-bodytrace-autocontrol/sync-fcn-error'!
 Entry and exit-traces are already buildin in functions defined with
 `defecb-autocontrol/sync-function' and can be switched on/off by
-`ecb-autotrace-autocontrol/sync-functions'."
+`ecb-autotrace-autocontrol/sync-functions'.
+AUTOCONTROL-FCN is an argument."
   (when (or (eq ecb-autotrace-autocontrol/sync-functions t)
             (member autocontrol-fcn ecb-autotrace-autocontrol/sync-functions))
     (message (concat (format "ECB %s autocontrol-fcn %s autotrace [%s] "
@@ -1424,7 +1428,8 @@ because these ones are already buildin in functions defined with
 `ecb-autotrace-autocontrol/sync-functions'.
 
 Body-tracing can be switched on/off with
-`ecb-bodytrace-autocontrol/sync-function'."
+`ecb-bodytrace-autocontrol/sync-function'.
+AUTOCONTROL-FCN is an argument."
   (when (or (eq ecb-bodytrace-autocontrol/sync-functions t)
             (member autocontrol-fcn ecb-bodytrace-autocontrol/sync-functions))
     (message (concat (format "ECB %s autocontrol-fcn %s bodytrace [%s] "
@@ -1559,7 +1564,9 @@ Example:
 This defines a non interactive function `ecb-sync-a-buffer' which
 should be used for synchronizing the special buffer the name is
 hold in the variable `ecb-a-special-buffer-name'.
-"
+
+CALLED-INTERACTIVELY-P is an argument.
+DOCSTRING is an argument."
   ;; Register only at load time. `eval-and-compile' would run the
   ;; registration while byte-compiling, before the buffer-name
   ;; variable exists. Layout setup then signals void-variable.
@@ -1653,13 +1660,17 @@ function reads them to these hooks."
            (apply (quote ,f) file-or-dir-name args))))
 
 (defun ecb-directory-files (dir &rest args)
-  "Wrapper for directory-files that fixes the file name & catch file errors"
+  "Wrapper for directory-files that fixes the file name & catch file errors
+DIR is an argument.
+ARGS is an argument."
   (condition-case nil
       (apply 'directory-files dir args)
     (error nil)))
 
 (defun ecb-expand-file-name (name &optional default-dir)
-  "Delegate all args to `expand-file-name'"
+  "Delegate all args to `expand-file-name'
+NAME is an argument.
+DEFAULT-DIR is an argument."
   (expand-file-name name default-dir))
 
 ;;; ----- Canonical filenames ------------------------------
@@ -1799,7 +1810,8 @@ See also the option `ecb-tree-do-not-leave-window-after-select'."
       (message "Point must stay in an ECB tree-buffer!"))))
 
 (defun ecb-common-tree-buffer-modeline-menu-creator (buf-name)
-  "Return a menu for the modeline of all ECB-tree-buffers."
+  "Return a menu for the modeline of all ECB-tree-buffers.
+BUF-NAME is an argument."
   '((delete-other-windows "Maximize Window Above")
     (ecb-redraw-layout-preserving-compwin-state "Display All ECB-windows")))
 
@@ -1822,7 +1834,13 @@ The tree-buffer is the current buffer."
 					     tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
 when a node has been selected. This function does nothing if the click
-combination is invalid (see `ecb-interpret-mouse-click'."
+combination is invalid (see `ecb-interpret-mouse-click'.
+NODE is an argument.
+MOUSE-BUTTON is an argument.
+SHIFT-PRESSED is an argument.
+CONTROL-PRESSED is an argument.
+META-PRESSED is an argument.
+TREE-BUFFER-NAME is an argument."
   (let* ((ecb-button-list (ecb-interpret-mouse-click mouse-button
 						     shift-pressed
 						     control-pressed
@@ -1885,7 +1903,13 @@ combination is invalid (see `ecb-interpret-mouse-click'."
                                                 meta-pressed
                                                 tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
-when a node has been collapsed."
+when a node has been collapsed.
+NODE is an argument.
+MOUSE-BUTTON is an argument.
+SHIFT-PRESSED is an argument.
+CONTROL-PRESSED is an argument.
+META-PRESSED is an argument.
+TREE-BUFFER-NAME is an argument."
   (let* ((ecb-button-list (ecb-interpret-mouse-click mouse-button
 						     shift-pressed
 						     control-pressed
@@ -1903,7 +1927,13 @@ when a node has been collapsed."
 					     tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
 when a node should be expanded. This function does nothing if the click
-combination is invalid (see `ecb-interpret-mouse-click')."
+combination is invalid (see `ecb-interpret-mouse-click').
+NODE is an argument.
+MOUSE-BUTTON is an argument.
+SHIFT-PRESSED is an argument.
+CONTROL-PRESSED is an argument.
+META-PRESSED is an argument.
+TREE-BUFFER-NAME is an argument."
   (let* ((ecb-button-list (ecb-interpret-mouse-click mouse-button
 						     shift-pressed
 						     control-pressed
@@ -1946,7 +1976,8 @@ returned.
 Note: If MOUSE-BUTTON is 0 (means no mouse-button but a key like RET or TAB
 was hitted) then CONTROL-PRESSED is interpreted as ECB-button 2.
 
-Currently the fourth argument TREE-BUFFER-NAME is not used here."
+Currently the fourth argument TREE-BUFFER-NAME is not used here.
+NODE is an argument."
   (if (eq mouse-button 0)
       (list (if control-pressed 2 1) shift-pressed meta-pressed 'keyboard)
     (if (and (not (eq mouse-button 1)) (not (eq mouse-button 2)))
@@ -1969,7 +2000,8 @@ Currently the fourth argument TREE-BUFFER-NAME is not used here."
 (defun ecb-show-minibuffer-info (node window when-spec)
   "Checks if any info about the current node in the ECB-window WINDOW should
 be displayed. WHEN-SPEC must have the same format as the car of
-`ecb-directories-show-node-info'."
+`ecb-directories-show-node-info'.
+NODE is an argument."
   (or (eq when-spec 'always)
       (and (eq when-spec 'if-too-long)
            window
@@ -2045,7 +2077,8 @@ is not longer valid. If the stealthy function sets `state' to `done' then this
 function will first being called after the state for this function has been
 reset to something else than `done' (mostly to `restart'); such a reset of the
 state for a stealthy function can be done by any code and must be done via
-`ecb-stealthy-function-state-init'!"
+`ecb-stealthy-function-state-init'!
+DOCSTRING is an argument."
   `(progn
      (unless (fboundp (quote ,name))
        (ecb-stealthy-function-list-add (quote ,name))

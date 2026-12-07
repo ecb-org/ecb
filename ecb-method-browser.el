@@ -1558,7 +1558,8 @@ ECB-methods-window is not visible in current layout."
 
 (defun ecb-get-tag-parents (tag)
   "Return a list of parent-names already colorized by semantic. Currently
-there is no distinction between superclasses and interfaces."
+there is no distinction between superclasses and interfaces.
+TAG is an argument."
   (ecb-get-tag-parent-names
    (append (ecb--semantic-tag-type-superclasses tag)
            (ecb--semantic-tag-type-interfaces tag))))
@@ -1568,7 +1569,8 @@ there is no distinction between superclasses and interfaces."
 (defun ecb-get-tag-name (tag &optional parent-tag)
   "Get the name of TAG with the appropriate fcn from
 `ecb-tag-display-function'.
-This function MUST be called with the source-buffer as current buffer!"
+This function MUST be called with the source-buffer as current buffer!
+PARENT-TAG is an argument."
   (condition-case nil
       (funcall (ecb-get-tag-display-function)
                tag parent-tag (ecb-font-lock-tags))
@@ -1668,7 +1670,9 @@ necessary. For the arguments TEXT-NAME, FIRST-CHARS and ICON-NAME see
 (defun ecb-add-tag-bucket (node bucket display sort-method
                                 &optional parent-tag no-bucketize)
   "Adds a tag bucket to a node unless DISPLAY equals `hidden'.
-This function MUST be called with the source-buffer as current buffer!"
+This function MUST be called with the source-buffer as current buffer!
+NODE is an argument.
+BUCKET is an argument."
   (when bucket
     (let* ((name-bucket (ecb-format-bucket-name (car bucket)))
            (image-name (format "%s-bucket" (ecb--semantic-tag-class (cadr bucket))))
@@ -1888,7 +1892,8 @@ abstract-static-tag-protection to an existing icon-file-name.")
 
 (defun ecb-displayed-tag-name (tag &optional parent-tag)
   "Return the tag-name of TAG as it will be displayed in the methods-buffer.
-This function MUST be called with the source-buffer as current buffer!"
+This function MUST be called with the source-buffer as current buffer!
+PARENT-TAG is an argument."
   (let* ((plain-tag-name (ecb-get-tag-name tag parent-tag))
          (has-protection (if (= 0 (length plain-tag-name))
                              nil
@@ -1937,7 +1942,11 @@ tag of class `variable'."
 
 (defun ecb-update-tag-node (tag node &optional parent-tag no-bucketize)
   "Updates a node containing a tag.
-This function MUST be called with the source-buffer as current buffer!"
+This function MUST be called with the source-buffer as current buffer!
+TAG is an argument.
+NODE is an argument.
+PARENT-TAG is an argument.
+NO-BUCKETIZE is an argument."
   (let ((children (ecb-children-tags tag))
         (tag-name (ecb-displayed-tag-name tag parent-tag)))
     (setf (tree-node->name node) tag-name)
@@ -1971,7 +1980,8 @@ This function MUST be called with the source-buffer as current buffer!"
   (ecb-apply-tag-table-filters taglist))
 
 (defun ecb-apply-tag-table-filters (taglist)
-  "Perform all tag-filters which must be applied to the whole tag-table."
+  "Perform all tag-filters which must be applied to the whole tag-table.
+TAGLIST is an argument."
   (let ((filters (cdr (assoc (current-buffer) ecb-methods-user-filter-alist)))
         (filter nil))
     (dolist (filter-type '(current-type))
@@ -2037,7 +2047,8 @@ prototypes defined at the top of the file and the implementations at the
 bottom. This means that everything appears twice in the methods buffer, but
 probably nobody wants to jump to the prototypes, they are only wasting space
 in the methods buffer.
-For C-header-files prototypes are never filtered out!"
+For C-header-files prototypes are never filtered out!
+TAGLIST is an argument."
 ;;   ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: Is there a better way to
 ;;   ;; recognize a C-Header-file?
   (if ecb-methods-separate-prototypes
@@ -2067,7 +2078,10 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
 
 
 (defun ecb-methods-filter-by-prot (inverse source-buffer &optional prot)
-  "Filter the Methods-buffer by protection."
+  "Filter the Methods-buffer by protection.
+INVERSE is an argument.
+SOURCE-BUFFER is an argument.
+PROT is an argument."
   (let ((choice (or prot
                     (ecb-query-string "Protection filter:"
                                       '("private" "protected" "public")))))
@@ -2080,7 +2094,10 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
 
 (defun ecb-methods-filter-by-tag-class (inverse source-buffer
                                                 &optional tag-class)
-  "Filter the Methods-buffer by a tag-class."
+  "Filter the Methods-buffer by a tag-class.
+INVERSE is an argument.
+SOURCE-BUFFER is an argument.
+TAG-CLASS is an argument."
   (let* ((curr-semantic-symbol->name-assoc-list
           (with-current-buffer source-buffer
             (ecb--semantic-symbol->name-assoc-list)))
@@ -2107,7 +2124,10 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
 ;; dynamically - see `ecb-methods-menu-tagfilter-entries'.
 
 (defun ecb-methods-filter-by-regexp (inverse source-buffer &optional regexp)
-  "Filter the Methods-buffer by a regular expression."
+  "Filter the Methods-buffer by a regular expression.
+INVERSE is an argument.
+SOURCE-BUFFER is an argument.
+REGEXP is an argument."
   (let ((regexp-str (or regexp (read-string "Filter-regexp: "))))
     (ecb-methods-filter-apply 'regexp
                               (if (> (length regexp-str) 0)
@@ -2127,7 +2147,10 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
   (ecb-methods-filter-by-regexp t (ecb-methods-get-data-store 'source-buffer)))
 
 (defun ecb-methods-filter-by-function (inverse source-buffer &optional fcn-name)
-  "Filter the Methods-buffer by a filter-function."
+  "Filter the Methods-buffer by a filter-function.
+INVERSE is an argument.
+SOURCE-BUFFER is an argument.
+FCN-NAME is an argument."
   (let ((filter-fcn-name (or fcn-name
                              (completing-read "Tag-filter-function: "
                                               obarray 'fboundp t))))
@@ -2266,7 +2289,9 @@ used; if point does not stay on a tag then nil is returned."
 (defun ecb-methods-filter-by-current-type (inverse source-buffer &optional
                                                    tag)
   "Display only the current-type and its contents in the methods-buffer. The
-argument INVERSE is ignored here."
+argument INVERSE is ignored here.
+SOURCE-BUFFER is an argument.
+TAG is an argument."
   (ignore inverse)
   (let* ((curr-type-tag (or (and (ecb--semantic-tag-p tag)
                                  (with-current-buffer source-buffer
@@ -2432,7 +2457,8 @@ applied default-tag-filters."
 
 (defun ecb-methods-filter-internal (inverse &optional filter-type)
   "FILTER-TYPE has to be one of the symbols `regexp', `protection',
-`tag-class', `curr-type', `function', `no-filter' or `delete-last'."
+`tag-class', `curr-type', `function', `no-filter' or `delete-last'.
+INVERSE is an argument."
   (if (with-current-buffer ecb-methods-buffer-name
         (tree-buffer-empty-p))
       (message "There is nothing to filter in an empty Methods-buffer!")
@@ -2535,7 +2561,10 @@ otherwise nil."
 (defun ecb-methods-filter-modeline-prefix (buffer-name sel-dir sel-source)
   "Compute a mode-line prefix for the Methods-buffer so the current filter
 applied to the displayed tags is displayed. This function is only for using by
-the option `ecb-mode-line-prefixes'."
+the option `ecb-mode-line-prefixes'.
+BUFFER-NAME is an argument.
+SEL-DIR is an argument.
+SEL-SOURCE is an argument."
   (ignore buffer-name sel-dir)
   (let* ((filters (and sel-source
                        (cdr (assoc (ecb-buffer-obj (cdr sel-source))
@@ -2676,7 +2705,8 @@ This function MUST be called with the source-buffer as current buffer!"
   "Creates and adds tag nodes to the given node.
 The PARENT-TAG is propagated to the functions `ecb-add-tag-bucket' and
 `ecb-find-add-tag-bucket'.
-This function MUST be called with the source-buffer as current buffer!"
+This function MUST be called with the source-buffer as current buffer!
+NODE is an argument."
   (setq buckets (cons nil buckets))
   (dolist (tag-display (ecb-get-show-tags-list))
     (let* ((type (car tag-display))
@@ -2747,7 +2777,8 @@ semantic-reparse. This function is added to the hook
 
 If `ecb-partial-reparse-always-full-fetch' is not nil then always a full fetch
 for tags is performed; this is just a fallback if there are problems with the
-partial reparse and update-mechanism."
+partial reparse and update-mechanism.
+UPDATED-TAGS is an argument."
   (if (or ecb-partial-reparse-always-full-fetch
           ;; if at least one of the updated-tags is a tag without an overlay
           ;; we should do a full fetch (example: semantic calls the partial
@@ -4265,7 +4296,8 @@ recommended to add this function add the end of the action list for `default'
 or a `major-mode' and not to add the function `ecb-tag-visit-recenter-top'
 too!
 
-Returns current point."
+Returns current point.
+TAG is an argument."
   (ignore tag)
   (set-window-start
    (selected-window)
@@ -4278,7 +4310,8 @@ If this function is added to `ecb-tag-visit-post-actions' then it's
 recommended to add this function add the end of the action list for `default'
 or a `major-mode' and not to add the function `ecb-tag-visit-recenter' too!
 
-Returns current point."
+Returns current point.
+TAG is an argument."
   (ignore tag)
   (set-window-start (selected-window)
                     (ecb-line-beginning-pos))
@@ -4572,7 +4605,9 @@ edit-windows. Otherwise return nil."
                                   "By a inverse filter-function")))))))
 
 (defun ecb-methods-menu-creator (tree-buffer-name node)
-  "Creates the popup-menus for the methods-buffer."
+  "Creates the popup-menus for the methods-buffer.
+TREE-BUFFER-NAME is an argument.
+NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((dyn-user-extension
          (and (functionp ecb-methods-menu-user-extension-function)
@@ -4751,7 +4786,8 @@ This is only done when the argument CLONE is not nil. But in this case it must
 be ensured that the new clone gets its own tags and do not share it with its
 base-buffer. This is achieved by clearing the toplevel cache of semantic.
 
-Returns always the newly created indirect buffer."
+Returns always the newly created indirect buffer.
+ARGS is an argument."
   (when (nth 2 args)
     (with-current-buffer (nth 1 args)
       (message "ECB: semantic cache for indirect buffer %s cleared!" (current-buffer))

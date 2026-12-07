@@ -444,7 +444,9 @@ speedbar-window is not visible within the ECB-frame."
 ;; via speedbar.
 
 (defun ecb-speedbar-decorate-tag (tag face)
-  "Set given face to tag's text & return decorated text"
+  "Set given face to tag's text & return decorated text
+TAG is an argument.
+FACE is an argument."
   (let* ((txt-tmp (car tag))
 	 (txt (when (stringp txt-tmp) (substring txt-tmp 0))))
     (when txt

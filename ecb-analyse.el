@@ -634,7 +634,8 @@ moved over it."
                         '(ecb-analyse-jump-to-tag "Jump to tag"))))))
 
 (defun ecb-analyse-menu-creator (_tree-buffer-name node)
-  "Creates the popup-menus for the analyse-buffer."
+  "Creates the popup-menus for the analyse-buffer.
+NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
   (let ((nodetype (tree-node->type node)))
     (unless (equal nodetype ecb-analyse-nodetype-bucket)
