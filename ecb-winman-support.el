@@ -158,7 +158,7 @@ escreen.el!"
             (require 'escreen)
             (ecb-enable-advices 'ecb-winman-escreen-adviced-functions)
             (add-hook 'escreen-goto-screen-hook
-                      'ecb-winman-escreen-goto-escreen-hook)
+                      #'ecb-winman-escreen-goto-escreen-hook)
             (ecb-info-message "Support for escreen enabled."))
         (error
          (ecb-winman-escreen-disable-support)
@@ -172,7 +172,7 @@ escreen.el!"
   (ecb-disable-advices 'ecb-winman-escreen-adviced-functions t)
   (when (featurep 'escreen)
     (remove-hook 'escreen-goto-screen-hook
-                 'ecb-winman-escreen-goto-escreen-hook)))
+                 #'ecb-winman-escreen-goto-escreen-hook)))
 
 
 (defun ecb-winman-escreen-goto-escreen-hook ()

@@ -3783,13 +3783,13 @@ reverted file-buffer is cleared."
   "Enable or disable (if ARG < 0) all settings needed by the VC-support."
   (if (< arg 0)
       (progn
-        (remove-hook 'after-revert-hook 'ecb-vc-after-revert-hook)
-        (remove-hook 'write-file-functions 'ecb-vc-reset-vc-stealthy-checks)
-        (remove-hook 'vc-checkin-hook 'ecb-vc-checkin-hook)
+        (remove-hook 'after-revert-hook #'ecb-vc-after-revert-hook)
+        (remove-hook 'write-file-functions #'ecb-vc-reset-vc-stealthy-checks)
+        (remove-hook 'vc-checkin-hook #'ecb-vc-checkin-hook)
         (ecb-disable-advices 'ecb-vc-advices))
-    (add-hook 'after-revert-hook 'ecb-vc-after-revert-hook)
-    (add-hook 'write-file-functions 'ecb-vc-reset-vc-stealthy-checks)
-    (add-hook 'vc-checkin-hook 'ecb-vc-checkin-hook)
+    (add-hook 'after-revert-hook #'ecb-vc-after-revert-hook)
+    (add-hook 'write-file-functions #'ecb-vc-reset-vc-stealthy-checks)
+    (add-hook 'vc-checkin-hook #'ecb-vc-checkin-hook)
     (ecb-enable-advices 'ecb-vc-advices)))
 
 ;; -- end of vc-support ---------------

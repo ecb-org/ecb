@@ -157,12 +157,12 @@ is not available then `find-file' is called."
   (cl-case ecb-jde-set-directories-buffer-to-jde-sourcepath
     (add
      (add-hook 'ecb-source-path-functions
-               'ecb-jde-get-source-path))
+               #'ecb-jde-get-source-path))
     (replace
      (setq ecb-source-path (ecb-jde-get-source-path)))
     (otherwise
      (remove-hook 'ecb-source-path-functions
-                  'ecb-jde-get-source-path)))
+                  #'ecb-jde-get-source-path)))
   (ecb-update-directories-buffer))
 
 

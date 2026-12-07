@@ -220,7 +220,7 @@ If set the user can easily jump back."
   (mapcar (lambda (fkt-elem)
             (cons (intern
                    (concat "ecb-"
-                           (mapconcat 'identity
+                           (mapconcat #'identity
                                       (cdr (split-string (symbol-name fkt-elem) "-"))
                                       "-")))
                   (intern
@@ -2086,7 +2086,7 @@ onto the whole tag-table are performed by `ecb-apply-tag-table-filters'.")
             (ecb--semantic-symbol->name-assoc-list)))
          (choice (or tag-class
                      (ecb-query-string "Tag-class filter:"
-                                       (mapcar 'cdr
+                                       (mapcar #'cdr
                                                curr-semantic-symbol->name-assoc-list))))
          (class (or tag-class
                     (symbol-name
@@ -2554,7 +2554,7 @@ the option `ecb-mode-line-prefixes'."
         (put-text-property
          0 (length str) 'help-echo
          (concat "Filter-Stack: "
-                 (mapconcat 'identity
+                 (mapconcat #'identity
                             (cl-loop for f-elem being the elements of filters using (index f-elem-index)
                                   collect (let ((f-type-str (nth 3 f-elem) )
                                                 (f-str (nth 4 f-elem)))
@@ -2580,7 +2580,7 @@ otherwise nil."
 (defun ecb-apply-default-tag-filter ()
   "Applies all default-tag-filters specified in `ecb-default-tag-filter' for
 the current file."
-  (remove-hook 'post-command-hook 'ecb-apply-default-tag-filter)
+  (remove-hook 'post-command-hook #'ecb-apply-default-tag-filter)
   (ignore-errors
     (let ((tag-filter-list (ecb-default-tag-filter-for-current-source)))
       (dolist (filter-spec tag-filter-list)
@@ -2621,7 +2621,7 @@ the current file."
 (defun ecb-find-file-hook ()
   "Adds `ecb-apply-default-tag-filter' to `post-command-hook'. This function
 removes itself from the `post-command-hook'."
-  (add-hook 'post-command-hook 'ecb-apply-default-tag-filter))
+  (add-hook 'post-command-hook #'ecb-apply-default-tag-filter))
 
 ;; adding tags to the Methods-buffer
 
@@ -4115,7 +4115,7 @@ new nop-command \(otherwise the cursor jumps back to the tree-buffer).")
                         (not ecb-unhighlight-hook-called))
                    (equal key 'mouse-movement)))
       (ecb-overlay-delete ecb-method-overlay)
-      (remove-hook 'pre-command-hook 'ecb-unhighlight-tag-header)))
+      (remove-hook 'pre-command-hook #'ecb-unhighlight-tag-header)))
   (setq ecb-unhighlight-hook-called t))
 
 
@@ -4129,7 +4129,7 @@ TAG. Returns current point"
                       (ecb-line-end-pos)
                       (current-buffer)))
   (setq ecb-unhighlight-hook-called nil)
-  (add-hook 'pre-command-hook 'ecb-unhighlight-tag-header)
+  (add-hook 'pre-command-hook #'ecb-unhighlight-tag-header)
   (point))
 
 

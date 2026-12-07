@@ -2190,11 +2190,11 @@ possible destinations are immediately shown in a completion-buffer."
           (if use-immediate-completion
               (ecb-window-select
                (cdr (assoc (ecb-offer-choices "Select a window: "
-                                              (mapcar 'car choices-buffer-name-alist))
+                                              (mapcar #'car choices-buffer-name-alist))
                            choices-buffer-name-alist)))
             (ecb-window-select
              (cdr (assoc (ecb-query-string "Select a window: "
-                                           (mapcar 'car choices-buffer-name-alist))
+                                           (mapcar #'car choices-buffer-name-alist))
                          choices-buffer-name-alist)))))))))
 
 (defun ecb-goto-window-compilation ()
@@ -4571,7 +4571,7 @@ for the quick version!"
            (not (ecb-windows-all-hidden))
            (not (ecb-buffer-is-maximized-p))
            (not (minibuffer-window-active-p (minibuffer-window ecb-frame)))
-           (not (equal (mapcar 'buffer-name
+           (not (equal (mapcar #'buffer-name
                                (ecb-get-current-visible-ecb-buffers))
                        ecb-special-ecb-buffers-of-current-layout))
            ;; Klaus Berndl <klaus.berndl@sdm.de>: Currently this is not
@@ -4595,7 +4595,7 @@ for the quick version!"
         (setq success (condition-case oops
                           (progn
                             (ecb-redraw-layout-full nil nil config-data)
-                            (equal (mapcar 'buffer-name
+                            (equal (mapcar #'buffer-name
                                            (ecb-get-current-visible-ecb-buffers))
                                    ecb-special-ecb-buffers-of-current-layout))
                         (error
@@ -4985,7 +4985,7 @@ contain the buffer before the emergency-redraw."
                   (and (null ecb-windows-creator)
                        (ecb-windows-all-displayed no-ecb-windows)))
           (setq ecb-special-ecb-buffers-of-current-layout
-                (mapcar 'buffer-name current-ecb-buffers)))
+                (mapcar #'buffer-name current-ecb-buffers)))
 
         ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: for the following we
         ;; should add a special after-redraw-layout-actions registry where all
