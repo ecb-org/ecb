@@ -81,6 +81,20 @@
 (require 'ecb-compilation)
 (require 'ecb-common-browser)
 
+(declare-function file-remote-p "tramp" (file &optional identification connected))
+
+(defun ecb-eshell-directory-remote-p (directory)
+  "Return non-nil if DIRECTORY is a remote file name.
+Bind `default-directory' to a local directory before loading
+TRAMP. Otherwise `require' looks up files such as `time-stamp'
+relative to DIRECTORY, and Emacs 29 and 30 recurse through
+`tramp-cache'.
+DIRECTORY is an argument."
+  (and (stringp directory)
+       (let ((default-directory temporary-file-directory))
+         (require 'tramp nil t)
+         (file-remote-p directory))))
+
 ;; Defined in ecb.el and ecb-layout.el. A bare defvar keeps the
 ;; references dynamic under lexical binding.
 (defvar ecb-minor-mode)
@@ -287,7 +301,8 @@ load or activate eshell - it just prepares ECB to work perfectly with eshell."
   "Synchronize the eshell with the directory of current source-buffer.
 This is only done if the eshell is currently visible in the compile-window of
 ECB and if either this function is called interactively or
-`ecb-eshell-buffer-sync' is not nil."
+`ecb-eshell-buffer-sync' is not nil. A remote directory is left alone,
+because changing to it would open a TRAMP connection."
   (when (and (equal (selected-frame) ecb-frame)
              (ecb-compile-window-live-p)
              (ecb-point-in-edit-window-number))
@@ -302,6 +317,11 @@ ECB and if either this function is called interactively or
       (when (and (bufferp my-eshell-buffer)
                  (stringp my-reference-directory)
                  (stringp my-eshell-directory)
+                 ;; `eshell/cd' of a TRAMP path opens a connection.
+                 ;; Repeating that on every visit freezes Emacs until
+                 ;; `C-g'. Issue #14.
+                 (not (ecb-eshell-directory-remote-p my-reference-directory))
+                 (not (ecb-eshell-directory-remote-p my-eshell-directory))
                  (not (ecb-string= (ecb-fix-filename my-reference-directory)
                                    (ecb-fix-filename my-eshell-directory))))
         (ecb-eshell-save-buffer-history
