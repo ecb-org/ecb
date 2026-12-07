@@ -212,6 +212,20 @@ Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
     ;; the *Messages* content is appended after the body
     (should (string-match-p "Messages" (buffer-string)))))
 
+(ert-deftest ecb-help-docs-say-info-manual-is-built ()
+  "The install docs say to build info-help, and do not claim it ships.
+Issue #30: README and the manual said the distribution already
+contained info-help. A checkout does not. `make online-help' builds
+it.
+https://github.com/ecb-org/ecb/issues/30"
+  (dolist (file '("README" "ecb.texi"))
+    (with-temp-buffer
+      (insert-file-contents (expand-file-name file ecb-test-root-dir))
+      (should (string-match-p "make online-help" (buffer-string)))
+      (should (string-match-p "info-help/ecb\\.info" (buffer-string)))
+      (should-not (string-match-p "distribution contains a subdirectory"
+                                  (buffer-string))))))
+
 (ert-deftest ecb-help-info-handles-missing-file ()
   (let ((called nil))
     (cl-letf (((symbol-function 'info) (lambda (file) (setq called file))))

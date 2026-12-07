@@ -666,27 +666,21 @@ using the @file{Makefile}.)
 
 @item Installing the Info-help of ECB
 
-The ECB distribution contains a subdirectory @file{info-help} which
-contains the online-help of ECB in Info-format. You can install this
-online help so it's available in the Top-directory of Info. There are
-two ways to do this:
+@code{make online-help}, or @code{make}, builds a subdirectory
+@file{info-help} from @file{ecb.texi}. That build needs
+@command{makeinfo}. @code{ecb-show-help} reads
+@file{info-help/ecb.info} from the ECB directory. If that file is
+missing, ECB tells you to run @code{make online-help}.
+
+To make the manual available from @kbd{M-x info}, install the built
+files into Emacs's Info directory. There are two ways to do this:
 
 @itemize @minus
 @item Use ``install-info'' (recommended):
 
-@enumerate
-@item
-Copy the files of the subdirectory @file{info-help} into the
-info-directory of Emacs
-
-@item
-Install the file @file{info-help/ecb.info} with the command
-``install-info'' (if available on your system) in the @file{dir}-file.
-@end enumerate
-
 The supplied @file{Makefile} offers a target @code{install-help} which
-does both of these steps. You have just to call @code{make
-install-help} with the correct EMACSINFOPATH set (see the comment in
+copies @file{info-help} into the Info directory and registers
+@file{ecb.info}. Call it with EMACSINFOPATH set (see the comment in
 @file{Makefile}). Here is an example:
 
 @example
@@ -699,9 +693,8 @@ Copy the files of the subdirectory @file{info-help} into the
 info-directory of Emacs and modify the file @file{dir} manually.
 @end itemize
 
-But it doesn't matter if you do not execute this step (8.) because the
-online help of ECB is always available though, see
-@code{ecb-show-help} (@pxref{Interactive ECB commands}).
+This install step is optional. @code{ecb-show-help} reads the built
+file in the ECB directory (@pxref{Interactive ECB commands}).
 
 @end enumerate
 

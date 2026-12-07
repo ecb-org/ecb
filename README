@@ -5,9 +5,10 @@ About
 -----
 
 This package contains a code browser for several programming-languages for
-Emacs. For instructions on how to use the browser read the online-help
-either with the shipped info-manual (see "Usage" below) or direct from the
-new github ECB-Homepage at https://github.com/ecb-new-home/ecb
+Emacs. For instructions on how to use the browser, build the Info
+manual with `make online-help' and read it with `ecb-show-help' (see
+"Usage" below), or read it from the github ECB homepage at
+https://github.com/ecb-new-home/ecb
 
 The latest version can be found at: https://github.com/ecb-new-home/ecb
 
@@ -106,33 +107,30 @@ these optional installation steps:
 
   8. Installing the Info-help of ECB
 
-     The ECB distribution contains a subdirectory `info-help' which contains
-     the online-help of ECB in Info-format. You can install this online help
-     so it's available in the Top-directory of Info. There are two ways to do
-     this:
+     `make online-help', or `make', builds a subdirectory `info-help'
+     from `ecb.texi'. That build needs `makeinfo'. `ecb-show-help'
+     reads `info-help/ecb.info' from the ECB directory. If that file
+     is missing, ECB tells you to run `make online-help'.
+
+     To make the manual available from `M-x info', install the built
+     files into Emacs's Info directory. There are two ways to do this:
 
         - Use "install-info" (recommended):
 
-            1. Copy the files of the subdirectory `info-help' into the
-               info-directory of Emacs
-
-            2. Install the file `info-help/ecb.info' with the command
-               "install-info" (if available on your system) in the `dir'-file.
-
-          The supplied `Makefile' offers a target `install-help' which does
-          both of these steps. You have just to call `make install-help' with
-          the correct EMACSINFOPATH set (see the comment in `Makefile'). Here
-          is an example:
+          The supplied `Makefile' offers a target `install-help' which
+          copies `info-help' into the Info directory and registers
+          `ecb.info'. Call it with EMACSINFOPATH set (see the comment
+          in `Makefile'). Here is an example:
 
              make EMACSINFOPATH=/path/to/emacs/info install-help
 
-        - Manually Installation:
+        - Manually:
 
           Copy the files of the subdirectory `info-help' into the
           info-directory of Emacs and modify the file `dir' manually.
 
-     But it doesn't matter if you do not execute this step (8.) because the
-     online help of ECB is always available though, see `ecb-show-help'.
+     This install step is optional. `ecb-show-help' reads the built
+     file in the ECB directory.
 
 --------------
 Using Makefile
