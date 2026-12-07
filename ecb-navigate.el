@@ -157,9 +157,7 @@ non-number is printed as text instead of being passed to `int-to-string'."
 (defun ecb-nav-tag-history-item-new (tag-name tag-buffer tag-start
                                               tag-end &optional narrow)
 
-  ;; TODO : tec-leo remove tag-name
-; (ecb-nav-tag-history-item tag-name
-  (ecb-nav-tag-history-item   :tag-buffer tag-buffer
+  (ecb-nav-tag-history-item :tag-buffer tag-buffer
                               :tag-start tag-start
                               :tag-end tag-end
                               :tag-name tag-name
@@ -241,8 +239,6 @@ case no position saving is done."
          (ind-buffer-name (and file
                                (buffer-base-buffer)
                                (buffer-name)))
-         ;; TODO : tec-leo remove buffer name
-         ; (item (ecb-nav-file-history-item (buffer-name)
          (item (ecb-nav-file-history-item :file file
                                           :indirect-buffer-name ind-buffer-name)))
     (ecb-nav-set-pos item (point))

@@ -195,7 +195,6 @@
 ;; Variables
 ;;====================================================
 
-; TODO : leo insert error object variable
 (defvar ecb-error-object nil
   "Error object which contains the the error in a condition-case")
 
