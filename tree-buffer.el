@@ -31,10 +31,11 @@
 
 ;;; Commentary:
 
-;; Functions for tree buffers.
-;;
-;; This file is part of the ECB package which can be found at:
-;; http://ecb.sourceforge.net
+;; Internal tree-buffer library shipped with ECB.  It is not a separate
+;; package.  Functions and variables keep the `tree-buffer-' and
+;; `tree-node-' prefixes because ECB callers and saved customizations use
+;; those names.  `package-lint' reports the prefix; that report is
+;; expected.
 
 ;;; History
 ;;
