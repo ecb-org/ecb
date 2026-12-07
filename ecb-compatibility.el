@@ -316,8 +316,6 @@ does all necessary after finishing ediff."
 
 ;; The code of the view-package of GNU Emacs has to be advices when the
 ;; view-buffer is displayed in the compile-window of ECB.
-;; The much simpler view-mechanism of XEmacs (view-less.el) should work out of
-;; the box.
 
 ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: for Emacs 22 we need also a
 ;; workaround when no compile-window is active because the return-to-alist

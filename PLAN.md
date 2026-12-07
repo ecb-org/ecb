@@ -1097,11 +1097,11 @@ apologize in that comment.
     and the history constructors already use keyword arguments. Klaus
     Berndl's notes that still name work stay.
     `ecb-finished-leo-todo-comments-are-gone`.
-12. **XEmacs comments** (#107). XEmacs comments remain in the Lisp files
-    and `ecb.texi`. Dead XEmacs code was removed in Step 5, including
-    the mode-line maps and the image-click branch. Remove a comment that
-    only describes XEmacs behavior Emacs 29 no longer has. Leave a
-    comment that still explains a branch the code takes.
+12. **XEmacs comments** (#107). **Done.** Comments that only
+    describe XEmacs behavior are removed, including the unused XEmacs
+    menu builder and the manual's XEmacs-package install section. The
+    handle-image skip still records the XEmacs display bug, because
+    that branch still runs. `ecb-xemacs-only-comments-are-gone`.
 
 ## Sizing
 

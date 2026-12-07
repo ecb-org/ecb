@@ -612,6 +612,30 @@ visible text."
       (dframe-mouse-set-point event)
       (should (= (point) target)))))
 
+(ert-deftest ecb-xemacs-only-comments-are-gone ()
+  "Comments that only describe XEmacs behavior are gone.
+The handle-image skip still records the XEmacs display bug, because
+that branch still runs. The upgrade news keeps its historical note.
+https://github.com/ecb-org/ecb/issues/107"
+  (dolist (file '("ecb.el" "ecb-layout.el" "tree-buffer.el" "ecb-util.el"
+                  "ecb-method-browser.el" "ecb-common-browser.el"
+                  "ecb-file-browser.el" "ecb-compatibility.el" "ecb-help.el"
+                  "ecb-upgrade.el"))
+    (with-temp-buffer
+      (insert-file-contents (expand-file-name file ecb-test-root-dir))
+      (dolist (phrase '("only used for xemacs"
+                        "XEmacs-sideeffect"
+                        "tree-buffer-create-menu-xemacs"
+                        "max-lisp-eval-depth exceeded"))
+        (should-not (search-forward phrase nil t)))))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "tree-buffer.el" ecb-test-root-dir))
+    (should (search-forward "not able to display adjacent images" nil t)))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb.texi" ecb-test-root-dir))
+    (should-not (search-forward "ECB as XEmacs-package" nil t))
+    (should-not (search-forward "tree-buffer-enable-xemacs-image-bug-hack" nil t))))
+
 (ert-deftest ecb-speedbar-mouse-set-point-ignores-xemacs-glyph-functions ()
   "Image clicks follow the event. The XEmacs glyph branch is gone."
   (ecb-test-with-ecb _proj

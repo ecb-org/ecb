@@ -298,10 +298,8 @@ in this list then there is no additional special image-directory for it.
 
 ECB comes with predefined images in several different heights - so for the
 most senseful font-heights of a tree-buffer a fitting image-size should be
-available. The images reside either in the subdirectory \"ecb-images\" of the
-ECB-installation or - if ECB is installed as regular XEmacs-package - in the
-ECB-etc data-directory (the directory returned by (locate-data-directory
-\"ecb\")."
+available. The images reside in the subdirectory \"ecb-images\" of the
+ECB-installation."
   :group 'ecb-tree-buffer
   :type '(cons (directory :tag "Full default image-path")
                (repeat (cons (choice :menu-tag "Buffer-name"
@@ -338,10 +336,7 @@ ECB again to take effect."
 
 (defcustom ecb-tree-easy-hor-scroll 5
   "*Scroll step for easy hor. scrolling via mouse-click in tree-buffers.
-XEmacs has horizontal scroll-bars so invisible parts beyond the right
-window-border of a tree-buffer can always made visible very easy.
-
-GNU Emacs does not have hor. scroll-bars so especially with the mouse it is
+Especially with the mouse it is
 quite impossible to scroll smoothly right and left. The functions
 `scroll-left' and `scroll-right' can be annoying and are also not bound to
 mouse-buttons.
@@ -370,9 +365,7 @@ no parent then just the next node above is displayed in the header-line. The
 node displayed in the header-line is exactly in the same manner clickable as
 all other nodes.
 
-See also `ecb-tree-stickynode-indent-string'.
-
-This feature is only available with Gnu Emacs, not with XEmacs."
+See also `ecb-tree-stickynode-indent-string'."
   :group 'ecb-tree-buffer
   :group 'ecb-most-important
   :type 'boolean)
@@ -1747,8 +1740,7 @@ not nil then in both PATH and FILENAME env-var substitution is done. If the
                                       ;; currently all protocols like tramp,
                                       ;; ange-ftp or efs support only not
                                       ;; windows-remote-hosts ==> we must not
-                                      ;; add a backslash here (would be done
-                                      ;; in case of a native Windows-XEmacs)
+                                      ;; add a backslash here
                                       (ecb-directory-sep-string path))
                                     (file-name-nondirectory (if substitute-env-vars
                                                                 (substitute-in-file-name filename)
