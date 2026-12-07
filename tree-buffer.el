@@ -2117,7 +2117,8 @@ Each display-able key (e.g. all keys normally bound to `self-insert-command')
 is appended to the current search-pattern. The tree-buffer tries to jump to
 the current search-pattern. If no match is found then nothing is done. Some
 special keys:
-- [backspace], [delete], and DEL (character 127): Delete the last character from the search-pattern.
+- [backspace], [delete], and DEL (character 127):
+  Delete the last character from the search-pattern.
 - [home]: Delete the complete search-pattern
 - [end]: Expand either to a complete node if current search-pattern is
          already unique or expands to the greatest common prefix of the nodes.
