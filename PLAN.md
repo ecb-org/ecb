@@ -1009,10 +1009,10 @@ comment for taking so long.
    `after-selection` or `both`, leaving the compile window for an
    edit window shrinks it even when `display-buffer' suppressed the
    selection handler. `ecb-compile-window-shrinks-when-leaving-for-edit-window`.
-9. **Minibuffer completion after activation** (#10). Once ECB is active,
-   completion in the minibuffer does not insert the selected candidate.
-   Reported against Emacs 25; reproduce on 29 and newer before treating it
-   as current.
+9. **Minibuffer completion after activation** (#10). **Done.**
+   Completion help was displayed in the minibuffer window, so the
+   candidate was never inserted. It is shown in the edit window
+   instead. `ecb-minibuffer-completion-inserts-the-candidate`.
 10. **Read-only prompt for a new file** (#9). After activation, visiting a
     new file in a directory that does not exist prompts "File is read-only
     on disk. Make buffer read-only, too?"

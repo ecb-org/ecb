@@ -328,5 +328,51 @@ notice first. The runtime `ecb-version' stays 2.52 until the release tag."
   (ecb-test-with-ecb _proj
     (should-not (ecb-path-selected-source))))
 
+(ert-deftest ecb-minibuffer-completion-inserts-the-candidate ()
+  "Minibuffer completion inserts the selected candidate while ECB is active.
+Issue #10: completion help was displayed in the minibuffer window,
+so the minibuffer was no longer active and the candidate was never
+inserted.
+https://github.com/ecb-org/ecb/issues/10"
+  (require 'ert-x)
+  (ecb-test-with-temp-project proj
+    (ecb-test-prepare-frame)
+    (setq default-directory (file-name-as-directory proj))
+    (let ((ecb-source-path (list proj))
+          (ecb-compile-window-height nil)
+          (ecb-tip-of-the-day nil)
+          (ecb-auto-compatibility-check nil)
+          (ecb-version-check nil)
+          (ecb-stealthy-tasks-delay 1000)
+          (ecb-basic-buffer-sync-delay nil)
+          (ecb-highlight-tag-with-point-delay nil)
+          (ecb-split-edit-window-after-start nil)
+          (ecb-clear-caches-before-activate t)
+          (ecb-major-modes-show-or-hide '(nil))
+          (ecb-layout-name "left8")
+          (ecb-windows-width 0.25)
+          (ecb-windows-height 0.33)
+          (same nil))
+      (unwind-protect
+          (progn
+            (ecb-activate)
+            (should ecb-minor-mode)
+            (let ((result
+                   (minibuffer-with-setup-hook
+                       (lambda ()
+                         (minibuffer-completion-help)
+                         (setq same
+                               (eq (active-minibuffer-window)
+                                   (get-buffer-window "*Completions*" 0))))
+                     (ert-simulate-keys (listify-key-sequence "b\t\r")
+                       (completing-read "Pick: " '("alpha" "beta"))))))
+              (should (equal result "beta"))
+              (should-not same)
+              (should-not (equal (buffer-name
+                                  (window-buffer
+                                   (car (ecb-canonical-edit-windows-list))))
+                                 "*Completions*"))))
+        (ecb-test-force-deactivate)))))
+
 (provide 'ecb-test)
 ;;; ecb-test.el ends here
