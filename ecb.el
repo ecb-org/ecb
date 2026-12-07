@@ -902,6 +902,19 @@ ITEM is an argument."
   (add-minor-mode 'ecb-minor-mode
                   'ecb-minor-mode-text ecb-mode-map))
 
+(defun ecb-prefer-minor-mode-map ()
+  "Keep `ecb-mode-map' ahead of minor modes enabled after ECB.
+EDE binds `C-c . g' to `ede-rescan-toplevel'. Loading EDE puts
+that map in front of ECB, so the goto prefix never runs and EDE
+reports that no project is open. Issue #19."
+  (when ecb-minor-mode
+    (let ((entry (assq 'ecb-minor-mode minor-mode-map-alist)))
+      (when (and entry (not (eq entry (car minor-mode-map-alist))))
+        (setq minor-mode-map-alist
+              (cons entry (delq entry minor-mode-map-alist)))))))
+
+(add-hook 'ede-minor-mode-hook #'ecb-prefer-minor-mode-map)
+
 (defcustom ecb-key-map
   '("C-c ." . ((t "fh" ecb-history-filter)
                (t "fs" ecb-sources-filter)
@@ -1314,6 +1327,9 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
             "Errors during the hooks of ecb-activate-hook." ecb-error-object)))
 
         (setq ecb-minor-mode t)
+        ;; A hook during activation may have loaded EDE and put its
+        ;; `C-c .' map in front of ECB.
+        (ecb-prefer-minor-mode-map)
         (message "The ECB is now activated.")
 
         (condition-case ecb-error-object
