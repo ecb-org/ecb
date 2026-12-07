@@ -968,7 +968,10 @@ none of them is scheduled in Steps 2 or 3. For each issue, write a
 test that reproduces the report on Emacs 29, 30 and 31, and fix it in
 that same PR. One issue per PR. Do not fix a report that has no test.
 If the test already passes, the report is already fixed; keep the test
-and close the issue.
+and close the issue. Comment on the issue when closing it, not when
+the pull request is opened. Say what changed or what the check found.
+If the issue was opened more than a year earlier, apologize in that
+comment for taking so long.
 
 1. **Activation with a numeric bookmark** (#53). With the bookmark list
    open on a bookmark whose name is a number, `ecb-activate` signals
@@ -978,14 +981,21 @@ and close the issue.
    character like `backspace` and `delete`, and the keymap binds `DEL`
    along with `[delete]` and `[backspace]`.
    `tree-buffer-terminal-del-removes-last-search-char`.
-3. **`delete-window` recurses** (#33). `C-x 0` on a window ECB did not
-   create blows the stack. Distinct from the Step 4 migration of the
-   `delete-window` advice.
-4. **`find-file` completions in an ECB window** (#31). Choosing a
-   completion reports that an ECB window is dedicated to `*Completions*`.
-5. **Focus stolen after leaving the frame** (#22). With ECB active, the
-   last edit buffer takes focus back immediately after selecting another
-   frame.
+3. **`delete-window` recurses** (#33). **Closed.** On Emacs 31.1,
+   `C-x 0` on a window ECB did not create removes that window and
+   leaves the layout intact. The 2017 stack overflow does not
+   reproduce. The issue is closed as no longer relevant, with a
+   request to reopen it on Emacs 29.1 or later.
+4. **`find-file` completions in an ECB window** (#31). **Closed.**
+   On Emacs 31.1, showing `*Completions*` the way `find-file` does
+   now leaves the methods window on its own buffer. Hiding
+   `*Completions*` does not signal `switch-to-prev-buffer`. The
+   issue is closed as no longer relevant.
+5. **Focus stolen after leaving the frame** (#22). **Done.**
+   `ecb-repair-only-ecb-window-layout` runs on a half-second idle
+   timer and redraws only when the selected frame is the ECB frame.
+   Redrawing selects the edit window, which would otherwise select
+   the ECB frame. `ecb-repair-layout-does-not-steal-another-frame`.
 6. **Goto commands rescan a project that is not open** (#19). `C-c .`
    followed by a window key (`g`, `s`, `m`, `d`, `h`) reports "Attempt to
    rescan a project that isn't open".

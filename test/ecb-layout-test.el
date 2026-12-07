@@ -408,6 +408,27 @@ edit window, and that advice hid the compile window."
                      `(vertical (horizontal ,ecb-methods-buffer-name ,ecb-layout-test-edit-buffer)
                                 "*Messages*"))))))
 
+(ert-deftest ecb-repair-layout-does-not-steal-another-frame ()
+  "The idle layout repair does not run from another frame.
+Issue #22: `ecb-repair-only-ecb-window-layout' runs every half
+second. Redrawing selects the edit window, and `select-window'
+selects that window's frame, so the last edit buffer takes focus
+back. A repair while another frame is selected must leave the
+broken layout alone. On the ECB frame the same break is repaired.
+https://github.com/ecb-org/ecb/issues/22"
+  (ecb-test-with-ecb _proj
+    (ecb-test-with-compile-window
+      (let ((history (get-buffer-window ecb-history-buffer-name ecb-frame)))
+        (set-window-dedicated-p history nil)
+        (delete-window history)
+        (cl-letf (((symbol-function 'selected-frame)
+                   (lambda () (make-symbol "other-frame"))))
+          (ecb-repair-only-ecb-window-layout)
+          (should-not (get-buffer-window ecb-history-buffer-name ecb-frame))))
+      (ecb-repair-only-ecb-window-layout)
+      (should (get-buffer-window ecb-history-buffer-name ecb-frame))
+      (should (eq (selected-window) ecb-edit-window)))))
+
 ;;; ----------------------------------------------------------------------
 ;;; Edit area and advised window commands
 ;;; ----------------------------------------------------------------------
