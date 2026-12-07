@@ -1001,8 +1001,10 @@ comment for taking so long.
    Loading EDE put its map ahead of ECB, so `C-c . gs`, `gm`, `gd`,
    and `gh` never ran. `ecb-prefer-minor-mode-map` puts ECB's map
    first again. `ecb-goto-prefix-wins-over-ede`.
-7. **Eshell sync on a remote path** (#14). `ecb-eshell-buffer-sync` does
-   not return when the current directory is a TRAMP path.
+7. **Eshell sync on a remote path** (#14). **Done.**
+   `ecb-eshell-buffer-sync` does not `cd` when either directory is
+   remote, so a TRAMP path does not open a connection. A local
+   directory change still syncs. `ecb-eshell-sync-skips-a-remote-directory`.
 8. **Compile window stays enlarged** (#13). After
    `ecb-compile-window-temporally-enlarge`, moving point from the compile
    window to an edit window does not always shrink it. The Step 2
