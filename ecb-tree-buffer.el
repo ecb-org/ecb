@@ -251,9 +251,9 @@
 (define-obsolete-function-alias 'tree-buffer-spec->maybe-empty-node-types 'ecb-tree-buffer-spec->maybe-empty-node-types "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->leaf-node-types 'ecb-tree-buffer-spec->leaf-node-types "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->general-face 'ecb-tree-buffer-spec->general-face "2.53")
-(define-obsolete-function-alias 'tree-buffer-spec->incr-search-additional-pattern 'ecb-tree-buffer-spec->incr-search-additional-pattern "2.53")
+(define-obsolete-function-alias 'tree-buffer-spec->incr-search-additional-pattern 'ecb-tree-buffer-spec->incr-search-extra-pattern "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->incr-search-p 'ecb-tree-buffer-spec->incr-search-p "2.53")
-(define-obsolete-function-alias 'tree-buffer-spec->reduce-tree-for-incr-search-fn 'ecb-tree-buffer-spec->reduce-tree-for-incr-search-fn "2.53")
+(define-obsolete-function-alias 'tree-buffer-spec->reduce-tree-for-incr-search-fn 'ecb-tree-buffer-spec->reduce-tree-for-search-fn "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->hor-scroll-step 'ecb-tree-buffer-spec->hor-scroll-step "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->default-images-dir 'ecb-tree-buffer-spec->default-images-dir "2.53")
 (define-obsolete-function-alias 'tree-buffer-spec->additional-images-dir 'ecb-tree-buffer-spec->additional-images-dir "2.53")
@@ -942,7 +942,7 @@ The value is buffer-local in current tree-buffer.")
 The value is buffer-local in current tree-buffer.")
 
 (defvar ecb-tree-buffer-spec nil
-  "A buffer-local object of type `ecb-tree-spec'.")
+  "A buffer-local object of type `ecb-tree-buffer-spec'.")
 
 (defvar ecb-tree-buffer-hscroll-number 0
   "Current value of horizontal ecb-tree-buffer-scrolling'.
@@ -956,16 +956,14 @@ the header-line of the tree-buffer.")
 
 ;; tree-buffer specification
 ;;
-;; Emacs 29 copies the type name into each generated accessor docstring
-;; and warns when that line is wider than 80 characters.  The longest
-;; slot makes the `ecb-tree-buffer-spec' spelling 83 characters, so the
-;; type name stays short.  Accessors keep the `ecb-tree-buffer-spec->'
-;; prefix.
+;; Emacs 29's inlined accessors get a compiler macro whose docstring is
+;; "compiler-macro for inlining `NAME'."  The two search slots use
+;; shorter names so that line stays within 80 characters.  The public
+;; constructor still takes the longer keywords.
 
-(cl-defstruct (ecb-tree-spec
+(cl-defstruct (ecb-tree-buffer-spec
                (:constructor -tree-buffer-spec-new)
                (:copier nil)
-               (:predicate ecb-tree-buffer-spec-p)
                (:conc-name ecb-tree-buffer-spec->))
   (tree-indent nil :read-only t)
   (menu-creator nil :read-only t)
@@ -988,9 +986,9 @@ the header-line of the tree-buffer.")
   (maybe-empty-node-types nil :read-only t)
   (leaf-node-types nil :read-only t)
   (general-face nil :read-only t)
-  (incr-search-additional-pattern nil :read-only t)
+  (incr-search-extra-pattern nil :read-only t)
   (incr-search-p nil :read-only t)
-  (reduce-tree-for-incr-search-fn nil :read-only t)
+  (reduce-tree-for-search-fn nil :read-only t)
   (hor-scroll-step nil :read-only t)
   (default-images-dir nil :read-only t)
   (additional-images-dir nil :read-only t)
@@ -1067,9 +1065,9 @@ TREE-INDENT is an argument."
                            :maybe-empty-node-types maybe-empty-node-types
                            :leaf-node-types leaf-node-types
                            :general-face general-face
-                           :incr-search-additional-pattern incr-search-additional-pattern
+                           :incr-search-extra-pattern incr-search-additional-pattern
                            :incr-search-p incr-search-p
-                           :reduce-tree-for-incr-search-fn
+                           :reduce-tree-for-search-fn
                            (or (and (functionp reduce-tree-for-incr-search-fn)
                                     reduce-tree-for-incr-search-fn)
                                'ignore)
@@ -2284,7 +2282,7 @@ ROOT must be either that root-node automatically created by
 ONLY-PREFIX is not nil then only common prefix is returned."
   (let ((change-word-sub (concat (if only-prefix
                                      (concat "^"
-                                             (car (ecb-tree-buffer-spec->incr-search-additional-pattern
+                                             (car (ecb-tree-buffer-spec->incr-search-extra-pattern
                                                    ecb-tree-buffer-spec)))
                                    "")
                                  "\\(" (regexp-quote subs) "\\)"))
@@ -2296,9 +2294,9 @@ ONLY-PREFIX is not nil then only common prefix is returned."
                                     (substring word
                                                (match-beginning
                                                 (if (and only-prefix
-                                                         (cdr (ecb-tree-buffer-spec->incr-search-additional-pattern
+                                                         (cdr (ecb-tree-buffer-spec->incr-search-extra-pattern
                                                                ecb-tree-buffer-spec)))
-                                                    (1+ (cdr (ecb-tree-buffer-spec->incr-search-additional-pattern
+                                                    (1+ (cdr (ecb-tree-buffer-spec->incr-search-extra-pattern
                                                               ecb-tree-buffer-spec)))
                                                   1)))
                                   ;; else no match
@@ -2368,7 +2366,7 @@ mentioned above!"
       (setq full-search-regexp
             (concat ecb-tree-buffer-incr-searchpattern-indent-prefix
                     ecb-tree-buffer-incr-searchpattern-expand-prefix
-                    (car (ecb-tree-buffer-spec->incr-search-additional-pattern
+                    (car (ecb-tree-buffer-spec->incr-search-extra-pattern
                           ecb-tree-buffer-spec))
                     (if (equal (ecb-tree-buffer-spec->incr-search-p ecb-tree-buffer-spec)
                                'substring)
@@ -2376,7 +2374,7 @@ mentioned above!"
                       "")
                     (regexp-quote ecb-tree-buffer-incr-searchpattern)))
       (setq ecb-tree-buffer-incr-searchpattern
-            (or (funcall (ecb-tree-buffer-spec->reduce-tree-for-incr-search-fn ecb-tree-buffer-spec)
+            (or (funcall (ecb-tree-buffer-spec->reduce-tree-for-search-fn ecb-tree-buffer-spec)
                          ecb-tree-buffer-incr-searchpattern full-search-regexp)
                 ;; Only if the reduce-function is 'ignore we get nil and then
                 ;; we do not change the `ecb-tree-buffer-incr-searchpattern'
