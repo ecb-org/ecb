@@ -942,7 +942,7 @@ The value is buffer-local in current tree-buffer.")
 The value is buffer-local in current tree-buffer.")
 
 (defvar ecb-tree-buffer-spec nil
-  "A Buffer local object of type ecb-tree-buffer-spec.")
+  "A buffer-local object of type `ecb-tree-spec'.")
 
 (defvar ecb-tree-buffer-hscroll-number 0
   "Current value of horizontal ecb-tree-buffer-scrolling'.
@@ -956,16 +956,17 @@ the header-line of the tree-buffer.")
 
 ;; tree-buffer specification
 ;;
-;; Emacs 29 warns that the generated accessor docstrings are wider than
-;; 80 characters.  The struct name makes "Access slot \"...\" of
-;; `ecb-tree-buffer-spec' struct X." 81 characters for the longest slot.
-;; Emacs 30 and later wrap that line.
+;; Emacs 29 copies the type name into each generated accessor docstring
+;; and warns when that line is wider than 80 characters.  The longest
+;; slot makes the `ecb-tree-buffer-spec' spelling 83 characters, so the
+;; type name stays short.  Accessors keep the `ecb-tree-buffer-spec->'
+;; prefix.
 
-(with-suppressed-warnings ((docstrings))
-(cl-defstruct (ecb-tree-buffer-spec
-            (:constructor -tree-buffer-spec-new)
-            (:copier nil)
-            (:conc-name ecb-tree-buffer-spec->))
+(cl-defstruct (ecb-tree-spec
+               (:constructor -tree-buffer-spec-new)
+               (:copier nil)
+               (:predicate ecb-tree-buffer-spec-p)
+               (:conc-name ecb-tree-buffer-spec->))
   (tree-indent nil :read-only t)
   (menu-creator nil :read-only t)
   (menu-titles nil :read-only t)
@@ -995,7 +996,7 @@ the header-line of the tree-buffer.")
   (additional-images-dir nil :read-only t)
   (image-file-prefix nil :read-only t)
   (style nil :read-only t)
-  (ascii-guide-face nil :read-only t)))
+  (ascii-guide-face nil :read-only t))
 
 ;; Read while building a tree-buffer spec, so they are defined first.
 (defconst ecb-tree-buffer-indent-with-images 3)
