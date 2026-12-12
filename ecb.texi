@@ -319,7 +319,7 @@ All customizable options of ECB
 * ecb-speedbar::                Customizing the speedbar-integration
 * ecb-non-semantic::            Customizing parsing non-semantic sources
 * ecb-winman::                  Customizing window-manager support
-* ecb-mode-line::               Customizing the tree-buffer-modelines
+* ecb-mode-line::               Customizing the ecb-tree-buffer-modelines
 * ecb-version-control::         Customizing the version-control-support
 
 Upgrading and downloading packages
@@ -364,18 +364,18 @@ Entry points for Elisp programmers
 
 * List of variables::           Which variables an Elisp-program can use
 * List of hooks::               All available hooks
-* tree-buffer::                 Full description of the tree-buffer-library
+* tree-buffer::                 Full description of the ecb-tree-buffer-library
 * Adviced functions::           How to deal with the adviced functions
 * The layout-engine::           Programming new layouts and special windows
 
-The library tree-buffer.el
+The library ecb-tree-buffer.el
 
 * Introduction::                General description of tree-buffers
 * A new tree-buffer::           How to create a new tree-buffer
 * A new tree-node::             How to add new tree-nodes to a tree-buffer
 * Updating a tree-buffer::      How to update a tree-buffer after changes
 * Tree-buffer keybindings::     Default and customizable keybindings
-* The tree-buffer-API::         All functions for tree-buffers and -nodes
+* The ecb-tree-buffer-API::         All functions for tree-buffers and -nodes
 * Do not with tree-buffer::     Things which are strictly forbidden
 * Tree-buffer How to::          Dealing with special situations
 
@@ -999,7 +999,7 @@ and many more...
 @item Entry points for Elisp programmers (@pxref{Elisp programming})
 All informations needed by programmers when using some ECB-concepts
 from within other elisp-libraries. This includes a full description
-how to use the ECB-independent library tree-buffer.el. Lists also all
+how to use the ECB-independent library ecb-tree-buffer.el. Lists also all
 available hooks and describes with full working example how to program
 own layouts.
 
@@ -2285,7 +2285,7 @@ directories buffer:
 
 @cindex tmm
 A popup-menu of a tree-buffer can be activated from keyboard with the
-command @code{tree-buffer-show-menu-keyboard} which is bound to
+command @code{ecb-tree-buffer-show-menu-keyboard} which is bound to
 @kbd{M-m} in every tree-buffer. How the popup-menu is displayed
 depends if this command is called with a prefix-argument or not:
 
@@ -3854,7 +3854,7 @@ can change the general style of the tree-buffers with the option
 @code{ecb-tree-buffer-style} and the location of the collapse- and
 expand-symbols and the indentation of sub-nodes in a tree. See
 @code{ecb-tree-indent} and @code{ecb-tree-expand-symbol-before}. More
-details about the different tree-buffer-styles are described in
+details about the different ecb-tree-buffer-styles are described in
 @ref{Tree-buffer styles}.
 
 Here are all currently available layouts (for creating own new layouts
@@ -4863,7 +4863,7 @@ definition of ``next logical is'': Directories --> sources,
 sources/history --> methods. But if the current maximized tree-buffer
 is also contained in the option
 @code{ecb-tree-do-not-leave-window-after-select} (see also the
-tree-buffer-command @code{ecb-toggle-do-not-leave-window-after-select}
+ecb-tree-buffer-command @code{ecb-toggle-do-not-leave-window-after-select}
 which is bound to @key{C-t} in each tree-buffer) then ECB does *not*
 maximize the next logical tree-window but point stays in the currently
 maximized tree-buffer so for example the user can select more than one
@@ -6266,7 +6266,7 @@ been done for a better readable option index. @xref{Option Index}.
 * ecb-speedbar::                Customizing the speedbar-integration
 * ecb-non-semantic::            Customizing parsing non-semantic sources
 * ecb-winman::                  Customizing window-manager support
-* ecb-mode-line::               Customizing the tree-buffer-modelines
+* ecb-mode-line::               Customizing the ecb-tree-buffer-modelines
 * ecb-version-control::         Customizing the version-control-support
 @end menu
 
@@ -6792,7 +6792,7 @@ activate ECB again to take effect
 
 
 
-@defopt tree-buffer-style
+@defopt ecb-tree-buffer-style
 The style of the tree-buffers.
 There are three different styles available:
 
@@ -6951,7 +6951,7 @@ a cons cell where:
 
 car: Default directory where the default images for the tree-buffer
 can be found. It should contain an image for every name of
-@code{tree-buffer-tree-image-names}. The name of an image-file must
+@code{ecb-tree-buffer-tree-image-names}. The name of an image-file must
 be: ``ecb-<NAME of TREE-BUFFER-TREE-IMAGE-NAMES>.<ALLOWED
 EXTENSIONS>''.
 
@@ -6966,7 +6966,7 @@ an additional image-directorie which is searched first for images
 needed for the related tree-buffer. If the image can not be found in
 this directory then the default-directory (see above) is searched. If
 the image can't even be found there the related ascii-symbol is used -
-which is defined in @code{tree-buffer-tree-image-names}. If a
+which is defined in @code{ecb-tree-buffer-tree-image-names}. If a
 tree-buffer is not contained in this list then there is no additional
 special image-directory for it.
 
@@ -7047,7 +7047,7 @@ when it lands in the sticky line.
 Normally the needed value is computed automatically by ECB. But if the result
 is not matching this option allows to customize the indent-string. The default
 value is computed by the function
-@code{tree-buffer-sticky-default-indent-string}, so you can change the needed
+@code{ecb-tree-buffer-sticky-default-indent-string}, so you can change the needed
 value with that starting-point.
 
 Changing this option takes only effect after restarting Emacs!
@@ -7309,17 +7309,17 @@ limit: Just increase the value of the @code{ecb-max-submenu-depth}
 
 The function of a menu-command must follow the following guidelines:
 Such a function must be defined with the macro
-@code{tree-buffer-defpopup-command}! This macro defines a new
+@code{ecb-tree-buffer-defpopup-command}! This macro defines a new
 popup-command whereas the newly defined command gets one argument
-@var{NODE}. See the docstring of @code{tree-buffer-defpopup-command}
+@var{NODE}. See the docstring of @code{ecb-tree-buffer-defpopup-command}
 for further details.
 
 Example for the definition of such a menu-function:
 
 @example
-(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+(ecb-tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   "Prints the name of the directory of the node under point."
-  (let ((node-data=dir (tree-node-get-data node)))
+  (let ((node-data=dir (ecb-tree-node-get-data node)))
      (message ``Dir under node: %s'' node-data=dir)))
 @end example
 
@@ -9344,7 +9344,7 @@ Maximizes the next logical tree-window after a maximized
 node-selection. Selecting a node in a maximized tree-window is handled
 very smart by ECB:
 
-If a tree-buffer-name is not contained in this option then selecting a
+If a ecb-tree-buffer-name is not contained in this option then selecting a
 node in this maximized tree-buffer automatically ``minimizes'' that
 tree-window (i.e. displays all windows of the current layout) so the
 user can perform the next logical step (e.g. the next logical step
@@ -9354,19 +9354,19 @@ displayed - if the current layout contains one; the next logical step
 of selecting a source-file is probably to jump to a certain tag via
 the methods-buffer).
 
-If a tree-buffer-name is contained in this option then selecting a
+If a ecb-tree-buffer-name is contained in this option then selecting a
 node in this tree-buffer automatically maximizes the next logical
 tree-window (e.g. directories --> sources, sources/history -->
 methods). But if the current maximized tree-buffer is also contained
 in the option @code{ecb-tree-do-not-leave-window-after-select} (see
-also the tree-buffer-command
+also the ecb-tree-buffer-command
 @code{ecb-toggle-do-not-leave-window-after-select} which is bound to
 @code{C-t} in each tree-buffer) then ECB does *not* maximize the next
 logical tree-window but point stays in the currently maximized
 tree-buffer so for example the user can select more than one node
 (e.g. more than one source-file from the sources-buffer.
 
-The tree-buffer-name can either be defined as plain string or with a
+The ecb-tree-buffer-name can either be defined as plain string or with a
 symbol which contains the buffer-name as value. The latter one is
 recommended for the builtin ECB-tree-buffers because then simply the
 related option-symbol can be used (e.g.
@@ -9405,7 +9405,7 @@ directories- sources- or history-tree-buffer automatically maximizes
 the next logical tree-window (directories --> sources, sources/history
 --> methods). But if the current maximized tree-buffer is contained in
 the option @code{ecb-tree-do-not-leave-window-after-select} (see also
-the tree-buffer-command
+the ecb-tree-buffer-command
 @code{ecb-toggle-do-not-leave-window-after-select} which is bound to
 @code{C-t} in each tree-buffer) then ECB does *not* maximize the next
 logical tree-window but point stays in the currently maximized
@@ -9646,7 +9646,7 @@ most effective you should not add more than 2 or 3 layouts so every
 layout can be accessed very fast by toggling with
 @code{ecb-toggle-layout}. It is also senseful to add layouts which
 have the same principal outline, i.e. all their tree-buffers are on
-the same side of the frame and the tree-buffer-''column'' (or
+the same side of the frame and the ecb-tree-buffer-''column'' (or
 -''row'') has identical size for the layouts.
 
 Recommended values are for example:
@@ -11970,7 +11970,7 @@ directory. Here is a function which could be added to
 (defun ecb-dir-popup-jde-build (node)
   "Build project in directory."
   (let ((project-file
-	 (expand-file-name jde-ant-buildfile (tree-node-get-data node))))
+	 (expand-file-name jde-ant-buildfile (ecb-tree-node-get-data node))))
     (jde-ant-build project-file "build")))
 @end group
 @end example
@@ -12412,7 +12412,7 @@ Elisp-program. This contains:
 @menu
 * List of variables::           Which variables an Elisp-program can use
 * List of hooks::               All available hooks
-* tree-buffer::                 Full description of the tree-buffer-library
+* tree-buffer::                 Full description of the ecb-tree-buffer-library
 * Adviced functions::           How to deal with the adviced functions
 * The layout-engine::           Programming new layouts and special windows
 @end menu
@@ -12464,11 +12464,11 @@ The following hooks are available:
 Look at the documentation of these hooks to get a detailed description.
 
 @node tree-buffer, Adviced functions, List of hooks, Elisp programming
-@section The library tree-buffer.el
+@section The library ecb-tree-buffer.el
 
-The library tree-buffer.el is an ECB-independent library written
+The library ecb-tree-buffer.el is an ECB-independent library written
 completely in emacs lisp and can be used also by other applications
-than ECB. But the main purpose of tree-buffer.el is to offer a small
+than ECB. But the main purpose of ecb-tree-buffer.el is to offer a small
 but powerful API to create new tree-buffers for ECB, add new
 tree-nodes to a tree-buffer and thus use such a tree-buffer to display
 arbitrary information structured by a tree.
@@ -12476,7 +12476,7 @@ arbitrary information structured by a tree.
 This chapter is for emacs-lisp-programmers and describes how to create
 a new tree-buffer, how to add new tree-nodes to a tree-buffer
 (includes removing and updating already existing tree-nodes) and how
-to use the offered tree-buffer- and tree-node-APIs.
+to use the offered ecb-tree-buffer- and ecb-tree-node-APIs.
 
 @menu
 * Introduction::                General description of tree-buffers
@@ -12484,7 +12484,7 @@ to use the offered tree-buffer- and tree-node-APIs.
 * A new tree-node::             How to add new tree-nodes to a tree-buffer
 * Updating a tree-buffer::      How to update a tree-buffer after changes
 * Tree-buffer keybindings::     Default and customizable keybindings
-* The tree-buffer-API::         All functions for tree-buffers and -nodes
+* The ecb-tree-buffer-API::         All functions for tree-buffers and -nodes
 * Do not with tree-buffer::     Things which are strictly forbidden
 * Tree-buffer How to::          Dealing with special situations
 @end menu
@@ -12511,7 +12511,7 @@ that the root(-node) of a tree-buffer is not visible but only its
 children. In the example below the nodes parent-node-1 and
 parent-node-2 are the children of the invisible root-node. Each
 tree-buffer has exactly one root-node which is created automatically
-by `tree-buffer-create'.
+by `ecb-tree-buffer-create'.
 
 If a tree-node contains at least one child it is displayed with a
 special expand/collapse-symbol (see the example below). This symbol
@@ -12560,31 +12560,31 @@ tree-buffer beginning from creation and ending with the display.
 @enumerate
 @item Create the tree-buffer
 Creating a new tree-buffer has to be done with
-@code{tree-buffer-create} for non ECB-tree-buffers and with the macro
+@code{ecb-tree-buffer-create} for non ECB-tree-buffers and with the macro
 @code{defecb-tree-buffer-creator} when the tree-buffer should be used
 as an ECB-tree-buffer, so it is an ECB-window. See @ref{A new
 tree-buffer} for all details.
 
 @item Add tree-nodes to the tree-buffer
 Adding nodes to the new tree-buffer (means make the new tree-buffer
-the current buffer and call @code{tree-node-new} for a new tree-node
+the current buffer and call @code{ecb-tree-node-new} for a new tree-node
 (note that a root-node for this tree-buffer has been autom. created by
-@code{tree-buffer-create}!). The first tree-node you add to a
+@code{ecb-tree-buffer-create}!). The first tree-node you add to a
 tree-buffer must have always the root-node (avaliable via
-@code{tree-buffer-get-root}) as parent-node. The next nodes can have
+@code{ecb-tree-buffer-get-root}) as parent-node. The next nodes can have
 either one of the fromerly added nodes or the root-node too. All
 tree-nodes haveing the root-node as parent will be displayed at the
 toplevel of the tree-buffer. See @ref{A new tree-node} for all
 details.
 
 @item Display the tree-buffer with current nodes and state
-When you are finished building up the tree-node-structure call
-@code{tree-buffer-update} to display the current tree-structure (again
+When you are finished building up the ecb-tree-node-structure call
+@code{ecb-tree-buffer-update} to display the current tree-structure (again
 after making the tree-buffer the current-buffer). See @ref{Updating a
 tree-buffer} for all details.
 @end enumerate
 
-@strong{IMPORTANT}: First a call of @code{tree-buffer-update} updates
+@strong{IMPORTANT}: First a call of @code{ecb-tree-buffer-update} updates
 the @strong{display} of a tree-buffer, means shows all the tree-nodes
 in an emacs-buffer! Neither creating a tree-buffer nor adding
 tree-nodes display anything; this just builds the internal
@@ -12602,18 +12602,18 @@ edit-buffer.
 The creator-function for a new tree-buffer depends on the fact if the
 new tree-buffer should be used as an ECB-window or not. For a new
 ECB-window the macro @code{defecb-tree-buffer-creator} has to be
-used, otherwise the function @code{tree-buffer-create}. In the end
-both methods use @code{tree-buffer-create} because the BODY-argument
+used, otherwise the function @code{ecb-tree-buffer-create}. In the end
+both methods use @code{ecb-tree-buffer-create} because the BODY-argument
 of @code{defecb-tree-buffer-creator} must contain a call to this
 function!.
 
-This section describes all arguments of @code{tree-buffer-create}.
+This section describes all arguments of @code{ecb-tree-buffer-create}.
 
 Except the first argument @var{NAME} all arguments are key-arguments
 of the form :arg-name arg-value, so for example a call looks like
 
 @example
-(tree-buffer-create <buffer-name> :frame <frame-object> ...).
+(ecb-tree-buffer-create <buffer-name> :frame <frame-object> ...).
 @end example
 
 These key-arguments (all except the first argument @code{NAME}) can be
@@ -12622,7 +12622,7 @@ key-arg-name is always a : followed by the lowercase version of the
 mentioned argument below (e.g. @code{FRAME} --> :frame,
 @code{MOUSE-ACTION-TRIGGER} --> :mouse-action-trigger).
 
-Here is a description of the arguments of @code{tree-buffer-create} -
+Here is a description of the arguments of @code{ecb-tree-buffer-create} -
 also available as docstring for this function (via @kbd{C-h f}). The
 description below contains also some examples for complex-arguments!
 
@@ -12641,7 +12641,7 @@ When a mouse-action is triggered. Allowed values:
 @code{button-release} and @code{button-press}.
 
 @item @var{IS-CLICK-VALID-FN}
-@code{tree-buffer-create} rebinds @kbd{mouse-1}, @kbd{mouse-2},
+@code{ecb-tree-buffer-create} rebinds @kbd{mouse-1}, @kbd{mouse-2},
 @kbd{RET} (and @kbd{TAB}) and also in combination with shift and
 control (not with @kbd{TAB}). @var{IS-CLICK-VALID-FN} is called first
 if a node or an expand-symbol is clicked. This function is called with
@@ -12657,7 +12657,7 @@ Non nil if the SHIFT-key was pressed during mouse-click or RET.
 Non nil if the CONTROL-key was pressed during mouse-click or RET.
 @item meta-pressed:
 Non nil if the META-key was pressed during mouse-click or RET.
-@item tree-buffer-name:
+@item ecb-tree-buffer-name:
 The buffer-name of the tree-buffer where the node has been clicked.
 @end itemize
 
@@ -12674,7 +12674,7 @@ callback-function:
                                   shift-pressed
                                   control-pressed
                                   meta-pressed
-                                  tree-buffer-name)
+                                  ecb-tree-buffer-name)
   (if (eq mouse-button 0)
       (list (if control-pressed 2 1) shift-pressed meta-pressed
             'keyboard)
@@ -12702,7 +12702,7 @@ callback-function:
 This example would be passed as parameter as follows:
 
 @example
-(tree-buffer-create "myname"
+(ecb-tree-buffer-create "myname"
                     :is-click-valid-fn 'ecb-interpret-mouse-click
                     ...)
 @end example
@@ -12717,7 +12717,7 @@ is called with the following parameters:
 @item shift-pressed
 @item control-pressed
 @item meta-pressed
-@item tree-buffer-name
+@item ecb-tree-buffer-name
 @end itemize
 
 For the last four arguments see the description above. This function
@@ -12734,32 +12734,32 @@ callback-function:
 					     shift-pressed
 					     control-pressed
                                              meta-pressed
-					     tree-buffer-name)
+					     ecb-tree-buffer-name)
   (let* ((ecb-button-list (ecb-interpret-mouse-click mouse-button
 						     shift-pressed
 						     control-pressed
                                                      meta-pressed
-						     tree-buffer-name))
+						     ecb-tree-buffer-name))
 	 (ecb-button (nth 0 ecb-button-list))
 	 (shift-mode (nth 1 ecb-button-list))
          (meta-mode (nth 2 ecb-button-list))
          (keyboard-p (equal (nth 3 ecb-button-list) 'keyboard))
-         (maximized-p (ecb-buffer-is-maximized-p tree-buffer-name)))
+         (maximized-p (ecb-buffer-is-maximized-p ecb-tree-buffer-name)))
     ;; now we dispatch to the right action
     (when ecb-button-list
-      (cond ((ecb-string= tree-buffer-name ecb-directories-buffer-name)
+      (cond ((ecb-string= ecb-tree-buffer-name ecb-directories-buffer-name)
 	     (ecb-directory-clicked node ecb-button nil shift-mode
                                     meta-mode))
-	    ((ecb-string= tree-buffer-name ecb-sources-buffer-name)
+	    ((ecb-string= ecb-tree-buffer-name ecb-sources-buffer-name)
 	     (ecb-source-clicked node ecb-button nil shift-mode
                                  meta-mode))
-	    ((ecb-string= tree-buffer-name ecb-history-buffer-name)
+	    ((ecb-string= ecb-tree-buffer-name ecb-history-buffer-name)
 	     (ecb-history-clicked node ecb-button nil shift-mode
                                   meta-mode))
-	    ((ecb-string= tree-buffer-name ecb-methods-buffer-name)
+	    ((ecb-string= ecb-tree-buffer-name ecb-methods-buffer-name)
 	     (ecb-method-clicked node ecb-button nil shift-mode
                                  meta-mode))
-	    ((ecb-string= tree-buffer-name ecb-analyse-buffer-name)
+	    ((ecb-string= ecb-tree-buffer-name ecb-analyse-buffer-name)
 	     (ecb-analyse-node-clicked node ecb-button nil shift-mode
                                        meta-mode))
 	    (t nil)))))
@@ -12769,14 +12769,14 @@ callback-function:
 This example would be passed as parameter as follows:
 
 @example
-(tree-buffer-create "myname"
+(ecb-tree-buffer-create "myname"
                     :node-selected-fn 'ecb-tree-buffer-node-select-callback
                     ...)
 @end example
 
 @strong{IMPORTANT}: This callback must not modify the slot
 @var{EXPANDED} of the passed node because this is done automatically
-by the tree-buffer-library!
+by the ecb-tree-buffer-library!
 
 @item @var{NODE-EXPANDED-FN}
 Function to call if a node is expandable, point stays onto the
@@ -12789,7 +12789,7 @@ called with the following parameters:
 @item shift-pressed
 @item control-pressed
 @item meta-pressed
-@item tree-buffer-name
+@item ecb-tree-buffer-name
 @end itemize
 
 This function should add all children nodes to this node if not
@@ -12799,7 +12799,7 @@ returning!
 
 @strong{IMPORTANT}: This callback must not modify the slot
 @var{EXPANDED} of the passed node because this is done automatically
-by the tree-buffer-library!
+by the ecb-tree-buffer-library!
 
 @item @var{NODE-COLLAPSED-FN}
 Function to call if a node is expandable, point stays onto the
@@ -12812,7 +12812,7 @@ with the following parameters:
 @item shift-pressed
 @item control-pressed
 @item meta-pressed
-@item tree-buffer-name
+@item ecb-tree-buffer-name
 @end itemize
 
 This function is only a callback to inform the owner/user of this
@@ -12824,7 +12824,7 @@ Often a sensefull value for this parameter is the function
 
 @strong{IMPORTANT}: This callback must not modify the slot
 @var{EXPANDED} of the passed node because this is done automatically
-by the tree-buffer-library!
+by the ecb-tree-buffer-library!
 
 @item @var{NODE-MOUSE-OVER-FN}
 Function to call when the mouse is moved over a node. This function is
@@ -12835,7 +12835,7 @@ always return the text which either is printed by the function itself
 or by the caller (if NO-PRINT is not nil). The current buffer for this
 function is the tree-buffer itself. With XEmacs this function is only
 called if the tree-buffer track-mouse mechanism is activated (see the
-function @code{tree-buffer-activate-follow-mouse}). With GNU Emacs >=
+function @code{ecb-tree-buffer-activate-follow-mouse}). With GNU Emacs >=
 21 this function is called by the @code{help-echo} property added to
 each node.
 
@@ -12853,8 +12853,8 @@ callback-function:
                (if (equal (cdr ecb-analyse-show-node-info)
                           'full-info)
                    (ecb-analyse-gen-tag-info
-                    (car (tree-node->data node)))
-                 (tree-node->name node)))))
+                    (car (ecb-tree-node->data node)))
+                 (ecb-tree-node->name node)))))
     (prog1 str
       (unless no-message
         (ecb-nolog-message str)))))
@@ -12891,7 +12891,7 @@ Often a suitable value for this parameter is @code{equal}.
 
 @item @var{MAYBE-EMPTY-NODE-TYPES}
 Nil or a list of node-types (a node-type is an integer which must be
-set with @code{tree-node-new}). Nodes with one of these types are
+set with @code{ecb-tree-node-new}). Nodes with one of these types are
 treated as empty if they are not expandable (i.e. they have no
 children) and will be displayed with the empty-symbol ([x]); for other
 nodes see next argument.
@@ -12925,7 +12925,7 @@ Nil or function which has to return nil or a list of conses, each cons
 for a known node-type of this tree-buffer (the node-type of a node is
 an integer). Example: ((0 . menu-for-type-0) (1 . menu-for-type-1)).
 The cdr of a cons must be a menu in the same format
-@code{tree-buffer-create-menu} expects as argument - see the
+@code{ecb-tree-buffer-create-menu} expects as argument - see the
 documentation of this function for details. This function gets two
 arguments: The name of the tree-buffer and the node for which a
 popup-menu should be opened.
@@ -12950,7 +12950,7 @@ Here is an example for such a menu-creator-callback:
 
 (defun ecb-analyse-create-menu (node)
   "Return a popup-menu suitable for NODE."
-  (let* ((data (tree-node->data node))
+  (let* ((data (ecb-tree-node->data node))
          (tag-p (not (equal (nth 1 data) ecb-analyse-nodedata-no-tag)))
          (tag-with-pos-p (equal (nth 1 data)
                                 ecb-analyse-nodedata-tag-with-pos))
@@ -12962,9 +12962,9 @@ Here is an example for such a menu-creator-callback:
                     (if tag-with-pos-p
                         '(ecb-analyse-jump-to-tag "Jump to tag"))))))
 
-(defun ecb-analyse-menu-creator (tree-buffer-name node)
+(defun ecb-analyse-menu-creator (ecb-tree-buffer-name node)
   "Creates the popup-menus for the analyse-buffer."
-  (let ((nodetype (tree-node->type node)))
+  (let ((nodetype (ecb-tree-node->type node)))
     (unless (equal nodetype ecb-analyse-nodetype-bucket)
       (mapcar (function (lambda (type)
                           (cons type (ecb-analyse-create-menu node))))
@@ -12982,7 +12982,7 @@ Here is an example for such a menu-creator-callback:
 This example would be passed as parameter as follows:
 
 @example
-(tree-buffer-create "myname"
+(ecb-tree-buffer-create "myname"
                     :menu-creator 'ecb-analyse-menu-creator
                     ...)
 @end example
@@ -12995,7 +12995,7 @@ return a string which is displayed as the menu-title.
 
 @item @var{MODELINE-MENU-CREATOR}
 Nil or a function which has to return nil or a menu in the same format
-@code{tree-buffer-create-menu} expects as argument - see the
+@code{ecb-tree-buffer-create-menu} expects as argument - see the
 documentation of this function for details. This function gets one
 argument: The name of the tree-buffer. If the function returns a menu
 then this menu will be displayed when the user clicks with
@@ -13033,7 +13033,7 @@ Spaces subnodes should be indented. Ignored if @var{TREE-STYLE} is
 @item @var{INCR-SEARCH-P}
 Should the incremental search be enabled in the tree-buffer. Three
 choices: @code{prefix}, @code{substring}, @code{nil}. See the command
-@code{tree-buffer-incremental-node-search}.
+@code{ecb-tree-buffer-incremental-node-search}.
 
 @item @var{INCR-SEARCH-ADDITIONAL-PATTERN}
 Every search-pattern is prefixed with a regexp to jump over not
@@ -13082,7 +13082,7 @@ XEmacs.
 @item @var{DEFAULT-IMAGES-DIR}
 Full path where the default images for the tree-buffer can be found.
 It should contain an image for every name of
-@code{tree-buffer-tree-image-names}.
+@code{ecb-tree-buffer-tree-image-names}.
 
 @item @var{ADDITIONAL-IMAGES-DIR}
 Additional image-dir which should be searched first for images needed
@@ -13112,14 +13112,14 @@ the guides should be displayed with.
 
 @item @var{TYPE-FACER}:
 Nil or a list of one or more conses, each cons for a node-type (a
-node-type is an integer which must be set with @code{tree-node-new}).
+node-type is an integer which must be set with @code{ecb-tree-node-new}).
 The cdr of a cons can be:
 
 @itemize @minus
 @item a face-symbol
 
 @item a function-symbol which gets two arguments (see
-@code{tree-buffer-insert-text}). This function can do anything, but
+@code{ecb-tree-buffer-insert-text}). This function can do anything, but
 normally it should face a tree-node.
 
 @item the symbol t. Then the tree-buffer assumes that the node-text is
@@ -13165,21 +13165,21 @@ The tree-buffer is the current buffer."
 
 @item @var{AFTER-UPDATE-HOOK}:
 A function or a list of functions (with no arguments) called each time
-after the tree-buffer has been updated via @code{tree-buffer-update}.
+after the tree-buffer has been updated via @code{ecb-tree-buffer-update}.
 
 @end table
 
 Here is an example how to create a tree-buffer (if you want a
 tree-buffer not for ECB then just strip off the
 @code{defecb-tree-buffer-creator} and just call
-@code{tree-buffer-create}):
+@code{ecb-tree-buffer-create}):
 
 @example
 @group
 (defecb-tree-buffer-creator ecb-create-analyse-tree-buffer
     ecb-analyse-buffer-name
   "Create the tree-buffer for analyse-display."
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-analyse-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger
@@ -13248,7 +13248,7 @@ The name of the node. Regardless how the node is displayed; see
 @item @var{TYPE}
 The type of the node; must currently be an interger! The type is used
 to classify the nodes, so for example all nodes of a certain type can
-display the same popup-menu - see @code{tree-buffer-create} or @ref{A
+display the same popup-menu - see @code{ecb-tree-buffer-create} or @ref{A
 new tree-buffer} which parts of a tree-buffer are distinguished by
 node-types.
 
@@ -13309,7 +13309,7 @@ displayed name can be different from the @var{NAME} according to the value of
 @subsubsection Creating a new tree-node and adding it to the tree
 
 A new tree-node has to be created with the function
-@code{tree-node-new}. This ``constructor'' accepts the following
+@code{ecb-tree-node-new}. This ``constructor'' accepts the following
 parameter: @var{NAME}, @var{TYPE}, @var{DATA}, @var{NOT-EXPANDABLE},
 @var{PARENT} and @var{SHRINK-NAME}.
 
@@ -13318,14 +13318,14 @@ available in the slot-description in the section above. If
 @var{NOT-EXPANDABLE} is set to not nil then the slot @var{EXPANDABLE}
 will be set to @code{nil}; otherwise to @code{t}.
 
-@code{tree-node-new} returns a new tree-node.
+@code{ecb-tree-node-new} returns a new tree-node.
 
 The new node can either being added implicitely to the tree via the
-optional @var{PARENT}-parameter when calling @code{tree-buffer-new} or
+optional @var{PARENT}-parameter when calling @code{ecb-tree-buffer-new} or
 explicitely by first creating the new node without setting the
 parent-node but later setting the parent-node via the according
 accessor (see next section below). Children should only being added
-with @code{tree-node-add-children} - see next section.
+with @code{ecb-tree-node-add-children} - see next section.
 
 @subsubsection Accessing the slots of a tree-node
 
@@ -13334,39 +13334,39 @@ The section above shows which slots a tree-node have.
 A slot with name XXX is getable with the following piece of code:
 
 @lisp
-(tree-node->xxx <a tree node>)
+(ecb-tree-node->xxx <a tree node>)
 @end lisp
 
 Here is an example how to get the value of the slot @var{DATA}:
 
 @example
-(tree-node->data <a tree node>)
+(ecb-tree-node->data <a tree node>)
 @end example
 
 A slot with name XXX is setable with the following piece of code:
 
 @lisp
-(setf (tree-node->xxx <a tree node>) <new value>)
+(setf (ecb-tree-node->xxx <a tree node>) <new value>)
 @end lisp
 
 Again an example with slot @var{DATA} which sets this slot to the
 string ``~/a_subdir_of_HOME'':
 
 @example
-(setf (tree-node->data <a tree node>) "~/a_subdir_of_HOME")
+(setf (ecb-tree-node->data <a tree node>) "~/a_subdir_of_HOME")
 @end example
 
 @strong{IMPORTANT}: Adding new children to a node should always being
-done with the function @code{tree-node-add-children} because this
+done with the function @code{ecb-tree-node-add-children} because this
 functions encapsulates all the necessary stuff needed to add children
 to a node (mainly adding the children itself and setting the node itself as
 parent for every children).
 
-See @ref{The tree-buffer-API} for the rest of the API available for
+See @ref{The ecb-tree-buffer-API} for the rest of the API available for
 tree-nodes.
 
 @node Updating a tree-buffer, Tree-buffer keybindings, A new tree-node, tree-buffer
-@subsection How to update a tree-buffer-display after changes
+@subsection How to update a ecb-tree-buffer-display after changes
 
 When finished with adding tree-nodes to the tree-structure you mostly
 want to display the current tree and its state in the buffer/window so
@@ -13378,17 +13378,17 @@ Threre are two ways to update a tree-buffer for display:
 @item Updating the whole tree-buffer:
 
 This is the most used way to update the tree-buffer display. It's
-quite simple, just call @code{tree-buffer-update}. In most cases you
+quite simple, just call @code{ecb-tree-buffer-update}. In most cases you
 want to call it without arguments.
 
 If you want to display a certain expanded node and as much as possible
 subnodes of this node then pass this node-object as first argument to
-@code{tree-buffer-update}.
+@code{ecb-tree-buffer-update}.
 
 If you do not have the need to display a completely new tree-structure
 but you want only to display a previously cached display-state then
 pass this cached-state as second argument to
-@code{tree-buffer-update}. See the documentation of this function and
+@code{ecb-tree-buffer-update}. See the documentation of this function and
 also @ref{Tree-buffer How to} for a detailled description how to do
 this.
 
@@ -13400,7 +13400,7 @@ node-name (e.g. ECB displays the version-control state of a file as
 part of the related node-name) then it is necessary to update only
 this node if the state has changed.
 
-This can be done with the function @code{tree-buffer-update-node}. For
+This can be done with the function @code{ecb-tree-buffer-update-node}. For
 this function the mentioning in this section can be misleading because
 this function can not only update the node-display but in general the
 slots @var{NAME}, @var{SHRINK-NAME}, @var{TYPE}, @var{DATA} and
@@ -13409,10 +13409,10 @@ function for all details!
 
 @end enumerate
 
-@node Tree-buffer keybindings, The tree-buffer-API, Updating a tree-buffer, tree-buffer
+@node Tree-buffer keybindings, The ecb-tree-buffer-API, Updating a tree-buffer, tree-buffer
 @subsection Default and customizable keybindings of a tree-buffer
 
-When creating a tree-buffer with @code{tree-buffer-create} the
+When creating a tree-buffer with @code{ecb-tree-buffer-create} the
 following keys will automatically being bound:
 
 @table @asis
@@ -13423,9 +13423,9 @@ following keys will automatically being bound:
 @itemx @kbd{end}
 @itemx @kbd{a} (and each other key bound to @code{self-insert-command})
 All of these keys are bound to the command
-@code{tree-buffer-incremental-node-search} if the argument
-@var{INCR-SEARCH-P} of @code{tree-buffer-create} was set to not nil.
-See the documentation of @code{tree-buffer-incremental-node-search}
+@code{ecb-tree-buffer-incremental-node-search} if the argument
+@var{INCR-SEARCH-P} of @code{ecb-tree-buffer-create} was set to not nil.
+See the documentation of @code{ecb-tree-buffer-incremental-node-search}
 for all details.
 
 @item @kbd{RET}
@@ -13462,9 +13462,9 @@ parameters see again @ref{A new tree-buffer}).
 @var{EXPANDED} of the passed node because this is done automatically
 by the action-dispatcher!
 
-At the end the dispatcher updates the tree-buffer-display with
+At the end the dispatcher updates the ecb-tree-buffer-display with
 optimized display of the clicked/selected node - see @ref{Updating a
-tree-buffer}. This means @code{tree-buffer-update} is called with that
+tree-buffer}. This means @code{ecb-tree-buffer-update} is called with that
 node as argument.
 
 @item @kbd{TAB}
@@ -13476,9 +13476,9 @@ parameters see again @ref{A new tree-buffer}).
 @var{EXPANDED} of the passed node because this is done automatically
 by the action-dispatcher!
 
-At the end the the tree-buffer-display is updated with optimized
+At the end the the ecb-tree-buffer-display is updated with optimized
 display of the clicked/selected node - see @ref{Updating a
-tree-buffer}. This means @code{tree-buffer-update} is called with that
+tree-buffer}. This means @code{ecb-tree-buffer-update} is called with that
 node as argument.
 
 @item @kbd{mouse-3}
@@ -13495,7 +13495,7 @@ modeline-menu.
 
 @item @kbd{M-m}
 This key is bound to the command
-@code{tree-buffer-show-node-menu-keyboard}: Activates the popup-menu
+@code{ecb-tree-buffer-show-node-menu-keyboard}: Activates the popup-menu
 of current tree-buffer for current node-type via keyboard. If called
 with a prefix-arg then the library @file{tmm.el} is used for
 displaying the popup-menu - ignored with XEmacs.
@@ -13504,7 +13504,7 @@ displaying the popup-menu - ignored with XEmacs.
 @itemx @kbd{<down>}
 @itemx @kbd{<left>}
 @itemx @kbd{<right>}
-These keys are bound to the command @code{tree-buffer-arrow-pressed}
+These keys are bound to the command @code{ecb-tree-buffer-arrow-pressed}
 which implements the smart arrow-key-navigation described in @ref{A
 new tree-buffer} at argument @var{ARROW-NAVIGATION}.
 
@@ -13512,19 +13512,19 @@ new tree-buffer} at argument @var{ARROW-NAVIGATION}.
 
 In addition to these automatically bound keys you can add further
 keybindings to the local-keymap of the tree-buffer with the parameter
-@var{AFTER-CREATE-HOOK} of @code{tree-buffer-create}. See @ref{A new
+@var{AFTER-CREATE-HOOK} of @code{ecb-tree-buffer-create}. See @ref{A new
 tree-buffer} for an example which binds @kbd{C-t} in this hook.
 
-@node The tree-buffer-API, Do not with tree-buffer, Tree-buffer keybindings, tree-buffer
+@node The ecb-tree-buffer-API, Do not with tree-buffer, Tree-buffer keybindings, tree-buffer
 @subsection All functions available for tree-buffers and tree-nodes
 
 This chapter lists the complete API available for tree-buffers and
 tree-nodes.
 
 @strong{IMPORTANT}: These are the only functions and macros of
-tree-buffer.el you are allowed to use for programming with
+ecb-tree-buffer.el you are allowed to use for programming with
 tree-buffers and tree-nodes. If you use other - not here listed -
-functions, macros or variables of tree-buffer.el then you run the risk
+functions, macros or variables of ecb-tree-buffer.el then you run the risk
 of unwanted side-effects or program-behaviors!
 
 @subsubsection The API for a tree-buffer:
@@ -13533,33 +13533,33 @@ See the documentation of these functions (e.g. via @kbd{C-h f}) to get
 the details how to use it.
 
 @itemize
-@item @code{tree-buffer-add-image-icon-maybe}
-@item @code{tree-buffer-find-image}
-@item @code{tree-buffer-create}@footnote{If the tree-buffer should be
+@item @code{ecb-tree-buffer-add-image-icon-maybe}
+@item @code{ecb-tree-buffer-find-image}
+@item @code{ecb-tree-buffer-create}@footnote{If the tree-buffer should be
 used by ECB then you must use @code{defecb-tree-buffer-creator} - see
 the documentation!}
-@item @code{tree-buffer-defpopup-command}
-@item @code{tree-buffer-destroy}@footnote{Not needed when
+@item @code{ecb-tree-buffer-defpopup-command}
+@item @code{ecb-tree-buffer-destroy}@footnote{Not needed when
 @code{defecb-tree-buffer-creator} has been used for creation.}
-@item @code{tree-buffer-empty-p}
-@item @code{tree-buffer-expand-node}
-@item @code{tree-buffer-get-node-at-point}
-@item @code{tree-buffer-node-data-equal-p}
-@item @code{tree-buffer-recenter}
-@item @code{tree-buffer-highlight-node-by-data/name}
-@item @code{tree-buffer-find-displayed-node-by-data/name}
-@item @code{tree-buffer-remove-highlight}
-@item @code{tree-buffer-remove-node}
-@item @code{tree-buffer-clear-tree}
-@item @code{tree-buffer-displayed-nodes-copy}
-@item @code{tree-buffer-search-displayed-node-list}
-@item @code{tree-buffer-number-of-displayed-nodes}
-@item @code{tree-buffer-get-data-store}
-@item @code{tree-buffer-set-data-store}
-@item @code{tree-buffer-get-root}
-@item @code{tree-buffer-set-root}
-@item @code{tree-buffer-update}
-@item @code{tree-buffer-update-node}
+@item @code{ecb-tree-buffer-empty-p}
+@item @code{ecb-tree-buffer-expand-node}
+@item @code{ecb-tree-buffer-get-node-at-point}
+@item @code{ecb-tree-buffer-node-data-equal-p}
+@item @code{ecb-tree-buffer-recenter}
+@item @code{ecb-tree-buffer-highlight-node-by-data/name}
+@item @code{ecb-tree-buffer-find-displayed-node-by-data/name}
+@item @code{ecb-tree-buffer-remove-highlight}
+@item @code{ecb-tree-buffer-remove-node}
+@item @code{ecb-tree-buffer-clear-tree}
+@item @code{ecb-tree-buffer-displayed-nodes-copy}
+@item @code{ecb-tree-buffer-search-displayed-node-list}
+@item @code{ecb-tree-buffer-number-of-displayed-nodes}
+@item @code{ecb-tree-buffer-get-data-store}
+@item @code{ecb-tree-buffer-set-data-store}
+@item @code{ecb-tree-buffer-get-root}
+@item @code{ecb-tree-buffer-set-root}
+@item @code{ecb-tree-buffer-update}
+@item @code{ecb-tree-buffer-update-node}
 @end itemize
 
 @subsubsection The API for a tree-node
@@ -13568,25 +13568,25 @@ See the documentation of these functions (e.g. via @kbd{C-h f}) to get
 the details how to use it.
 
 @itemize
-@item @code{tree-node-add-children}
-@item @code{tree-node-linelength}
-@item @code{tree-node-map-subtree}
-@item @code{tree-node-new}
-@item @code{tree-node-new-root}
-@item @code{tree-node-remove-child}
-@item @code{tree-node-remove-child-by-data/name}
-@item @code{tree-node-find-child-by-data/name}
-@item @code{tree-node-find-child-by-name}
-@item @code{tree-node-search-subtree-by-data}
-@item @code{tree-node-search-subtree-by-id}
-@item @code{tree-node-sort-children}
-@item @code{tree-node-toggle-expanded}
+@item @code{ecb-tree-node-add-children}
+@item @code{ecb-tree-node-linelength}
+@item @code{ecb-tree-node-map-subtree}
+@item @code{ecb-tree-node-new}
+@item @code{ecb-tree-node-new-root}
+@item @code{ecb-tree-node-remove-child}
+@item @code{ecb-tree-node-remove-child-by-data/name}
+@item @code{ecb-tree-node-find-child-by-data/name}
+@item @code{ecb-tree-node-find-child-by-name}
+@item @code{ecb-tree-node-search-subtree-by-data}
+@item @code{ecb-tree-node-search-subtree-by-id}
+@item @code{ecb-tree-node-sort-children}
+@item @code{ecb-tree-node-toggle-expanded}
 @end itemize
 
 In addition to these functions the tree-node API contains all accessors
 for a tree-node which are described in @ref{A new tree-node}.
 
-@node Do not with tree-buffer, Tree-buffer How to, The tree-buffer-API, tree-buffer
+@node Do not with tree-buffer, Tree-buffer How to, The ecb-tree-buffer-API, tree-buffer
 @subsection Things which are strictly forbidden
 
 Variable @code{tree-buffers}: Only for internal use! It contains all
@@ -13596,14 +13596,14 @@ tree-buffers. Every application must store its own collection of
 tree-buffers in an own variable! For example: ECB stores its
 tree-buffer set in @code{ecb-tree-buffers}!
 
-Variable @code{tree-buffer-displayed-nodes}: Only for internal use!
+Variable @code{ecb-tree-buffer-displayed-nodes}: Only for internal use!
 Contains all the current visible nodes of current tree-buffer in
 top-to-bottom order. This variable is buffer-local in each
 tree-buffer! Do not use it directly! When you want to cache the
 current display, then see @ref{Tree-buffer How to} how to do this.
 
-@strong{IMPORTANT}: An application may only use the API tree-buffer.el
-provides but no internal variables - see @ref{The tree-buffer-API}!
+@strong{IMPORTANT}: An application may only use the API ecb-tree-buffer.el
+provides but no internal variables - see @ref{The ecb-tree-buffer-API}!
 
 @node Tree-buffer How to, ,Do not with tree-buffer, tree-buffer
 @subsection How to deal with certain programming-requirements
@@ -13621,22 +13621,22 @@ Here is how to do this:
 @item Caching the display:
 You have to do two tasks: First store the current internal structure
 of the tree-buffer; you must do this with the function
-@code{tree-buffer-displayed-nodes-copy}. Then store the
+@code{ecb-tree-buffer-displayed-nodes-copy}. Then store the
 buffer-contents of that tree-buffer you want to cache; you can do this
 for example with @code{buffer-substring}. For both tasks you must make
 the tree-buffer the current-buffer.
 
-@item Displaying a previous tree-buffer-cache:
+@item Displaying a previous ecb-tree-buffer-cache:
 Make the tree-buffer the current buffer, call
-@code{tree-buffer-update} and pass as second argument @var{CONTENT}
+@code{ecb-tree-buffer-update} and pass as second argument @var{CONTENT}
 the data you have stored in step 1. See the documentation of
-@code{tree-buffer-update} for details.
+@code{ecb-tree-buffer-update} for details.
 
 Here is an example:
 
 @example
 @group
-(tree-buffer-update
+(ecb-tree-buffer-update
   nil
   (cons (nth 2 cache-elem) ;; the stored buffer-string
         (nth 1 cache-elem) ;; the stored tree-structure
@@ -13821,7 +13821,7 @@ one of the following functions:
 @item @code{ecb-set-analyse-buffer}
 @item @code{ecb-set-symboldef-buffer}
 @end itemize
-Each layout can only contain one of each tree-buffer-type!
+Each layout can only contain one of each ecb-tree-buffer-type!
 
 In addition to these functions there is a general macro:
 @code{defecb-window-dedicator-to-ecb-buffer}: This macro defines a so called
@@ -13968,7 +13968,7 @@ complex tools (like a graphical debugger) which want to use the
 layout-engine of ECB do display their own information.
 
 @strong{IMPORTANT}: See @ref{tree-buffer} for a full documentation of
-the library tree-buffer.el which can be used for programming a new
+the library ecb-tree-buffer.el which can be used for programming a new
 special window as a tree!
 
 Here comes the example:

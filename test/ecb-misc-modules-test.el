@@ -414,40 +414,40 @@ alone. A color keeps the color and does not also inherit."
   (should (null (ecb-speedbar-decorate-tag '(42 . 10) 'bold))))
 
 (ert-deftest ecb-create-non-semantic-tree-builds-nodes ()
-  (let ((root (tree-node-new-root)))
+  (let ((root (ecb-tree-node-new-root)))
     (ecb-create-non-semantic-tree
      root
      '(("flat" . 10)
        ("group" ("g-a" . 20) ("g-b" . 30))
        ("posgroup" 40 ("p-a" . 50))))
-    (let ((children (tree-node->children root)))
-      (should (equal (mapcar #'tree-node->name children) '("flat" "group" "posgroup")))
+    (let ((children (ecb-tree-node->children root)))
+      (should (equal (mapcar #'ecb-tree-node->name children) '("flat" "group" "posgroup")))
       ;; a flat tag carries a speedbar-generated semantic tag
-      (should (ecb-speedbar-sb-tag-p (tree-node->data (nth 0 children))))
-      (should (equal (semantic-tag-name (tree-node->data (nth 0 children))) "flat"))
+      (should (ecb-speedbar-sb-tag-p (ecb-tree-node->data (nth 0 children))))
+      (should (equal (semantic-tag-name (ecb-tree-node->data (nth 0 children))) "flat"))
       ;; a plain group has no data but children
-      (should (null (tree-node->data (nth 1 children))))
-      (should (equal (mapcar #'tree-node->name (tree-node->children (nth 1 children)))
+      (should (null (ecb-tree-node->data (nth 1 children))))
+      (should (equal (mapcar #'ecb-tree-node->name (ecb-tree-node->children (nth 1 children)))
                      '("g-a" "g-b")))
       ;; a positioned group has data and children
-      (should (ecb-speedbar-sb-tag-p (tree-node->data (nth 2 children))))
-      (should (equal (mapcar #'tree-node->name (tree-node->children (nth 2 children)))
+      (should (ecb-speedbar-sb-tag-p (ecb-tree-node->data (nth 2 children))))
+      (should (equal (mapcar #'ecb-tree-node->name (ecb-tree-node->children (nth 2 children)))
                      '("p-a"))))))
 
 (ert-deftest ecb-create-non-semantic-tree-rejects-malformed ()
-  (should-error (ecb-create-non-semantic-tree (tree-node-new-root) '(42))))
+  (should-error (ecb-create-non-semantic-tree (ecb-tree-node-new-root) '(42))))
 
 (ert-deftest ecb-create-non-semantic-tree-initial-expand-option ()
   (with-temp-buffer
     (fundamental-mode)
     (let ((ecb-non-semantic-methods-initial-expand '(fundamental-mode)))
-      (let ((root (tree-node-new-root)))
+      (let ((root (ecb-tree-node-new-root)))
         (ecb-create-non-semantic-tree root '(("group" ("a" . 1))))
-        (should (tree-node->expanded (car (tree-node->children root))))))
+        (should (ecb-tree-node->expanded (car (ecb-tree-node->children root))))))
     (let ((ecb-non-semantic-methods-initial-expand nil))
-      (let ((root (tree-node-new-root)))
+      (let ((root (ecb-tree-node-new-root)))
         (ecb-create-non-semantic-tree root '(("group" ("a" . 1))))
-        (should-not (tree-node->expanded (car (tree-node->children root))))))))
+        (should-not (ecb-tree-node->expanded (car (ecb-tree-node->children root))))))))
 
 (ert-deftest ecb-get-tags-for-non-semantic-files-with-grouped-imenu ()
   "A grouped imenu index is returned as-is, without regrouping.
@@ -642,7 +642,7 @@ visible text."
 The handle-image skip still records the XEmacs display bug, because
 that branch still runs. The upgrade news keeps its historical note.
 https://github.com/ecb-org/ecb/issues/107"
-  (dolist (file '("ecb.el" "ecb-layout.el" "tree-buffer.el" "ecb-util.el"
+  (dolist (file '("ecb.el" "ecb-layout.el" "ecb-tree-buffer.el" "ecb-util.el"
                   "ecb-method-browser.el" "ecb-common-browser.el"
                   "ecb-file-browser.el" "ecb-compatibility.el" "ecb-help.el"
                   "ecb-upgrade.el"))
@@ -651,16 +651,18 @@ https://github.com/ecb-org/ecb/issues/107"
       (dolist (phrase '("only used for xemacs"
                         "XEmacs-sideeffect"
                         "tree-buffer-create-menu-xemacs"
+                        "ecb-tree-buffer-create-menu-xemacs"
                         "max-lisp-eval-depth exceeded"
                         "vc-cvs-status"))
         (should-not (search-forward phrase nil t)))))
   (with-temp-buffer
-    (insert-file-contents (expand-file-name "tree-buffer.el" ecb-test-root-dir))
+    (insert-file-contents (expand-file-name "ecb-tree-buffer.el" ecb-test-root-dir))
     (should (search-forward "not able to display adjacent images" nil t)))
   (with-temp-buffer
     (insert-file-contents (expand-file-name "ecb.texi" ecb-test-root-dir))
     (should-not (search-forward "ECB as XEmacs-package" nil t))
-    (should-not (search-forward "tree-buffer-enable-xemacs-image-bug-hack" nil t))))
+    (should-not (search-forward "tree-buffer-enable-xemacs-image-bug-hack" nil t))
+    (should-not (search-forward "ecb-tree-buffer-enable-xemacs-image-bug-hack" nil t))))
 
 (ert-deftest ecb-speedbar-mouse-set-point-ignores-xemacs-glyph-functions ()
   "Image clicks follow the event. The XEmacs glyph branch is gone."
@@ -1345,16 +1347,16 @@ A quoted face symbol is the value Font Lock evaluates."
   "Keyword faces are quoted symbols, so Font Lock does not read the variables.
 `font-lock-keyword-face' and its siblings are obsolete as variables
 as of Emacs 31.1."
-  (dolist (keywords (list ecb-font-lock-keywords tree-buffer-font-lock-keywords))
+  (dolist (keywords (list ecb-font-lock-keywords ecb-tree-buffer-font-lock-keywords))
     (dolist (entry keywords)
       (dolist (highlight (cdr entry))
         (should (ecb-test-font-lock-face-form-quoted-p (nth 1 highlight)))))))
 
 (ert-deftest ecb-images-can-be-used-follows-display-images-p ()
   (setq ecb-images-can-be-used-init-p nil
-        tree-buffer-images-can-be-used-init-p nil)
+        ecb-tree-buffer-images-can-be-used-init-p nil)
   (should (eq (ecb-images-can-be-used) (display-images-p)))
-  (should (eq (tree-buffer-images-can-be-used) (display-images-p))))
+  (should (eq (ecb-tree-buffer-images-can-be-used) (display-images-p))))
 
 (ert-deftest ecb-semantic-overlay-aliases-use-emacs-primitives ()
   (should (eq (indirect-function 'ecb--semantic-overlay-p)

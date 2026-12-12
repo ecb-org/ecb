@@ -35,7 +35,7 @@
 ;;; Code:
 
 (require 'ecb-util)
-(require 'tree-buffer)
+(require 'ecb-tree-buffer)
 (require 'ecb-mode-line)
 (require 'ecb-navigate)
 (require 'ecb-face)
@@ -935,16 +935,17 @@ c) Submenu: A list where the first element is the title of the submenu
    value of the `ecb-max-submenu-depth' *BEFORE* first loading ECB!
 
 The function of a menu-command must follow the following guidelines: Such a
-function must be defined with the macro `tree-buffer-defpopup-command'! This
+function must be defined with the macro `ecb-tree-buffer-defpopup-command'! This
 macro defines a new popup-command whereas the newly defined command gets one
-argument NODE. See the docstring of `tree-buffer-defpopup-command' for further
+argument NODE. See the docstring of `ecb-tree-buffer-defpopup-command' for
+further
 details.
 
 Example for the definition of such a popupmenu-command:
 
-\(tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+\(ecb-tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   \"Prints the name of the directory of the node under point.\"
-  (let ((node-data=dir (tree-node->data node)))
+  (let ((node-data=dir (ecb-tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))
 
 Per default the static user-extensions are added at the beginning of the
@@ -1511,13 +1512,14 @@ has to be a list as returned by `ecb-sources-cache-get-filtered'."
 
 (defun ecb-sources-cache-get-full (dir)
   "Return the full value of a cached-directory DIR, means the 3-element-list
-\(tree-buffer-root, tree-buffer-displayed-nodes, sources-buffer-string). If no
+\(ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
+sources-buffer-string). If no
 cache-entry for DIR is available then nil is returned."
   (car (ecb-multicache-get-value 'ecb-filename-cache dir 'SOURCES)))
 
 (defun ecb-sources-cache-get-filtered (dir)
   "Return the filtered value of a cached-directory DIR, means the
-4-element-list \(tree-buffer-root, tree-buffer-displayed-nodes,
+4-element-list \(ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
 sources-buffer-string, filter-regexp). If no cache-entry for DIR is available
 then nil is returned."
   (cdr (ecb-multicache-get-value 'ecb-filename-cache dir 'SOURCES)))
@@ -1864,16 +1866,16 @@ done \(so normally the tree-buffer must be rebuild). Return nil if the
 expansion-state of the tree can show without any further expansion the node
 representing PATH."
   (catch 'exit
-    (dolist (child (tree-node->children node))
-      (let ((data (tree-node->data child)))
+    (dolist (child (ecb-tree-node->children node))
+      (let ((data (ecb-tree-node->data child)))
         (when (and (>= (length path) (length data))
                    (ecb-string= (substring path 0 (length data)) data)
                    (or (= (length path) (length data))
                        (eq (elt path (length data))
                            (ecb-directory-sep-char path))))
-          (let ((was-expanded (or (not (tree-node->expandable child))
-                                  (tree-node->expanded child))))
-            (setf (tree-node->expanded child) t)
+          (let ((was-expanded (or (not (ecb-tree-node->expandable child))
+                                  (ecb-tree-node->expanded child))))
+            (setf (ecb-tree-node->expanded child) t)
             (ecb-update-directory-node child)
             (throw 'exit
                    (or (when (> (length path) (length data))
@@ -2021,11 +2023,11 @@ selected before this update."
                           (ecb-sources-cache-get-full ecb-path-selected-directory))))
       (if cache-elem
           (progn
-            (tree-buffer-set-root (nth 0 cache-elem))
-            (tree-buffer-update nil (cons (nth 2 cache-elem)
+            (ecb-tree-buffer-set-root (nth 0 cache-elem))
+            (ecb-tree-buffer-update nil (cons (nth 2 cache-elem)
                                           (nth 1 cache-elem))))
-        (let ((new-tree (tree-node-new-root))
-              (old-children (tree-node->children (tree-buffer-get-root)))
+        (let ((new-tree (ecb-tree-node-new-root))
+              (old-children (ecb-tree-node->children (ecb-tree-buffer-get-root)))
               (new-cache-elem nil))
           ;; building up the new files-tree
           (ecb-tree-node-add-files
@@ -2036,16 +2038,16 @@ selected before this update."
            ecb-show-source-file-extension old-children t)
 
           ;; updating the buffer itself
-          (tree-buffer-set-root new-tree)
-          (tree-buffer-update)
+          (ecb-tree-buffer-set-root new-tree)
+          (ecb-tree-buffer-update)
 
           ;; check if the sources buffer for this directory must be
           ;; cached: If yes update the cache
           (when (ecb-check-directory-for-caching
                  ecb-path-selected-directory
-                 (tree-buffer-number-of-displayed-nodes))
-            (setq new-cache-elem (list (tree-buffer-get-root)
-                                       (tree-buffer-displayed-nodes-copy)
+                 (ecb-tree-buffer-number-of-displayed-nodes))
+            (setq new-cache-elem (list (ecb-tree-buffer-get-root)
+                                       (ecb-tree-buffer-displayed-nodes-copy)
                                        (ecb-buffer-substring (point-min)
                                                              (point-max))))
             (ecb-sources-cache-add-full ecb-path-selected-directory
@@ -2064,12 +2066,12 @@ selected before this update."
      (format "\\.%s\\'" ext-str)
      (format "*.%s" ext-str))))
 
-(tree-buffer-defpopup-command ecb-popup-sources-filter-by-ext
+(ecb-tree-buffer-defpopup-command ecb-popup-sources-filter-by-ext
   "Filter the sources by extension by popup."
   (ecb-sources-filter-by-ext
    (read-string "Insert the filter-extension without leading dot: "
                 (and node
-                     (ecb-file-name-extension (tree-node->data node))))))
+                     (ecb-file-name-extension (ecb-tree-node->data node))))))
 
 (defun ecb-sources-filter-by-regexp (&optional regexp filter-display)
   "Filter history entries by REGEXP. If the first optional argument REGEXP is
@@ -2080,11 +2082,11 @@ regexp-filter. Otherwise the regexp itself."
     (if (> (length regexp-str) 0)
         (ecb-apply-filter-to-sources-buffer regexp-str filter-display))))
 
-(tree-buffer-defpopup-command ecb-popup-sources-filter-by-regexp
+(ecb-tree-buffer-defpopup-command ecb-popup-sources-filter-by-regexp
   "Filter the sources by regexp by popup."
   (ecb-sources-filter-by-regexp))
 
-(tree-buffer-defpopup-command ecb-popup-sources-filter-none
+(ecb-tree-buffer-defpopup-command ecb-popup-sources-filter-none
   "Remove any filter from the sources by popup."
   (ecb-apply-filter-to-sources-buffer nil))
 
@@ -2140,11 +2142,11 @@ FILTER-DISPLAY is an argument."
               ;; update the sources buffer - because the filtered cache is nil
               ;; the full sources are displayed.
               (ecb-update-sources-buffer ecb-path-selected-directory)
-              (tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))
+              (ecb-tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))
               nil)
           ;; apply the filter-regexp
-          (let ((new-tree (tree-node-new-root))
-                (old-children (tree-node->children (tree-buffer-get-root)))
+          (let ((new-tree (ecb-tree-node-new-root))
+                (old-children (ecb-tree-node->children (ecb-tree-buffer-get-root)))
                 (all-files (car (ecb-get-files-and-subdirs ecb-path-selected-directory)))
                 (filtered-files nil))
             (save-match-data
@@ -2166,16 +2168,16 @@ FILTER-DISPLAY is an argument."
                ecb-show-source-file-extension old-children t)
 
               ;; updating the buffer itself
-              (tree-buffer-set-root new-tree)
-              (tree-buffer-update)
+              (ecb-tree-buffer-set-root new-tree)
+              (ecb-tree-buffer-update)
               (ecb-scroll-window (point-min) (point-min))
-              (tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))
+              (ecb-tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))
 
               ;; add the new filter to the cache, so the next call to
               ;; `ecb-update-sources-buffer' displays the filtered sources.
               (ecb-sources-cache-add-filtered ecb-path-selected-directory
-                                              (list (tree-buffer-get-root)
-                                                    (tree-buffer-displayed-nodes-copy)
+                                              (list (ecb-tree-buffer-get-root)
+                                                    (ecb-tree-buffer-displayed-nodes-copy)
                                                     (ecb-buffer-substring (point-min)
                                                                           (point-max))
                                                     (cons filter-regexp
@@ -2284,25 +2286,25 @@ then nothing is done unless first optional argument FORCE is not nil."
                                (car (ecb-get-best-matching-source-path
                                      ecb-path-selected-directory))))
                           (if best-source-path
-                              (tree-buffer-search-displayed-node-list
+                              (ecb-tree-buffer-search-displayed-node-list
                                (function
                                 (lambda (node)
-                                  (if (and (tree-buffer-node-data-equal-p
-                                            (tree-node->data node)
+                                  (if (and (ecb-tree-buffer-node-data-equal-p
+                                            (ecb-tree-node->data node)
                                             (ecb-fix-filename best-source-path))
                                            ;; only nodes of level 0 (ie. with
                                            ;; parent == root) can be source-paths
-                                           (eq (tree-buffer-get-root)
-                                               (tree-node->parent node)))
+                                           (eq (ecb-tree-buffer-get-root)
+                                               (ecb-tree-node->parent node)))
                                       node))))))
                       ;; we start at the root node
-                      (tree-buffer-get-root)))
+                      (ecb-tree-buffer-get-root)))
               (when (and (equal ecb-auto-expand-directory-tree 'best)
                          start)
-                (setq was-expanded (or (not (tree-node->expandable start))
-                                       (tree-node->expanded start)))
+                (setq was-expanded (or (not (ecb-tree-node->expandable start))
+                                       (ecb-tree-node->expanded start)))
                 ;; expand the best-match node itself
-                (setf (tree-node->expanded start) t)
+                (setf (ecb-tree-node->expanded start) t)
                 ;; This function ensures a correct expandable-state of
                 ;; start-node
                 (ecb-update-directory-node start))
@@ -2310,20 +2312,20 @@ then nothing is done unless first optional argument FORCE is not nil."
               ;; the root-node itself.
               (if (or (ecb-expand-directory-tree ecb-path-selected-directory
                                                  (or start
-                                                     (tree-buffer-get-root)))
+                                                     (ecb-tree-buffer-get-root)))
                       (not was-expanded))
-                  (tree-buffer-update)
-                (tree-buffer-recenter start (selected-window))
-                ;; sometimes we do not need a full tree-buffer-update, even
+                  (ecb-tree-buffer-update)
+                (ecb-tree-buffer-recenter start (selected-window))
+                ;; sometimes we do not need a full ecb-tree-buffer-update, even
                 ;; when FORCE is not nil. But we have to restart the
                 ;; directories-buffer stealthy-state.
                 (and force (ecb-stealth-tasks-after-directories-update))))
             ;;              (ecb-expand-directory-tree ecb-path-selected-directory
             ;;                                           (or start
-            ;;                                               (tree-buffer-get-root)))
-            ;;                (tree-buffer-update))
+            ;;                                               (ecb-tree-buffer-get-root)))
+            ;;                (ecb-tree-buffer-update))
             (when (not (ecb-show-sources-in-directories-buffer-p))
-              (tree-buffer-highlight-node-by-data/name ecb-path-selected-directory
+              (ecb-tree-buffer-highlight-node-by-data/name ecb-path-selected-directory
                                                        nil start)))))
       ;; now we update the sources buffer for `ecb-path-selected-directory'
       (ecb-update-sources-buffer last-dir)
@@ -2367,11 +2369,11 @@ even if current directory is equal to `ecb-path-selected-directory'."
   ;; Update directory buffer
   (when (ecb-show-sources-in-directories-buffer-p)
     (ecb-exec-in-window ecb-directories-buffer-name
-      (tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))))
+      (ecb-tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file))))
 
   ;; Update source buffer
   (ecb-exec-in-window ecb-sources-buffer-name
-    (tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file)))
+    (ecb-tree-buffer-highlight-node-by-data/name (ecb-path-selected-source 'file)))
 
   (ecb-add-buffers-to-history-new))
 
@@ -2420,10 +2422,10 @@ added.")
   (let* ((buffer-file (ecb-fix-filename (ecb-buffer-file-name curr-buf)))
          (node (if buffer-file
                    (ecb-exec-in-window ecb-history-buffer-name
-                     (tree-buffer-find-displayed-node-by-data/name
+                     (ecb-tree-buffer-find-displayed-node-by-data/name
                       (ecb-source-make buffer-file curr-buf)))))
          (buffer-name-to-ignore-list-for-rebuild nil))
-    (when (tree-node-p node)
+    (when (ecb-tree-node-p node)
       (when (or (buffer-base-buffer curr-buf) ; indirect-buffers always!
                 (equal ecb-kill-buffer-clears-history 'auto)
                 (and (equal ecb-kill-buffer-clears-history 'ask)
@@ -2431,7 +2433,7 @@ added.")
         ;; we must do this even when the history is not visible!!
         ;; the history should be always up-to-date
         (with-current-buffer ecb-history-buffer-name
-          (tree-buffer-remove-node node))
+          (ecb-tree-buffer-remove-node node))
         ;; if we have removed a node then we must ignore the related buffer
         ;; when rebuilding the history - otherwise the node would be added
         ;; again. This is because the history is rebuild before
@@ -2461,12 +2463,12 @@ bucket)."
   "Return alist with items \(<buffer-name> . <file-name>) for dead buffers
 entries of the history-buffer."
   (with-current-buffer ecb-history-buffer-name
-    (delq nil (tree-node-map-subtree
-               (tree-buffer-get-root)
+    (delq nil (ecb-tree-node-map-subtree
+               (ecb-tree-buffer-get-root)
                (function
                 (lambda (node)
-                  (let ((data (tree-node->data node)))
-                    (unless (or (= (tree-node->type node) ecb-history-nodetype-bucket)
+                  (let ((data (ecb-tree-node->data node)))
+                    (unless (or (= (ecb-tree-node->type node) ecb-history-nodetype-bucket)
                                 (get-buffer (ecb-source-get-buffername data)))
                       (cons (ecb-source-get-buffername data)
                             (ecb-source-get-filename data))))))))))
@@ -2614,12 +2616,12 @@ Returns t if the current history filter has been applied otherwise nil."
           (with-current-buffer ecb-history-buffer-name
             (delq nil (mapcar (function
                                (lambda (node)
-                                 (when (= (tree-node->type node)
+                                 (when (= (ecb-tree-node->type node)
                                           ecb-history-nodetype-bucket)
-                                   (cons (tree-node->name node)
-                                         (and (tree-node->expandable node)
-                                              (tree-node->expanded node))))))
-                              (tree-node->children (tree-buffer-get-root))))))
+                                   (cons (ecb-tree-node->name node)
+                                         (and (ecb-tree-node->expandable node)
+                                              (ecb-tree-node->expanded node))))))
+                              (ecb-tree-node->children (ecb-tree-buffer-get-root))))))
          )
 ;; just for debugging:
 ;;     (list buf-file-alist
@@ -2628,7 +2630,7 @@ Returns t if the current history filter has been applied otherwise nil."
 ;;           indirect-buffer-base
 ;;           aggregated-indirect-buffers-alist)
     (with-current-buffer ecb-history-buffer-name
-      (tree-buffer-clear-tree)
+      (ecb-tree-buffer-clear-tree)
       (dolist (bucket-elem aggregated-alist-with-buckets)
         (let* ((best-matching-sp (if (eq ecb-history-make-buckets 'directory-with-source-path)
                                     (ecb-get-best-matching-source-path (car bucket-elem))))
@@ -2673,12 +2675,12 @@ Returns t if the current history filter has been applied otherwise nil."
                      (length best-matching-alias)))
             )
           (setq bucket-node (if (string= never-bucket-string (car bucket-elem))
-                                (tree-buffer-get-root)
-                              (tree-node-new bucket-name-formated
+                                (ecb-tree-buffer-get-root)
+                              (ecb-tree-node-new bucket-name-formated
                                              ecb-history-nodetype-bucket
                                              (car bucket-elem)
                                              nil
-                                             (tree-buffer-get-root)
+                                             (ecb-tree-buffer-get-root)
                                              'beginning
                                              (list bucket-name-formated-shrink-start-pos
                                                    nil
@@ -2688,7 +2690,7 @@ Returns t if the current history filter has been applied otherwise nil."
             ;; this even smarter...depending if now a bucket contains more
             ;; items than before - for this we have to store not onlxy the
             ;; expand-state but also the number of children of a bucket
-            (setf (tree-node->expanded bucket-node)
+            (setf (ecb-tree-node->expanded bucket-node)
                   (if (assoc bucket-name-formated
                              curr-bucket-expand-status-alist)
                       (cdr (assoc bucket-name-formated
@@ -2728,7 +2730,7 @@ Returns t if the current history filter has been applied otherwise nil."
                                                         ;; because we want the same
                                                         ;; icon-stuff as in the sources buffer
                                                         ecb-sources-buffer-name)))
-                   (node (tree-node-new
+                   (node (ecb-tree-node-new
                           node-name
                           (if indirect-buffer-p
                               ecb-history-nodetype-indirect-filebuffer
@@ -2758,9 +2760,9 @@ Returns t if the current history filter has been applied otherwise nil."
                                                                 ;; because we want the same
                                                                 ;; icon-stuff as in the sources buffer
                                                                 ecb-sources-buffer-name))))
-                  (setf (tree-node->expandable node) t)
-                  (setf (tree-node->expanded node) t)
-                  (tree-node-new
+                  (setf (ecb-tree-node->expandable node) t)
+                  (setf (ecb-tree-node->expanded node) t)
+                  (ecb-tree-node-new
                    ;; indirect buffers have the same vc-state as the file
                    ;; associated with the base-buffer ==> we use the same
                    ind-node-name
@@ -2770,11 +2772,11 @@ Returns t if the current history filter has been applied otherwise nil."
                    node)))
               )))))
     (ecb-exec-in-window ecb-history-buffer-name
-      (tree-buffer-update)
-      (tree-buffer-highlight-node-by-data/name (ecb-path-selected-source)))
+      (ecb-tree-buffer-update)
+      (ecb-tree-buffer-highlight-node-by-data/name (ecb-path-selected-source)))
     (prog1
         (if (and (with-current-buffer ecb-history-buffer-name
-                   (tree-buffer-empty-p))
+                   (ecb-tree-buffer-empty-p))
                  (not (ecb-history-filter-reset-p)))
             (progn
               (ecb-add-all-buffers-to-history)
@@ -2836,9 +2838,9 @@ indirect-buffer."
 
 (defun ecb-update-directory-node (node)
   "Updates the directory node NODE and add all subnodes if any."
-  (let ((old-children (tree-node->children node))
-        (path (tree-node->data node)))
-    (setf (tree-node->children node) nil)
+  (let ((old-children (ecb-tree-node->children node))
+        (path (ecb-tree-node->data node)))
+    (setf (ecb-tree-node->children node) nil)
     (if (ecb-file-accessible-directory-p path)
         (let ((files-and-dirs (ecb-get-files-and-subdirs path)))
           (ecb-tree-node-add-files node path (cdr files-and-dirs)
@@ -2849,13 +2851,13 @@ indirect-buffer."
                                        ecb-directories-nodetype-sourcefile
                                        ecb-show-source-file-extension
                                        old-children t))
-          (setf (tree-node->expandable node)
-                (or (tree-node->children node)))
+          (setf (ecb-tree-node->expandable node)
+                (or (ecb-tree-node->children node)))
           ;; if node is not expandable we set its expanded state to nil
-          (setf (tree-node->expanded node)
-                (if (not (tree-node->expandable node))
+          (setf (ecb-tree-node->expanded node)
+                (if (not (ecb-tree-node->expandable node))
                     nil
-                  (tree-node->expanded node)))))))
+                  (ecb-tree-node->expanded node)))))))
 
 (defecb-tree-buffer-callback ecb-directory-expand ecb-directories-buffer-name expand nil
   "Expand the clickes directory and add all subnodes if any.
@@ -2885,10 +2887,10 @@ Subnodes can be directories or sources."
   (unless (or (not ecb-minor-mode)
               (not (equal (selected-frame) ecb-frame)))
     (ecb-exec-in-window ecb-directories-buffer-name
-      (let* ((node (tree-buffer-get-root))
-             (old-children (tree-node->children node))
+      (let* ((node (ecb-tree-buffer-get-root))
+             (old-children (ecb-tree-node->children node))
              (normed-paths (ecb-normed-source-paths)))
-        (setf (tree-node->children node) nil)
+        (setf (ecb-tree-node->children node) nil)
         (dolist (path normed-paths)
           (let* ((dir (car path))
                  (name (cdr path))
@@ -2897,7 +2899,7 @@ Subnodes can be directories or sources."
             (if (or (not remote-dir)
                     (ecb-host-accessible-p (nth 1 remote-dir)))
                 (if (ecb-file-accessible-directory-p dir)
-                    (tree-node-add-children
+                    (ecb-tree-node-add-children
                      node
                      (ecb-new-child old-children name
                                     ecb-directories-nodetype-sourcepath
@@ -2909,7 +2911,7 @@ Subnodes can be directories or sources."
               (setq not-accessible t))
             (when not-accessible
               (ecb-warning "Source-path element %s is not accessible - ignored!" path))))
-        (tree-buffer-update)))
+        (ecb-tree-buffer-update)))
     ))
 
 
@@ -3038,22 +3040,22 @@ directory. This function is only for use by `ecb-stealthy-updates'!"
                        (while (<= state lines-of-buffer)
                          (ecb-throw-on-input 'lines-of-buffer-loop)
                          (ecb-goto-line state)
-                         (setq curr-node (tree-buffer-get-node-at-point))
+                         (setq curr-node (ecb-tree-buffer-get-node-at-point))
                          (when (and ;;(not (= ecb-directories-nodetype-sourcefile
-                                      ;;      (tree-node->type curr-node)))
+                                      ;;      (ecb-tree-node->type curr-node)))
                                     (ecb-directory-should-prescanned-p
-                                     (tree-node->data curr-node))
+                                     (ecb-tree-node->data curr-node))
                                     (ecb-file-exists-p
-                                     (tree-node->data curr-node)))
+                                     (ecb-tree-node->data curr-node)))
                            (setq dir-empty-p
-                                 (ecb-check-emptyness-of-dir (tree-node->data curr-node)))
+                                 (ecb-check-emptyness-of-dir (ecb-tree-node->data curr-node)))
                            ;; we update the node only if we have an empty dir and the node is
                            ;; still expandable
                            (when (or (and dir-empty-p
-                                          (tree-node->expandable curr-node))
+                                          (ecb-tree-node->expandable curr-node))
                                      (and (not dir-empty-p)
-                                          (not (tree-node->expandable curr-node))))
-                             (tree-buffer-update-node nil
+                                          (not (ecb-tree-node->expandable curr-node))))
+                             (ecb-tree-buffer-update-node nil
                                                       'use-old-value
                                                       'use-old-value
                                                       'use-old-value
@@ -3097,20 +3099,20 @@ when called. Return the new state-value."
           (while (<= state lines-of-buffer)
             (ecb-throw-on-input 'lines-of-buffer-loop)
             (ecb-goto-line state)
-            (setq curr-node (tree-buffer-get-node-at-point))
-            (when (and (member (tree-node->type curr-node) node-types-to-check)
+            (setq curr-node (ecb-tree-buffer-get-node-at-point))
+            (when (and (member (ecb-tree-node->type curr-node) node-types-to-check)
                        (ecb-sources-read-only-check-p
-                        (ecb-file-name-directory (tree-node->data curr-node))))
-              (setq new-name (tree-node->name curr-node))
+                        (ecb-file-name-directory (ecb-tree-node->data curr-node))))
+              (setq new-name (ecb-tree-node->name curr-node))
               (setq read-only-p
-                    (not (ecb-file-writable-p (tree-node->data curr-node))))
+                    (not (ecb-file-writable-p (ecb-tree-node->data curr-node))))
               (if read-only-p
                   (ecb-merge-face-into-text new-name
                                             ecb-source-read-only-face))
               ;; we update the node only if we have an empty dir and the node is
               ;; still expandable
               (when read-only-p
-                (tree-buffer-update-node
+                (ecb-tree-buffer-update-node
                  nil
                  new-name
                  'use-old-value
@@ -3213,7 +3215,7 @@ Format: cons with car is the pattern and cdr is the number of subexpr in this
 pattern.")
 
 
-(defun ecb-vc-check-state (file tree-buffer-name vc-state-fcn)
+(defun ecb-vc-check-state (file ecb-tree-buffer-name vc-state-fcn)
   "Check if the VC-state for FILE must be rechecked, i.e. if it is out of
 date. If it is still valid and also already checked for TREE-BUFFER-NAME then
 return the symbol `unchanged' (if still valid but only not checked for
@@ -3234,7 +3236,7 @@ new state."
          (result nil))
     (if no-need-for-state-check-p
         ;; FILE was not modified since our last vc-state-check
-        (if (member tree-buffer-name checked-tree-buffer-names)
+        (if (member ecb-tree-buffer-name checked-tree-buffer-names)
             ;; TREE-BUFFER-NAMES is in the list of buffer-names for which the
             ;; state of FILE has already been cached ==> there is no need to
             ;; update the cache we can just return 'unchanged to signalize
@@ -3247,7 +3249,7 @@ new state."
           ;; for TREE-BUFFER-NAME too!
           (setq result last-state)
           (setq checked-tree-buffer-names
-                (cons tree-buffer-name checked-tree-buffer-names)))
+                (cons ecb-tree-buffer-name checked-tree-buffer-names)))
 
       ;; FILE was modified since our last vc-state-check, so we have to check
       ;; the state again
@@ -3255,7 +3257,7 @@ new state."
       ;; set the list of the buffer-names for which the check will be performed
       ;; and then cached to TREE-BUFFER-NAME ==> Only for this buffer-name the
       ;; cache is valid.
-      (setq checked-tree-buffer-names (list tree-buffer-name))
+      (setq checked-tree-buffer-names (list ecb-tree-buffer-name))
       ;; get the new vc-state
       (setq result (and vc-state-fcn
                         (fboundp vc-state-fcn)
@@ -3297,8 +3299,8 @@ the SOURCES-cache."
         ;; we have currently a filtered sources-buffer so we must update the
         ;; filtered sources-cache.
         (ecb-sources-cache-add-filtered dir
-                                        (list (tree-buffer-get-root)
-                                              (tree-buffer-displayed-nodes-copy)
+                                        (list (ecb-tree-buffer-get-root)
+                                              (ecb-tree-buffer-displayed-nodes-copy)
                                               (ecb-buffer-substring (point-min)
                                                                     (point-max))
                                               ;; add the old-filter-spec
@@ -3308,8 +3310,8 @@ the SOURCES-cache."
           ;; we have currently a cached sources-buffer without an applied
           ;; filter so we must update the full sources-cache.
           (ecb-sources-cache-add-full dir
-                                      (list (tree-buffer-get-root)
-                                            (tree-buffer-displayed-nodes-copy)
+                                      (list (ecb-tree-buffer-get-root)
+                                            (ecb-tree-buffer-displayed-nodes-copy)
                                             (ecb-buffer-substring (point-min)
                                                                   (point-max))))))))
 
@@ -3546,7 +3548,7 @@ all the preceding stuff added by one of these functions."
          (prefix-length (or vc-ascii-icon-length
                             (or (get-text-property
                                  0
-                                 'tree-buffer-image-length
+                                 'ecb-tree-buffer-image-length
                                  nodename)
                                 0))))
     (substring nodename prefix-length)))
@@ -3586,25 +3588,25 @@ state-value."
             (while (<= state lines-of-buffer)
               (ecb-throw-on-input 'lines-of-buffer-loop)
               (ecb-goto-line state)
-              (setq curr-node (tree-buffer-get-node-at-point))
-              (when (member (tree-node->type curr-node) node-types-to-check)
+              (setq curr-node (ecb-tree-buffer-get-node-at-point))
+              (when (member (ecb-tree-node->type curr-node) node-types-to-check)
                 (setq curr-dir (ecb-file-name-directory
-                                (ecb-source-get-filename (tree-node->data curr-node))))
+                                (ecb-source-get-filename (ecb-tree-node->data curr-node))))
                 (when (and (ecb-vc-directory-should-be-checked-p curr-dir)
                            (ecb-file-exists-p (ecb-source-get-filename
-                                               (tree-node->data curr-node))))
+                                               (ecb-tree-node->data curr-node))))
                   (setq vc-state-fcn (ecb-vc-get-state-fcn-for-dir curr-dir))
                   (when vc-state-fcn ;; file is under VC-control
-                    (setq new-name (tree-node->name curr-node))
+                    (setq new-name (ecb-tree-node->name curr-node))
                     (setq new-state
                           (ecb-vc-check-state (ecb-source-get-filename
-                                               (tree-node->data curr-node))
+                                               (ecb-tree-node->data curr-node))
                                               (buffer-name (current-buffer))
                                               vc-state-fcn))
                     ;; we update the node only if the state has changed
                     (when (not (equal 'unchanged new-state))
                       (setq new-name (ecb-vc-generate-node-name new-name new-state))
-                      (tree-buffer-update-node
+                      (ecb-tree-buffer-update-node
                        nil new-name
                        'use-old-value 'use-old-value 'use-old-value 'use-old-value t)))))
               (setq state (1+ state)))))
@@ -3641,12 +3643,12 @@ stealthy-function has when called. Return the new state-value."
               (while (<= state lines-of-buffer)
                 (ecb-throw-on-input 'lines-of-buffer-loop)
                 (ecb-goto-line state)
-                (setq curr-node (tree-buffer-get-node-at-point))
-                (if (ecb-file-exists-p (tree-node->data curr-node))
+                (setq curr-node (ecb-tree-buffer-get-node-at-point))
+                (if (ecb-file-exists-p (ecb-tree-node->data curr-node))
                     (progn
-                      (setq new-name (tree-node->name curr-node))
+                      (setq new-name (ecb-tree-node->name curr-node))
                       (setq new-state
-                            (ecb-vc-check-state (tree-node->data curr-node)
+                            (ecb-vc-check-state (ecb-tree-node->data curr-node)
                                                 (buffer-name (current-buffer))
                                                 vc-state-fcn))
                       ;; we update the node only if the state has changed
@@ -3654,7 +3656,7 @@ stealthy-function has when called. Return the new state-value."
                         (setq new-name (ecb-vc-generate-node-name new-name new-state))
                         (or update-performed-for-dir
                             (setq update-performed-for-dir ecb-path-selected-directory))
-                        (tree-buffer-update-node
+                        (ecb-tree-buffer-update-node
                          curr-node new-name
                          'use-old-value 'use-old-value 'use-old-value
                          'use-old-value t))
@@ -3665,7 +3667,7 @@ stealthy-function has when called. Return the new state-value."
                   ;; reduce the number of lines/files
                   (setq lines-of-buffer (1- lines-of-buffer))
                   ;; remove the node from the tree and the tree-display
-                  (tree-buffer-remove-node curr-node t)
+                  (ecb-tree-buffer-remove-node curr-node t)
                   ;; remove the current dir from the files-and-sub-dir-cache
                   (ecb-files-and-subdirs-cache-remove ecb-path-selected-directory)
                   ;; if there is currently only one line in the tree-buffer the
@@ -3813,7 +3815,7 @@ reverted file-buffer is cleared."
 
 (defun ecb-stealth-tasks-after-directories-update ()
   "After update hook for the directories-buffer. Runs directly after
-performing a `tree-buffer-update' for this buffer."
+performing a `ecb-tree-buffer-update' for this buffer."
   (ecb-stealthy-function-state-init 'ecb-stealthy-empty-dir-check)
   (ecb-stealthy-function-state-init 'ecb-stealthy-ro-check-in-directories-buf)
   (ecb-stealthy-function-state-init 'ecb-stealthy-vc-check-in-directories-buf)
@@ -3821,14 +3823,14 @@ performing a `tree-buffer-update' for this buffer."
 
 (defun ecb-stealth-tasks-after-sources-update ()
   "After update hook for the sources-buffer. Runs directly after
-performing a `tree-buffer-update' for this buffer."
+performing a `ecb-tree-buffer-update' for this buffer."
   (ecb-stealthy-function-state-init 'ecb-stealthy-ro-check-in-sources-buf)
   (ecb-stealthy-function-state-init 'ecb-stealthy-vc-check-in-sources-buf)
   )
 
 (defun ecb-stealth-tasks-after-history-update ()
   "After update hook for the history-buffer. Runs directly after
-performing a `tree-buffer-update' for this buffer."
+performing a `ecb-tree-buffer-update' for this buffer."
   (ecb-stealthy-function-state-init 'ecb-stealthy-vc-check-in-history-buf)
   )
 
@@ -3852,7 +3854,7 @@ PATH is an argument."
              (file-1 (if include-extension
                          file
                        (ecb-file-name-sans-extension file))))
-        (tree-node-add-children
+        (ecb-tree-node-add-children
          node
          (ecb-new-child
           old-children
@@ -3879,13 +3881,13 @@ created but only the fields of this node will be updated. Otherwise a new node
 is created."
   (catch 'exit
     (dolist (child old-children)
-      (when (and (equal (tree-node->data child) data)
-                 (= (tree-node->type child) type))
-        (setf (tree-node->name child) name)
+      (when (and (equal (ecb-tree-node->data child) data)
+                 (= (ecb-tree-node->type child) type))
+        (setf (ecb-tree-node->name child) name)
         (if not-expandable
-            (setf (tree-node->expandable child) nil))
+            (setf (ecb-tree-node->expandable child) nil))
         (throw 'exit child)))
-    (tree-node-new name type data not-expandable nil shrink-name)))
+    (ecb-tree-node-new name type data not-expandable nil shrink-name)))
 
 (defun ecb-add-source-path (&optional dir alias no-prompt-for-future-session)
   "Add a directory to the `ecb-source-path'.
@@ -3912,14 +3914,14 @@ NO-PROMPT-FOR-FUTURE-SESSION is an argument."
         (ecb-customize-save-variable 'ecb-source-path ecb-source-path)
       (customize-set-variable 'ecb-source-path ecb-source-path))))
 
-(tree-buffer-defpopup-command ecb-add-source-path-node
+(ecb-tree-buffer-defpopup-command ecb-add-source-path-node
   "Runs `ecb-add-source-path' from popup."
   (call-interactively 'ecb-add-source-path))
 
 
-(tree-buffer-defpopup-command ecb-node-to-source-path
+(ecb-tree-buffer-defpopup-command ecb-node-to-source-path
   "Add this node to the source-path."
-  (ecb-add-source-path (tree-node->data node)))
+  (ecb-add-source-path (ecb-tree-node->data node)))
 
 
 (defun ecb-delete-s (child children sources)
@@ -3929,12 +3931,12 @@ NO-PROMPT-FOR-FUTURE-SESSION is an argument."
       (cons (car sources) (ecb-delete-s child (cdr children) (cdr sources))))))
 
 
-(tree-buffer-defpopup-command ecb-delete-source-path
+(ecb-tree-buffer-defpopup-command ecb-delete-source-path
   "Delete this source-path via popup."
-  (let ((path (tree-node->data node)))
+  (let ((path (ecb-tree-node->data node)))
     (when (ecb-confirm (concat "Really delete source-path " path "?"))
       (setq ecb-source-path (ecb-delete-s
-                             node (tree-node->children (tree-node->parent node))
+                             node (ecb-tree-node->children (ecb-tree-node->parent node))
                              ecb-source-path))
       (ecb-update-directories-buffer)
       (if (y-or-n-p "Delete source-path also for future-sessions? ")
@@ -3967,34 +3969,34 @@ DIR is an argument."
 (defecb-tree-buffer-callback ecb-directory-or-source-clicked ecb-directories-buffer-name select nil
   "Does all necessary when a user clicks onto a node in the directories-buffer.
 Directory- and sources nodes are handled appropriately."
-  (if (= 3 (tree-node->type node))
-      (funcall (tree-node->data node))
+  (if (= 3 (ecb-tree-node->type node))
+      (funcall (ecb-tree-node->data node))
     (ecb-update-directory-node node)
     (if shift-mode
         (ecb-mouse-over-directory-node node nil nil 'force))
     (if (or (= ecb-directories-nodetype-directory
-               (tree-node->type node))
+               (ecb-tree-node->type node))
             (= ecb-directories-nodetype-sourcepath
-               (tree-node->type node)))
+               (ecb-tree-node->type node)))
         (progn
           ;; prevent from automatically hiding the ecb-windows when meta-mode
           ;; is not nil
           (setq no-meta-hiding t)
           (if (= 2 ecb-button)
-              (when (tree-node->expandable node)
-                (tree-node-toggle-expanded node)
+              (when (ecb-tree-node->expandable node)
+                (ecb-tree-node-toggle-expanded node)
                 (ecb-exec-in-window ecb-directories-buffer-name
                   ;; Update the tree-buffer with optimized display of NODE
-                  (tree-buffer-update node)))
+                  (ecb-tree-buffer-update node)))
 
             ;; Removing the element from the sources-cache, the
             ;; files-and-subdirs-cache and the empty-dirs-cache (incl. all
             ;; subdirs)
             (when shift-mode
-              (ecb-remove-dir-from-caches (tree-node->data node))
-              (ecb-directory-empty-cache-remove-all (tree-node->data node))
+              (ecb-remove-dir-from-caches (ecb-tree-node->data node))
+              (ecb-directory-empty-cache-remove-all (ecb-tree-node->data node))
               ;; a powerclick should remove all vc-caches of contained files
-              (ecb-vc-cache-remove-files-of-dir (tree-node->data node))
+              (ecb-vc-cache-remove-files-of-dir (ecb-tree-node->data node))
               )
 
             ;; if we are in a maximized directories-window and if no sources
@@ -4020,10 +4022,10 @@ Directory- and sources nodes are handled appropriately."
                     (ecb-window-select ecb-sources-buffer-name))
                 (ecb-undo-maximize-ecb-buffer t)))
 
-            (ecb-set-selected-directory (tree-node->data node) shift-mode)
+            (ecb-set-selected-directory (ecb-tree-node->data node) shift-mode)
             ;; if we have running an integrated speedbar we must update the
             ;; speedbar
-            (ecb-directory-update-speedbar (tree-node->data node))))
+            (ecb-directory-update-speedbar (ecb-tree-node->data node))))
 
       (ecb-source-item-clicked node ecb-button edit-window-nr shift-mode meta-mode)
       )))
@@ -4047,7 +4049,7 @@ Directory- and sources nodes are handled appropriately."
           (ecb-maximize-ecb-buffer ecb-methods-buffer-name)
           (ecb-window-select ecb-methods-buffer-name))
       (ecb-undo-maximize-ecb-buffer t)))
-  (ecb-set-selected-source (tree-node->data node)
+  (ecb-set-selected-source (ecb-tree-node->data node)
                            (ecb-combine-ecb-button/edit-win-nr ecb-button edit-window-nr)
 			   shift-mode)
   )
@@ -4062,12 +4064,12 @@ Directory- and sources nodes are handled appropriately."
   "Does all necessary when a user clicks onto a node in the history-buffer."
   (if shift-mode
       (ecb-mouse-over-history-node node nil nil 'force))
-  (if (= (tree-node->type node) ecb-history-nodetype-bucket)
+  (if (= (ecb-tree-node->type node) ecb-history-nodetype-bucket)
       ;; Just expand/collapse the node
       (progn
-        (tree-node-toggle-expanded node)
+        (ecb-tree-node-toggle-expanded node)
         ;; Update the tree-buffer with optimized display of NODE
-        (tree-buffer-update node))
+        (ecb-tree-buffer-update node))
     (ecb-source-item-clicked node ecb-button edit-window-nr shift-mode meta-mode)))
 
 (defun ecb-directory-is-home-or-root-p (path)
@@ -4087,21 +4089,21 @@ the home directory or the filesystem root asks for confirmation, because that
 walk can take minutes."
   (interactive "nLevel: ")
   (ecb-exec-in-window ecb-directories-buffer-name
-    (let* ((nodes (tree-node->children (tree-buffer-get-root)))
+    (let* ((nodes (ecb-tree-node->children (ecb-tree-buffer-get-root)))
            (wide (cl-remove-if-not
                   (lambda (node)
-                    (ecb-directory-is-home-or-root-p (tree-node->data node)))
+                    (ecb-directory-is-home-or-root-p (ecb-tree-node->data node)))
                   nodes)))
       (when (or (null wide)
                 (and (not noninteractive)
                      (ecb-confirm
                       (format "Expanding %s can take a long time. Proceed? "
                               (mapconcat (lambda (node)
-                                           (tree-node->data node))
+                                           (ecb-tree-node->data node))
                                          wide ", ")))))
         (dolist (node nodes)
-          (tree-buffer-expand-node node level))
-        (tree-buffer-update))))
+          (ecb-tree-buffer-expand-node node level))
+        (ecb-tree-buffer-update))))
   (ecb-basic-buffer-sync 'force))
 
 
@@ -4127,21 +4129,21 @@ CLICK-FORCE is not nil and always with regards to the settings in
 `ecb-directories-show-node-info'. NODE is the node for which help text should
 be displayed, WINDOW is the related window, NO-MESSAGE defines if the
 help-text should be printed here."
-  (if (= (tree-node->type node) ecb-directories-nodetype-sourcefile)
+  (if (= (ecb-tree-node->type node) ecb-directories-nodetype-sourcefile)
       (ecb-mouse-over-source-node node window no-message click-force)
-    (if (not (= (tree-node->type node) 3))
+    (if (not (= (ecb-tree-node->type node) 3))
         (let ((str (when (or click-force
                              (ecb-show-minibuffer-info node window
                                                        (car ecb-directories-show-node-info))
                              (and (not (equal (car ecb-directories-show-node-info)
                                               'never))
-                                  (not (ecb-string= (tree-node->data node)
-                                                    (tree-node->name node)))
-                                  (eq (tree-node->parent node)
-                                      (tree-buffer-get-root))))
+                                  (not (ecb-string= (ecb-tree-node->data node)
+                                                    (ecb-tree-node->name node)))
+                                  (eq (ecb-tree-node->parent node)
+                                      (ecb-tree-buffer-get-root))))
                      (if (equal (cdr ecb-directories-show-node-info) 'name)
-                         (tree-node->name node)
-                       (tree-node->data node)))))
+                         (ecb-tree-node->name node)
+                       (ecb-tree-node->data node)))))
           (prog1 str
             (unless no-message
               (ecb-nolog-message str)))))))
@@ -4158,8 +4160,8 @@ the help-text should be printed here."
                          (ecb-show-minibuffer-info node window
                                                    (car ecb-sources-show-node-info)))
                  (if (equal (cdr ecb-sources-show-node-info) 'name)
-                     (tree-node->name node)
-                   (ecb-get-file-info-text (tree-node->data node)))))))
+                     (ecb-tree-node->name node)
+                   (ecb-get-file-info-text (ecb-tree-node->data node)))))))
     (prog1 str
       (unless no-message
         (ecb-nolog-message str)))))
@@ -4175,13 +4177,13 @@ the help-text should be printed here."
                (when (or click-force
                          (ecb-show-minibuffer-info node window
                                                    (car ecb-history-show-node-info)))
-                 (if (= (tree-node->type node) ecb-history-nodetype-bucket)
-                     (tree-node->data node)
+                 (if (= (ecb-tree-node->type node) ecb-history-nodetype-bucket)
+                     (ecb-tree-node->data node)
                    (cl-case (cdr ecb-history-show-node-info)
-                     (name (tree-node->name node))
-                     (path (ecb-source-get-filename (tree-node->data node)))
-                     (name-path (format "%s (%s)" (tree-node->name node)
-                                        (ecb-source-get-filename (tree-node->data node))))))))))
+                     (name (ecb-tree-node->name node))
+                     (path (ecb-source-get-filename (ecb-tree-node->data node)))
+                     (name-path (format "%s (%s)" (ecb-tree-node->name node)
+                                        (ecb-source-get-filename (ecb-tree-node->data node))))))))))
     (prog1 str
       (unless no-message
         (ecb-nolog-message str)))))
@@ -4189,14 +4191,14 @@ the help-text should be printed here."
 ;; popups
 
 ;; needs methods
-(tree-buffer-defpopup-command ecb-create-source
+(ecb-tree-buffer-defpopup-command ecb-create-source
   "Creates a new sourcefile in current directory."
   (let* ((use-dialog-box nil)
          (dir (ecb-fix-filename
-               (funcall (if (ecb-file-directory-p (tree-node->data node))
+               (funcall (if (ecb-file-directory-p (ecb-tree-node->data node))
                             'identity
                           'ecb-file-name-directory)
-                        (tree-node->data node))))
+                        (ecb-tree-node->data node))))
          (filename (ecb-file-name-nondirectory
                     (read-file-name "Source name: " (concat dir "/")))))
     (ecb-select-edit-window)
@@ -4215,7 +4217,7 @@ the help-text should be printed here."
 
 (defun ecb-grep-directory-internal (node find)
   (ecb-select-edit-window)
-  (let* ((node-data-file (ecb-source-get-filename (tree-node->data node)))
+  (let* ((node-data-file (ecb-source-get-filename (ecb-tree-node->data node)))
          (default-directory (concat (ecb-fix-filename
                                      (if (ecb-file-directory-p node-data-file)
                                          node-data-file
@@ -4230,35 +4232,35 @@ the help-text should be printed here."
                               'grep)))))
 
 
-(tree-buffer-defpopup-command ecb-grep-find-directory
+(ecb-tree-buffer-defpopup-command ecb-grep-find-directory
   "Runs grep-find for current directory."
   (ecb-grep-directory-internal node t))
 
 
-(tree-buffer-defpopup-command ecb-grep-directory
+(ecb-tree-buffer-defpopup-command ecb-grep-directory
   "Runs grep for current directory."
   (ecb-grep-directory-internal node nil))
 
 
 (defun ecb-create-directory (parent-node)
-  (make-directory (concat (tree-node->data parent-node) "/"
+  (make-directory (concat (ecb-tree-node->data parent-node) "/"
                           (read-from-minibuffer "Directory name: ")))
   (ecb-update-directory-node parent-node)
-  (tree-buffer-update))
+  (ecb-tree-buffer-update))
 
 
-(tree-buffer-defpopup-command ecb-delete-directory
+(ecb-tree-buffer-defpopup-command ecb-delete-directory
   "Delete current directory."
-  (let ((dir (tree-node->data node)))
+  (let ((dir (ecb-tree-node->data node)))
     (when (ecb-confirm (concat "Really delete directory" dir "? "))
-      (delete-directory (tree-node->data node))
-      (ecb-update-directory-node (tree-node->parent node))
-      (tree-buffer-update))))
+      (delete-directory (ecb-tree-node->data node))
+      (ecb-update-directory-node (ecb-tree-node->parent node))
+      (ecb-tree-buffer-update))))
 
 
 (defun ecb-dired-directory-internal (node &optional other)
   (ecb-select-edit-window)
-  (let* ((node-data-file (ecb-source-get-filename (tree-node->data node)))
+  (let* ((node-data-file (ecb-source-get-filename (ecb-tree-node->data node)))
          (dir (ecb-fix-filename
                (funcall (if (ecb-file-directory-p node-data-file)
                             'identity
@@ -4270,32 +4272,32 @@ the help-text should be printed here."
              dir)))
 
 
-(tree-buffer-defpopup-command ecb-dired-directory
+(ecb-tree-buffer-defpopup-command ecb-dired-directory
   "Run dired for this directory."
   (ecb-dired-directory-internal node))
 
 
-(tree-buffer-defpopup-command ecb-dired-directory-other-window
+(ecb-tree-buffer-defpopup-command ecb-dired-directory-other-window
   "Run dired for this directory in the other window."
   (ecb-dired-directory-internal node 'other))
 
 
 (defun ecb-dir-run-cvs-op (node op op-arg-list)
-  (let ((dir (tree-node->data node)))
+  (let ((dir (ecb-tree-node->data node)))
     (funcall op dir op-arg-list)))
 
 
-(tree-buffer-defpopup-command ecb-dir-popup-cvs-status
+(ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-status
   "Check status of directory \(and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-status '("-v")))
 
 
-(tree-buffer-defpopup-command ecb-dir-popup-cvs-examine
+(ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-examine
   "Examine directory \(and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-examine '("-d" "-P")))
 
 
-(tree-buffer-defpopup-command ecb-dir-popup-cvs-update
+(ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-update
   "Update directory \(and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-update '("-d" "-P")))
 
@@ -4332,8 +4334,8 @@ source-path of `ecb-source-path'.")
 
 (defvar ecb-directories-menu-title-creator
   (function (lambda (node)
-              (let ((node-type (tree-node->type node))
-                    (node-name (tree-node->name node)))
+              (let ((node-type (ecb-tree-node->type node))
+                    (node-name (ecb-tree-node->name node)))
                     (cond ((= node-type ecb-directories-nodetype-directory)
                            (format "%s  (Directory)" node-name))
                           ((= node-type ecb-directories-nodetype-sourcefile)
@@ -4343,30 +4345,30 @@ source-path of `ecb-source-path'.")
   "The menu-title for the directories menu. Has to be either a string or a
 function which is called with current node and has to return a string.")
 
-(tree-buffer-defpopup-command ecb-open-source-in-editwin1
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin1
   "Open current source-file the 1. edit-window."
   ;; We can use `ecb-source-clicked' for history-buffer too because shift-mode
   ;; is nil.
   (ecb-source-clicked node 3 1 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin2
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin2
   "Open current source-file the 2. edit-window."
   (ecb-source-clicked node 3 2 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin3
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin3
   "Open current source-file the 3. edit-window."
   (ecb-source-clicked node 3 3 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin4
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin4
   "Open current source-file the 4. edit-window."
   (ecb-source-clicked node 3 4 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin5
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin5
   "Open current source-file the 5. edit-window."
   (ecb-source-clicked node 3 5 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin6
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin6
   "Open current source-file the 6. edit-window."
   (ecb-source-clicked node 3 6 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin7
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin7
   "Open current source-file the 7. edit-window."
   (ecb-source-clicked node 3 7 nil nil))
-(tree-buffer-defpopup-command ecb-open-source-in-editwin8
+(ecb-tree-buffer-defpopup-command ecb-open-source-in-editwin8
   "Open current source-file the 8. edit-window."
   (ecb-source-clicked node 3 8 nil nil))
 
@@ -4386,7 +4388,7 @@ edit-windows. Otherwise return nil."
                             result))))))
 
 
-(defun ecb-directories-menu-creator (tree-buffer-name node)
+(defun ecb-directories-menu-creator (ecb-tree-buffer-name node)
   "Creates the popup-menus for the directories-buffer.
 TREE-BUFFER-NAME is an argument.
 NODE is an argument."
@@ -4394,7 +4396,7 @@ NODE is an argument."
   (let ((dyn-user-extension
          (and (functionp ecb-directories-menu-user-extension-function)
               (funcall ecb-directories-menu-user-extension-function
-                       tree-buffer-name node)))
+                       ecb-tree-buffer-name node)))
         (dyn-builtin-extension (ecb-dir/source/hist-menu-editwin-entries)))
     (list (cons ecb-directories-nodetype-directory
                 (funcall (or ecb-directories-menu-sorter
@@ -4429,9 +4431,9 @@ NODE is an argument."
          (ecb-maximize-ecb-window-menu-wrapper "Maximize window"))))
 
 
-(tree-buffer-defpopup-command ecb-delete-source
+(ecb-tree-buffer-defpopup-command ecb-delete-source
   "Deletes current sourcefile."
-  (let* ((file (ecb-source-get-filename (tree-node->data node)))
+  (let* ((file (ecb-source-get-filename (ecb-tree-node->data node)))
          (dir (ecb-fix-filename (ecb-file-name-directory file))))
     (when (ecb-confirm (concat "Really delete " (ecb-file-name-nondirectory file) "? "))
       (when (get-file-buffer file)
@@ -4446,45 +4448,45 @@ NODE is an argument."
       (ecb-set-selected-directory dir t))))
 
 
-(tree-buffer-defpopup-command ecb-file-popup-ediff-revision
+(ecb-tree-buffer-defpopup-command ecb-file-popup-ediff-revision
   "Diff file against repository with ediff."
-  (let ((file (ecb-source-get-filename (tree-node->data node))))
+  (let ((file (ecb-source-get-filename (ecb-tree-node->data node))))
     (ediff-revision file)))
 
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-next-action
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-next-action
   "Checkin/out file."
-  (ecb-display-source (tree-node->data node) nil)
+  (ecb-display-source (ecb-tree-node->data node) nil)
   (call-interactively 'vc-next-action))
 
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-log
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-log
   "Print revision history of file."
-  (ecb-display-source (tree-node->data node) nil)
+  (ecb-display-source (ecb-tree-node->data node) nil)
   (call-interactively 'vc-print-log))
 
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-annotate
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-annotate
   "Annotate file"
-  (ecb-display-source (tree-node->data node) nil)
+  (ecb-display-source (ecb-tree-node->data node) nil)
   (call-interactively 'vc-annotate))
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-diff
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-diff
   "Diff file against last version in repository."
-  (ecb-display-source (tree-node->data node) nil)
+  (ecb-display-source (ecb-tree-node->data node) nil)
   (call-interactively 'vc-diff))
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-refresh-file
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-refresh-file
   "Recompute the VC-state for this file."
-  (let ((file (ecb-source-get-filename (tree-node->data node))))
+  (let ((file (ecb-source-get-filename (ecb-tree-node->data node))))
     (ecb-vc-cache-remove file)
     (ecb-vc-reset-vc-stealthy-checks)))
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-refresh-dir
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-refresh-dir
   "Recompute the VC-state-values for the whole directory."
   (let ((dir (ecb-fix-filename
               (ecb-file-name-directory
-               (ecb-source-get-filename (tree-node->data node))))))
+               (ecb-source-get-filename (ecb-tree-node->data node))))))
     (ecb-vc-cache-remove-files-of-dir dir)
     (ecb-vc-reset-vc-stealthy-checks)))
 
@@ -4511,11 +4513,11 @@ NODE is an argument."
 
 (defvar ecb-sources-menu-title-creator
   (function (lambda (node)
-              (ecb-file-name-nondirectory (tree-node->data node))))
+              (ecb-file-name-nondirectory (ecb-tree-node->data node))))
   "The menu-title for the sources menu. See
 `ecb-directories-menu-title-creator'.")
 
-(defun ecb-sources-menu-creator (tree-buffer-name node)
+(defun ecb-sources-menu-creator (ecb-tree-buffer-name node)
   "Creates the popup-menus for the sources-buffer.
 TREE-BUFFER-NAME is an argument.
 NODE is an argument."
@@ -4523,7 +4525,7 @@ NODE is an argument."
   (let ((dyn-user-extension
          (and (functionp ecb-sources-menu-user-extension-function)
               (funcall ecb-sources-menu-user-extension-function
-                       tree-buffer-name node)))
+                       ecb-tree-buffer-name node)))
         (dyn-builtin-extension (ecb-dir/source/hist-menu-editwin-entries)))
     (list (cons ecb-sources-nodetype-sourcefile
                 (funcall (or ecb-sources-menu-sorter
@@ -4535,9 +4537,9 @@ NODE is an argument."
 
 ;; history popups
 
-(tree-buffer-defpopup-command ecb-history-kill-buffer
+(ecb-tree-buffer-defpopup-command ecb-history-kill-buffer
   "Kills the buffer for current entry."
-  (let* ((buf (ecb-source-get-buffer (tree-node->data node))))
+  (let* ((buf (ecb-source-get-buffer (ecb-tree-node->data node))))
     (when buf
       ;; current buffer is always the history-buffer - we have to set
       ;; the buffer representing data (buf) as current buffer - otherwise
@@ -4566,12 +4568,12 @@ EXT-STR is an argument."
                 (format "*.%s" ext-str))))
   (ecb-add-buffers-to-history-new))
 
-(tree-buffer-defpopup-command ecb-popup-history-filter-by-ext
+(ecb-tree-buffer-defpopup-command ecb-popup-history-filter-by-ext
   "Filter history entries by extension."
   (let ((ext-str (read-string "Insert the filter-extension without leading dot: "
                               (and node
                                    (ecb-file-name-extension
-                                    (ecb-source-get-filename (tree-node->data node)))))))
+                                    (ecb-source-get-filename (ecb-tree-node->data node)))))))
     (ecb-history-filter-by-ext ext-str)))
 
 (defun ecb-history-filter-by-regexp (&optional regexp filter-display)
@@ -4590,60 +4592,60 @@ applied otherwise nil."
                     (or filter-display regexp-str)))))
   (ecb-add-buffers-to-history-new))
 
-(tree-buffer-defpopup-command ecb-popup-history-filter-by-regexp
+(ecb-tree-buffer-defpopup-command ecb-popup-history-filter-by-regexp
   "Filter history entries by regexp by popup."
   (ecb-history-filter-by-regexp))
 
-(tree-buffer-defpopup-command ecb-popup-history-filter-all-existing
+(ecb-tree-buffer-defpopup-command ecb-popup-history-filter-all-existing
   "No history filter, i.e. add all existing file-buffers to the history."
   (ecb-add-all-buffers-to-history))
 
-(tree-buffer-defpopup-command ecb-file-popup-vc-refresh-all-files
+(ecb-tree-buffer-defpopup-command ecb-file-popup-vc-refresh-all-files
   "Recompute the VC-state for the whole history."
   (when (equal (buffer-name) ecb-history-buffer-name)
     (let ((files (mapcar (function (lambda (node)
-                                     (ecb-source-get-filename (tree-node->data node))))
-                         (tree-node->children (tree-buffer-get-root)))))
+                                     (ecb-source-get-filename (ecb-tree-node->data node))))
+                         (ecb-tree-node->children (ecb-tree-buffer-get-root)))))
       (dolist (file files)
         (ecb-vc-cache-remove file))
       (ecb-vc-reset-vc-stealthy-checks))))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-by-dir
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-by-dir
   "Bucketize the history by directory.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
 `directory'."
   (customize-set-variable 'ecb-history-make-buckets 'directory))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-by-dir-with-sp
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-by-dir-with-sp
   "Bucketize the history by directory with source-path substitution.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
 `directory-with-source-path'."
   (customize-set-variable 'ecb-history-make-buckets 'directory-with-source-path))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-by-mode
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-by-mode
   "Bucketize the history by major-mode.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
 `mode'."
   (customize-set-variable 'ecb-history-make-buckets 'mode))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-by-ext
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-by-ext
   "Bucketize the history by file-extension.
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
 `extension'."
   (customize-set-variable 'ecb-history-make-buckets 'extension))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-by-reg
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-by-reg
   "Bucketize the history by regular expressions.
 
 It opens the customize-buffer for the option `ecb-history-make-buckets' so the
 regular expressions can be inserted."
   (customize-option 'ecb-history-make-buckets))
 
-(tree-buffer-defpopup-command ecb-popup-history-bucketize-never
+(ecb-tree-buffer-defpopup-command ecb-popup-history-bucketize-never
   "Remove all bucketizing in the history - display it \"flat\".
 
 It changes temporaly the option `ecb-history-make-buckets' to the value
@@ -4706,11 +4708,11 @@ So you get a better overlooking. There are three choices:
 
 (defvar ecb-history-menu-title-creator
   (function (lambda (node)
-              (tree-node->name node)))
+              (ecb-tree-node->name node)))
   "The menu-title for the history menu. See
 `ecb-directories-menu-title-creator'.")
 
-(defun ecb-history-menu-creator (tree-buffer-name node)
+(defun ecb-history-menu-creator (ecb-tree-buffer-name node)
   "Creates the popup-menus for the history-buffer.
 TREE-BUFFER-NAME is an argument.
 NODE is an argument."
@@ -4718,7 +4720,7 @@ NODE is an argument."
   (let ((dyn-user-extension
          (and (functionp ecb-history-menu-user-extension-function)
               (funcall ecb-history-menu-user-extension-function
-                       tree-buffer-name node)))
+                       ecb-tree-buffer-name node)))
         (dyn-builtin-extension (ecb-dir/source/hist-menu-editwin-entries)))
     (list (cons ecb-history-nodetype-filebuffer
                 (funcall (or ecb-history-menu-sorter 'identity)
@@ -4742,7 +4744,7 @@ NODE is an argument."
 (defecb-tree-buffer-creator ecb-create-directories-tree-buffer
     ecb-directories-buffer-name
   "Create the tree-buffer for directories"
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-directories-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger
@@ -4804,7 +4806,7 @@ NODE is an argument."
 
 (defecb-tree-buffer-creator ecb-create-sources-tree-buffer ecb-sources-buffer-name
   "Create the tree-buffer for sources"
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-sources-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger
@@ -4818,7 +4820,7 @@ NODE is an argument."
    :maybe-empty-node-types nil
    ;; If we want to display the VC-state in the sources-icon then we should
    ;; set this argument to nil because then we must compute the needed icon in
-   ;; the file-browser and not in the tree-buffer-library (analogue to the
+   ;; the file-browser and not in the ecb-tree-buffer-library (analogue to the
    ;; methods-icons computet in the methods-browser).
    :leaf-node-types nil ;; (list ecb-sources-nodetype-sourcefile)
    :menu-creator 'ecb-sources-menu-creator
@@ -4864,7 +4866,7 @@ NODE is an argument."
 
 (defecb-tree-buffer-creator ecb-create-history-tree-buffer ecb-history-buffer-name
   "Create the tree-buffer for history"
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-history-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger

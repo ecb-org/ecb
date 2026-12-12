@@ -472,7 +472,8 @@ mouse-button or the popup-menu of that tree-buffer has been opened."
   "*Maximizes the next logical tree-window after a maximized node-selection.
 Selecting a node in a maximized tree-window is handled very smart by ECB:
 
-If a tree-buffer-name is not contained in this option then selecting a node in
+If a ecb-tree-buffer-name is not contained in this option then selecting a
+node in
 this maximized tree-buffer automatically \"minimizes\" that tree-window \(i.e.
 displays all windows of the current layout) so the user can perform the next
 logical step \(e.g. the next logical step after selecting a directory in the
@@ -481,18 +482,19 @@ of current layout has to be displayed - if the current layout contains one;
 the next logical step of selecting a source-file is probably to jump to a
 certain tag via the methods-buffer).
 
-If a tree-buffer-name is contained in this option then selecting a node in
+If a ecb-tree-buffer-name is contained in this option then selecting a node in
 this tree-buffer automatically maximizes the next logical tree-window \(e.g.
 directories --> sources, sources/history --> methods). But if the current
 maximized tree-buffer is also contained in the option
-`ecb-tree-do-not-leave-window-after-select' \(see also the tree-buffer-command
+`ecb-tree-do-not-leave-window-after-select' \(see also the
+ecb-tree-buffer-command
 `ecb-toggle-do-not-leave-window-after-select' which is bound to `C-t' in each
 tree-buffer) then ECB does *not* maximize the next logical tree-window but
 point stays in the currently maximized tree-buffer so for example the user can
 select more than one node \(e.g. more than one source-file from the
 sources-buffer.
 
-The tree-buffer-name can either be defined as plain string or with a symbol
+The ecb-tree-buffer-name can either be defined as plain string or with a symbol
 which contains the buffer-name as value. The latter one is recommended for the
 builtin ECB-tree-buffers because then simply the related option-symbol can be
 used \(e.g. `ecb-directories-buffer-name', `ecb-sources-buffer-name' or
@@ -1006,7 +1008,7 @@ effective you should not add more than 2 or 3 layouts so every layout can be
 accessed very fast by toggling with `ecb-toggle-layout'. It is also senseful
 to add layouts which have the same principal outline, i.e. all their
 tree-buffers are on the same side of the frame and the
-tree-buffer-\"column\" \(or -\"row\") has identical size for the layouts.
+ecb-tree-buffer-\"column\" \(or -\"row\") has identical size for the layouts.
 
 Recommended values are for example:
 - \(\"left10\" \"left15\"), toggles between methods and directories/history
@@ -3965,7 +3967,7 @@ during evaluating BODY the current window is always dedicated at the end!"
      (set-window-dedicated-p (selected-window) t)))
 
 (defmacro defecb-window-dedicator-to-ecb-buffer
-  (dedicator buffer-name-symbol tree-buffer-p docstring &rest body)
+  (dedicator buffer-name-symbol ecb-tree-buffer-p docstring &rest body)
   "Dedicates an ecb-window for the buffer hold in BUFFER-NAME-SYMBOL.
 This defines a function DEDICATOR which makes the selected window
 dedicated to that buffer-name hold in BUFFER-NAME-SYMBOL. Do not
@@ -3997,7 +3999,7 @@ switch-to-buffer) will run within the macro
        ,docstring
        (ecb-ecb-buffer-registry-add ,buffer-name-symbol
                                     (quote ,buffer-name-symbol)
-                                    ,tree-buffer-p
+                                    ,ecb-tree-buffer-p
                                     (quote ,dedicator))
        (ecb-with-dedicated-window
         ,@body))))
@@ -4187,7 +4189,7 @@ Things CREATE-CODE has to do:
    + `ecb-set-speedbar-buffer'
    + `ecb-set-analyse-buffer'
    + `ecb-set-symboldef-buffer'
-   Each layout can only contain one of each tree-buffer-type!
+   Each layout can only contain one of each ecb-tree-buffer-type!
 
    In addition to these functions there is a general macro:
    + `defecb-window-dedicator-to-ecb-buffer':

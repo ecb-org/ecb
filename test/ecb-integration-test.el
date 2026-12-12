@@ -79,7 +79,7 @@
     (search-forward "return a")
     (ecb-tag-sync t)
     (with-current-buffer ecb-methods-buffer-name
-      (should (equal (semantic-tag-name (car tree-buffer-highlighted-node)) "helper")))
+      (should (equal (semantic-tag-name (car ecb-tree-buffer-highlighted-node)) "helper")))
 
     (should (ecb-int-test-frame-sane-p))))
 
@@ -95,14 +95,14 @@ click -> point jumps to the tag."
     (ecb-expand-directory-nodes 2)
     (let ((src-node (ecb-test-find-displayed-node
                      ecb-directories-buffer-name
-                     (lambda (n) (equal (tree-node->name n) "src")))))
+                     (lambda (n) (equal (ecb-tree-node->name n) "src")))))
       (should src-node)
       (ecb-directory-or-source-clicked src-node 1 nil nil nil)
       (should (member "gamma.c" (ecb-test-tree-buffer-node-names ecb-sources-buffer-name))))
     ;; click gamma.c in the sources buffer
     (let ((gamma-node (ecb-test-find-displayed-node
                        ecb-sources-buffer-name
-                       (lambda (n) (equal (tree-node->name n) "gamma.c")))))
+                       (lambda (n) (equal (ecb-tree-node->name n) "gamma.c")))))
       (should gamma-node)
       (ecb-source-clicked gamma-node 1 nil nil nil)
       (should (equal (file-name-nondirectory (buffer-file-name (window-buffer ecb-last-edit-window-with-point)))
@@ -110,8 +110,8 @@ click -> point jumps to the tag."
     ;; click the helper method
     (let ((helper (ecb-test-find-displayed-node
                    ecb-methods-buffer-name
-                   (lambda (n) (and (semantic-tag-p (tree-node->data n))
-                                    (equal (semantic-tag-name (tree-node->data n)) "helper"))))))
+                   (lambda (n) (and (semantic-tag-p (ecb-tree-node->data n))
+                                    (equal (semantic-tag-name (ecb-tree-node->data n)) "helper"))))))
       (should helper)
       (ecb-method-clicked helper 1 nil nil nil)
       (with-current-buffer (window-buffer ecb-last-edit-window-with-point)

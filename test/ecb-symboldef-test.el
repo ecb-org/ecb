@@ -235,7 +235,7 @@ buffer stayed empty and the function returned \"\"."
     (ecb-analyse-buffer-sync t)
     (let ((node (ecb-test-find-displayed-node
                  ecb-analyse-buffer-name
-                 (lambda (n) (let ((d (tree-node->data n)))
+                 (lambda (n) (let ((d (ecb-tree-node->data n)))
                                (and (consp d) (semantic-tag-p (car d))
                                     (equal (semantic-tag-name (car d)) "helper")))))))
       (should node)
