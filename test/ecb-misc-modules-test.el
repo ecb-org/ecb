@@ -650,8 +650,10 @@ https://github.com/ecb-org/ecb/issues/107"
       (insert-file-contents (expand-file-name file ecb-test-root-dir))
       (dolist (phrase '("only used for xemacs"
                         "XEmacs-sideeffect"
+                        "tree-buffer-create-menu-xemacs"
                         "ecb-tree-buffer-create-menu-xemacs"
-                        "max-lisp-eval-depth exceeded"))
+                        "max-lisp-eval-depth exceeded"
+                        "vc-cvs-status"))
         (should-not (search-forward phrase nil t)))))
   (with-temp-buffer
     (insert-file-contents (expand-file-name "ecb-tree-buffer.el" ecb-test-root-dir))
@@ -659,6 +661,7 @@ https://github.com/ecb-org/ecb/issues/107"
   (with-temp-buffer
     (insert-file-contents (expand-file-name "ecb.texi" ecb-test-root-dir))
     (should-not (search-forward "ECB as XEmacs-package" nil t))
+    (should-not (search-forward "tree-buffer-enable-xemacs-image-bug-hack" nil t))
     (should-not (search-forward "ecb-tree-buffer-enable-xemacs-image-bug-hack" nil t))))
 
 (ert-deftest ecb-speedbar-mouse-set-point-ignores-xemacs-glyph-functions ()
