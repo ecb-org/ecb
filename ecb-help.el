@@ -49,9 +49,8 @@
 (defvar ecb-version)
 (defvar ecb-minor-mode)
 
-;; Emacs before `browse-url-new-window-flag'.
-(defvar browse-url-new-window-p)
-;; Emacs 21
+;; Defined in browse-url.el. A bare defvar keeps the reference
+;; dynamic under lexical binding.
 (defvar browse-url-new-window-flag)
 ;; JDE
 (defvar jde-version)
@@ -130,9 +129,7 @@ error is reported."
                  (require 'browse-url)
                  (fboundp 'browse-url))
             (browse-url (concat "file://" html-file)
-                        (if (boundp 'browse-url-new-window-flag)
-                            browse-url-new-window-flag
-                          browse-url-new-window-p))
+                        browse-url-new-window-flag)
           (ecb-error "Function 'browse-url needed for displaying HTML!")))
     (unless no-file-not-exist-err
       (ecb-error "HTML file %s does not exists!" html-file))
@@ -198,9 +195,8 @@ at the options `ecb-help-info-start-file' and `ecb-help-html-start-file'!"
 (defun ecb-problem-report-make-body (description)
   "Build the issue body from DESCRIPTION, option values, and diagnostic buffers."
   (with-temp-buffer
-    (insert (format "ECB %s, eieio %s, JDEE %s, Emacs %s\n\n%s\n\n"
+    (insert (format "ECB %s, JDEE %s, Emacs %s\n\n%s\n\n"
                     ecb-version
-                    (if (boundp 'eieio-version) eieio-version "unknown")
                     (if (boundp 'jde-version) jde-version "No JDEE")
                     emacs-version
                     description))
@@ -396,7 +392,6 @@ could be interesting for support."
                                          'jde-mode-hook)
                                     system-type
                                     window-system
-                                    max-specpdl-size
                                     max-lisp-eval-depth
                                     ,(if (boundp 'ediff-quit-hook)
                                          'ediff-quit-hook)))
@@ -435,7 +430,6 @@ could be interesting for support."
                                        'ecb-idle-timer-alist
                                        'ecb-post-command-hooks
                                        'ecb-pre-command-hooks
-                                       'ecb-max-specpdl-size-old
                                        'ecb-max-lisp-eval-depth-old
                                        'ecb-minor-mode
                                        'ecb-adviced-function-sets

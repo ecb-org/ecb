@@ -104,12 +104,7 @@
   (if ecb-images-can-be-used-init-p
       ecb-images-can-be-used
     (setq ecb-images-can-be-used-init-p t)
-    (setq ecb-images-can-be-used
-          (and (or (fboundp 'defimage)
-                   (fboundp 'make-image-specifier))
-               (if (fboundp 'display-images-p)
-                   (display-images-p)
-                 window-system)))))
+    (setq ecb-images-can-be-used (display-images-p))))
 
 
 ;;; ----- Tracing ------------------------------------------
