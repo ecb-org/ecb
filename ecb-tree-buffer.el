@@ -955,7 +955,13 @@ is not suitable parent node) or node. This node will be display as sticky in
 the header-line of the tree-buffer.")
 
 ;; tree-buffer specification
+;;
+;; Emacs 29 warns that the generated accessor docstrings are wider than
+;; 80 characters.  The struct name makes "Access slot \"...\" of
+;; `ecb-tree-buffer-spec' struct X." 81 characters for the longest slot.
+;; Emacs 30 and later wrap that line.
 
+(with-suppressed-warnings ((docstrings))
 (cl-defstruct (ecb-tree-buffer-spec
             (:constructor -tree-buffer-spec-new)
             (:copier nil)
@@ -989,7 +995,7 @@ the header-line of the tree-buffer.")
   (additional-images-dir nil :read-only t)
   (image-file-prefix nil :read-only t)
   (style nil :read-only t)
-  (ascii-guide-face nil :read-only t))
+  (ascii-guide-face nil :read-only t)))
 
 ;; Read while building a tree-buffer spec, so they are defined first.
 (defconst ecb-tree-buffer-indent-with-images 3)
