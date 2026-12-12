@@ -237,6 +237,24 @@ https://github.com/ecb-org/ecb/issues/30"
       (should (ecb-info (expand-file-name "ecb-util.el" ecb-test-root-dir)))
       (should called))))
 
+(ert-deftest ecb-browse-html-file-uses-new-window-flag ()
+  "HTML help passes `browse-url-new-window-flag' to `browse-url'.
+`browse-url-new-window-p' was the Emacs 20 and XEmacs name."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb-help.el" ecb-test-root-dir))
+    (should-not (string-match-p "browse-url-new-window-p" (buffer-string))))
+  (require 'browse-url)
+  (let ((html (make-temp-file "ecb-help" nil ".html"))
+        (got nil))
+    (unwind-protect
+        (cl-letf (((symbol-function 'browse-url)
+                   (lambda (url &optional new-window)
+                     (setq got (list url new-window)))))
+          (should (ecb-browse-html-file html))
+          (should (equal got (list (concat "file://" html)
+                                   browse-url-new-window-flag))))
+      (delete-file html))))
+
 (ert-deftest ecb-help-show-help-dispatches-format ()
   (let ((info-called nil) (html-called nil))
     (cl-letf (((symbol-function 'ecb-info)
