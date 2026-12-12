@@ -1247,8 +1247,8 @@ a certain backend-VC-state no mapping can be found then per default `edited' is
 assumed!
 
 The default value of this option maps already the possible returned
-state-values of `ecb-vc-state', `vc-state' and `vc-recompute-state' (both GNU
-Emacs) and `vc-cvs-status' (Xemacs) to the ECB-VC-state-values."
+state-values of `ecb-vc-state', `vc-state' and `vc-recompute-state' to the
+ECB-VC-state-values."
   :group 'ecb-version-control
   :group 'ecb-sources
   :initialize 'custom-initialize-default
