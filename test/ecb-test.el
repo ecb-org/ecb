@@ -26,6 +26,41 @@
 ;;; Basic lifecycle
 ;;; ----------------------------------------------------------------------
 
+(defun ecb-test-bare-ecb-defvars ()
+  "Return the symbols named by bare `ecb-' defvars in the shipped files.
+A bare defvar is `(defvar SYMBOL)' with no initial value. It marks
+the name special. It does not bind it."
+  (let ((names nil))
+    (dolist (file (directory-files ecb-test-root-dir t "\\.el\\'"))
+      (with-temp-buffer
+        (insert-file-contents file)
+        (goto-char (point-min))
+        (condition-case nil
+            (while t
+              (let ((form (read (current-buffer))))
+                (when (and (consp form)
+                           (null (cddr form))
+                           (eq (car form) 'defvar)
+                           (symbolp (cadr form))
+                           (string-prefix-p "ecb-" (symbol-name (cadr form))))
+                  (cl-pushnew (cadr form) names))))
+          (end-of-file nil))))
+    (sort names (lambda (a b) (string< (symbol-name a) (symbol-name b))))))
+
+(ert-deftest ecb-bare-defvars-are-bound-after-load ()
+  "Loading ECB binds every variable a bare `ecb-' defvar names.
+The bare form only tells the byte compiler the name is special.
+The defining defvar lives in another file. An unbound symbol means
+that definition never ran.
+`ecb-tod-cursor' is the exception. Its value is read from the
+tip-of-the-day file, and `ecb-show-tip-of-the-day' checks `boundp'."
+  (require 'ecb)
+  (let* ((names (ecb-test-bare-ecb-defvars))
+         (unbound (cl-remove-if #'boundp (remq 'ecb-tod-cursor names))))
+    (should (memq 'ecb-tod-cursor names))
+    (should-not (boundp 'ecb-tod-cursor))
+    (should (equal unbound nil))))
+
 (ert-deftest ecb-activate-sets-minor-mode-and-frame ()
   (ecb-test-with-ecb _proj
     (should ecb-minor-mode)

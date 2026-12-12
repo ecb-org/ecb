@@ -49,9 +49,8 @@
 (defvar ecb-version)
 (defvar ecb-minor-mode)
 
-;; XEmacs and Emacs 20.X
-(defvar browse-url-new-window-p)
-;; Emacs 21
+;; Defined in browse-url.el. A bare defvar keeps the reference
+;; dynamic under lexical binding.
 (defvar browse-url-new-window-flag)
 ;; JDE
 (defvar jde-version)
@@ -135,9 +134,7 @@ error is reported."
                  (require 'browse-url)
                  (fboundp 'browse-url))
             (browse-url (concat "file://" html-file)
-                        (if (boundp 'browse-url-new-window-flag)
-                            browse-url-new-window-flag
-                          browse-url-new-window-p))
+                        browse-url-new-window-flag)
           (ecb-error "Function 'browse-url needed for displaying HTML!")))
     (unless no-file-not-exist-err
       (ecb-error "HTML file %s does not exists!" html-file))
