@@ -142,8 +142,6 @@
     (semantic-flex-start                      . semantic-lex-token-start)
     (semantic-nonterminal-children            . semantic-tag-children-compatibility)
     (semantic-nonterminal-protection          . semantic-tag-protection)
-    (semantic-overlay-live-p                  . semantic-overlay-live-p)
-    (semantic-overlay-p                       . semantic-overlay-p)
     (semantic-token-buffer                    . semantic-tag-buffer)
     (semantic-token-end                       . semantic-tag-end)
     (semantic-token-extra-spec                . semantic-tag-get-attribute)
@@ -237,25 +235,8 @@ unloaded buffer representation."
       (goto-char (ecb--semantic-tag-start tag))
       (ecb--semantic-current-tag-parent))))
 
-(cond ((fboundp 'semantic-tag-static-p)
-       (defalias 'ecb--semantic-tag-static-p 'semantic-tag-static-p))
-      ((fboundp 'semantic-tag-static)
-       (defalias 'ecb--semantic-tag-static-p 'semantic-tag-static))
-      ((fboundp 'semantic-nonterminal-static)
-       (defalias 'ecb--semantic-tag-static-p 'semantic-nonterminal-static))
-      (t
-       (defsubst ecb--semantic-tag-static-p (_tag &optional _parent)
-         nil)))
-
-(cond ((fboundp 'semantic-tag-abstract-p)
-       (defalias 'ecb--semantic-tag-abstract-p 'semantic-tag-abstract-p))
-      ((fboundp 'semantic-tag-abstract)
-       (defalias 'ecb--semantic-tag-abstract-p 'semantic-tag-abstract))
-      ((fboundp 'semantic-nonterminal-abstract)
-       (defalias 'ecb--semantic-tag-abstract-p 'semantic-nonterminal-abstract))
-      (t
-       (defsubst ecb--semantic-tag-abstract-p (_tag &optional _parent)
-         nil)))
+(defalias 'ecb--semantic-tag-static-p 'semantic-tag-static-p)
+(defalias 'ecb--semantic-tag-abstract-p 'semantic-tag-abstract-p)
 
 (if (fboundp 'semantic-tag-prototype-p)
     (defalias 'ecb--semantic-tag-prototype-p 'semantic-tag-prototype-p)

@@ -154,14 +154,7 @@
 ;; loaded all required packages. The correct version will be checked
 ;; at start- or byte-compile-time
 
-(message "ECB %s uses Emacs %s with eieio %s."
-         ecb-version
-         (or (and (boundp 'emacs-version)
-                  emacs-version)
-             "<unknown version>")
-         (or (and (boundp 'eieio-version)
-                  eieio-version)
-             "<unknown version>"))
+(message "ECB %s uses Emacs %s." ecb-version emacs-version)
 
 ;; rest of ecb loads
 (require 'tree-buffer)
@@ -1522,7 +1515,6 @@ RUN-NO-HOOKS is an argument."
       (setq ecb-minor-mode nil)
 
       ;; restoring the value of temporary modified vars
-      (ecb-modify-emacs-variable 'max-specpdl-size 'restore)
       (ecb-modify-emacs-variable 'max-lisp-eval-depth 'restore)
     )   ; when (or run-no-hooks
   )     ; (unless (not ecb-minor-mode)
@@ -1674,12 +1666,12 @@ exist."
                         ))
                  )
             `((,full
-               (1 font-lock-keyword-face)
+               (1 'font-lock-keyword-face)
                (,(+ 1 v-depth f-depth k-depth 1) ;; see explanation above
                 (cond ((match-beginning 2) ;; see explanation above
-                       font-lock-variable-name-face)
+                       'font-lock-variable-name-face)
                       ((match-beginning ,(+ 1 v-depth 1)) ;; see explanation above
-                       font-lock-function-name-face)
+                       'font-lock-function-name-face)
                       (t nil))
                 nil t)))
             ))

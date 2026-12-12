@@ -195,8 +195,6 @@ is loaded or the value of `cedet-version' at ECB-compilation time.")
     semantic-get-local-arguments
     semantic-go-to-tag
     semantic-lex-token-start
-    semantic-overlay-live-p
-    semantic-overlay-p
     semantic-something-to-tag-table
     semantic-tag
     semantic-tag-abstract-p
@@ -257,6 +255,11 @@ is loaded or the value of `cedet-version' at ECB-compilation time.")
 
 (dolist (f-elem  (append ecb--cedet-function-list ecb--semantic-format-function-list))
   (defalias (intern (concat "ecb--" (symbol-name f-elem))) f-elem))
+
+;; Semantic's overlay helpers are obsolete aliases. The method browser
+;; still calls these ecb-- names.
+(defalias 'ecb--semantic-overlay-p #'overlayp)
+(defalias 'ecb--semantic-overlay-live-p #'overlay-buffer)
 
 (provide 'ecb-cedet-wrapper)
 

@@ -159,6 +159,13 @@ Return (GH-ARGS BROWSED MESSAGES BODY KILL)."
     (should (string-match-p "the layout breaks" body))
     (should (string-match-p (regexp-quote ecb-version) body))
     (should (string-match-p (regexp-quote emacs-version) body))
+    (should (string-match-p
+             (format "\\`ECB %s, JDEE [^\n]*, Emacs %s\n"
+                     (regexp-quote ecb-version)
+                     (regexp-quote emacs-version))
+             body))
+    (should-not (string-match-p "^max-specpdl-size:" body))
+    (should-not (string-match-p "^ecb-max-specpdl-size-old:" body))
     (should (string-match-p "Variable values:" body))
     (should (string-match-p "ecb-layout-name:" body))))
 
@@ -1294,6 +1301,73 @@ which does not exist, so `ecb--semantic-tag-type-superclass' was void."
     (should (fboundp fn)))
   (dolist (fn ecb--semantic-format-function-list)
     (should (fboundp fn))))
+
+(defun ecb-test-font-lock-face-form-quoted-p (form)
+  "Return non-nil if FORM does not read an obsolete font-lock face variable.
+A quoted face symbol is the value Font Lock evaluates."
+  (cond
+   ((memq form '(font-lock-keyword-face
+                 font-lock-function-name-face
+                 font-lock-variable-name-face))
+    nil)
+   ((and (consp form) (eq (car form) 'quote))
+    t)
+   ((consp form)
+    (cl-every #'ecb-test-font-lock-face-form-quoted-p form))
+   (t t)))
+
+(ert-deftest ecb-font-lock-keywords-quote-face-symbols ()
+  "Keyword faces are quoted symbols, so Font Lock does not read the variables.
+`font-lock-keyword-face' and its siblings are obsolete as variables
+as of Emacs 31.1."
+  (dolist (keywords (list ecb-font-lock-keywords tree-buffer-font-lock-keywords))
+    (dolist (entry keywords)
+      (dolist (highlight (cdr entry))
+        (should (ecb-test-font-lock-face-form-quoted-p (nth 1 highlight)))))))
+
+(ert-deftest ecb-images-can-be-used-follows-display-images-p ()
+  (setq ecb-images-can-be-used-init-p nil
+        tree-buffer-images-can-be-used-init-p nil)
+  (should (eq (ecb-images-can-be-used) (display-images-p)))
+  (should (eq (tree-buffer-images-can-be-used) (display-images-p))))
+
+(ert-deftest ecb-semantic-overlay-aliases-use-emacs-primitives ()
+  (should (eq (indirect-function 'ecb--semantic-overlay-p)
+              (indirect-function 'overlayp)))
+  (should (eq (indirect-function 'ecb--semantic-overlay-live-p)
+              (indirect-function 'overlay-buffer)))
+  (should (eq (indirect-function 'ecb--semantic-tag-static-p)
+              (indirect-function 'semantic-tag-static-p)))
+  (should (eq (indirect-function 'ecb--semantic-tag-abstract-p)
+              (indirect-function 'semantic-tag-abstract-p))))
+
+(ert-deftest ecb-buffertab-faces-use-weight-and-slant ()
+  (require 'ecb-buffertab)
+  (should (equal (get 'ecb-buffertab-primary-face 'face-defface-spec)
+                 '((t (:weight bold :foreground "black")))))
+  (should (equal (get 'ecb-buffertab-secondary-face 'face-defface-spec)
+                 '((t (:weight normal :foreground "black")))))
+  (should (equal (get 'ecb-buffertab-secondary-mouse-face 'face-defface-spec)
+                 '((t (:weight normal :foreground "black" :slant italic))))))
+
+(ert-deftest ecb-removed-emacs-names-are-gone ()
+  "Shipped Lisp no longer names Emacs variables and functions that are gone.
+`eieio-version' and the font-lock face variables are obsolete.
+`max-specpdl-size' has no effect. `make-image-specifier' and the old
+Semantic tag predicates are not defined."
+  (let ((forbidden
+         '("eieio-version" "max-specpdl-size" "make-image-specifier"
+           "semantic-nonterminal-static" "semantic-nonterminal-abstract"
+           "semantic-tag-static" "semantic-tag-abstract"
+           "semantic-overlay-p" "semantic-overlay-live-p")))
+    (dolist (file (directory-files ecb-test-root-dir t "\\.el\\'"))
+      (with-temp-buffer
+        (insert-file-contents file)
+        (with-syntax-table emacs-lisp-mode-syntax-table
+          (dolist (name forbidden)
+            (should-not
+             (string-match-p (concat "\\_<" (regexp-quote name) "\\_>")
+                             (buffer-string)))))))))
 
 (ert-deftest ecb-cedet-require-maps-old-names ()
   (should (eq (ecb-cedet-require 'semantic) 'semantic))
