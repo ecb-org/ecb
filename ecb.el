@@ -157,7 +157,7 @@
 (message "ECB %s uses Emacs %s." ecb-version emacs-version)
 
 ;; rest of ecb loads
-(require 'tree-buffer)
+(require 'ecb-tree-buffer)
 (require 'ecb-file-browser)
 (require 'ecb-method-browser)
 (require 'ecb-jde)
@@ -1180,7 +1180,7 @@ value of VAR is as before storing a NEW-VALUE for variable-symbol VAR."
 
               ;; now we can activate ECB
 
-              ;; first we run all tree-buffer-creators
+              ;; first we run all ecb-tree-buffer-creators
               (ecb-tree-buffer-creators-run)
 
               ;; activate the eshell-integration - does not load eshell but
@@ -1506,7 +1506,7 @@ RUN-NO-HOOKS is an argument."
       ;; takes only effect when deactivating/reactivating ECB, or to be more
       ;; precise when creating the tree-buffers again.
       (dolist (tb-elem (ecb-ecb-buffer-registry-name-list 'only-tree-buffers))
-        (tree-buffer-destroy tb-elem))
+        (ecb-tree-buffer-destroy tb-elem))
       (ecb-ecb-buffer-registry-init)
 
       (setq ecb-activated-window-configuration nil)

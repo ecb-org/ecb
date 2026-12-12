@@ -34,7 +34,7 @@
 
 ;;; Code:
 
-(require 'tree-buffer)
+(require 'ecb-tree-buffer)
 (require 'ecb-util)
 (require 'ecb-layout)
 (require 'ecb-mode-line)
@@ -1520,10 +1520,10 @@ ECB-methods-window is not visible in current layout."
       nil
     (if (eq 'flattened display)
 	parent-node
-      (let ((node (tree-node-new name type data nil parent-node
+      (let ((node (ecb-tree-node-new name type data nil parent-node
 				 (if ecb-truncate-long-names 'end))))
 	(when (eq 'expanded display)
-	  (setf (tree-node->expanded node) t))
+	  (setf (ecb-tree-node->expanded node) t))
         node))))
 
 
@@ -1686,18 +1686,18 @@ BUCKET is an argument."
                     ;; bucket is forbidden to be displayed
                     (not (ecb-show-at-least-one-tag-p (cdr bucket))))
 	  (setq bucket-node
-                (tree-node-new name ecb-methods-nodetype-bucket
+                (ecb-tree-node-new name ecb-methods-nodetype-bucket
                                (list 'ecb-bucket-node
                                      (car bucket)
                                      (ecb--semantic-tag-class (car (cdr bucket))))
                                nil node
                                (if ecb-truncate-long-names 'end)))
-	  (setf (tree-node->expanded bucket-node) (eq 'expanded display)))
+	  (setf (ecb-tree-node->expanded bucket-node) (eq 'expanded display)))
         (dolist (tag (ecb-sort-tags sort-method (cdr bucket)))
           ;; we create only a new node for a tag of the bucket when the tag is
           ;; not forbidden to be displayed.
           (unless (ecb-tag-forbidden-display-p tag)
-            (setq new-tag-node (tree-node-new "" ecb-methods-nodetype-tag
+            (setq new-tag-node (ecb-tree-node-new "" ecb-methods-nodetype-tag
                                               tag t bucket-node
                                               (if ecb-truncate-long-names 'end)))
             (ecb-update-tag-node tag
@@ -1710,7 +1710,7 @@ BUCKET is an argument."
             (when (ecb-overlay-p new-tag-overlay)
               (ecb-overlay-put new-tag-overlay
                                'ECB-tree-node-id
-                               (tree-node->id new-tag-node)))
+                               (ecb-tree-node->id new-tag-node)))
             )
           ;; now we allow each tag to be displayed. This can be done because
           ;; here we already excluded the tag from being added as a node to
@@ -1947,18 +1947,18 @@ PARENT-TAG is an argument.
 NO-BUCKETIZE is an argument."
   (let ((children (ecb-children-tags tag))
         (tag-name (ecb-displayed-tag-name tag parent-tag)))
-    (setf (tree-node->name node) tag-name)
+    (setf (ecb-tree-node->name node) tag-name)
     (unless (eq 'function (ecb--semantic-tag-class tag))
       (ecb-add-tags node children tag no-bucketize)
-      (setf (tree-node->expandable node)
-            (not (= 0 (length (tree-node->children node)))))
+      (setf (ecb-tree-node->expandable node)
+            (not (= 0 (length (ecb-tree-node->children node)))))
       ;; Always expand types, maybe this should be customizable and more
       ;; flexible
       (if (not (eq 'type (ecb--semantic-tag-class tag)))
-          (setf (tree-node->expanded node) nil)
+          (setf (ecb-tree-node->expanded node) nil)
         (let ((type-specifier (ecb-get-type-specifier tag)))
-          (setf (tree-node->expanded node)
-                (and (tree-node->expandable node)
+          (setf (ecb-tree-node->expanded node)
+                (and (ecb-tree-node->expandable node)
                      (ecb-type-tag-expansion type-specifier))))))))
 
 ;; (ecb-tag-generate-node-name "klaus" 1 "function-public")
@@ -2136,11 +2136,11 @@ REGEXP is an argument."
                               (if (> (length regexp-str) 0) regexp-str nil)
                               source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-regexp-popup
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-regexp-popup
   "Filter the Methods-buffer by regexp from popup."
   (ecb-methods-filter-by-regexp nil (ecb-methods-get-data-store 'source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-regexp-popup-inverse
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-regexp-popup-inverse
   "Filter the Methods-buffer by inverse regexp from popup."
   (ecb-methods-filter-by-regexp t (ecb-methods-get-data-store 'source-buffer)))
 
@@ -2160,20 +2160,20 @@ FCN-NAME is an argument."
                               filter-fcn-name
                               source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-function-popup
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-function-popup
   "Filter the Methods-buffer by function-filter from popup."
   (ecb-methods-filter-by-function nil (ecb-methods-get-data-store 'source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-function-popup-inverse
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-function-popup-inverse
   "Filter the Methods-buffer by inverse function-filter from popup."
   (ecb-methods-filter-by-function t (ecb-methods-get-data-store 'source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-nothing-popup
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-nothing-popup
   "Remove any filter from the Methods-buffer from popup."
   (ecb-methods-filter-apply nil nil nil "" ""
                             (ecb-methods-get-data-store 'source-buffer)))
 
-(tree-buffer-defpopup-command ecb-methods-filter-delete-last-popup
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-delete-last-popup
   "Remove the last added filter from the Methods-buffer from popup."
   (ecb-methods-filter-apply nil nil nil "" "" (ecb-methods-get-data-store 'source-buffer) t))
 
@@ -2182,14 +2182,14 @@ FCN-NAME is an argument."
   "Returns that node which data-tag is of class `type' the tag of the node NODE
 of the Methods-buffer belongs to. If the tag of NODE do not belong to a type
 then nil is returned."
-  (let ((parent (tree-node->parent node)))
+  (let ((parent (ecb-tree-node->parent node)))
     (catch 'found
-      (while (not (eq (tree-buffer-get-root) parent))
-        (if (equal (and (= (tree-node->type parent) ecb-methods-nodetype-tag)
-                        (ecb--semantic-tag-class (tree-node->data parent)))
+      (while (not (eq (ecb-tree-buffer-get-root) parent))
+        (if (equal (and (= (ecb-tree-node->type parent) ecb-methods-nodetype-tag)
+                        (ecb--semantic-tag-class (ecb-tree-node->data parent)))
                    'type)
             (throw 'found parent)
-          (setq parent (tree-node->parent parent))))
+          (setq parent (ecb-tree-node->parent parent))))
       nil)))
 
 
@@ -2203,12 +2203,12 @@ current node has no tag as data then nil is returned. If the tag of the
 current node does not belong to a type-tag \(e.g. a toplevel function) then
 the returned list contains just the name of the tag of the current node."
   (let ((type-hierarchy nil)
-        (curr-node (tree-buffer-get-node-at-point)))
+        (curr-node (ecb-tree-buffer-get-node-at-point)))
     (when (and curr-node
-               (= (tree-node->type curr-node) ecb-methods-nodetype-tag))
+               (= (ecb-tree-node->type curr-node) ecb-methods-nodetype-tag))
       (while (progn
                (setq type-hierarchy (cons (ecb--semantic-tag-name
-                                           (tree-node->data curr-node))
+                                           (ecb-tree-node->data curr-node))
                                           type-hierarchy))
                (setq curr-node (ecb-get-type-node-of-node curr-node)))))
     (nreverse type-hierarchy)))
@@ -2300,9 +2300,9 @@ TAG is an argument."
                                          (ecb-get-type-tag-of-tag (ecb-get-real-curr-tag)))))
                                   ((equal (current-buffer)
                                           (ecb-buffer-obj ecb-methods-buffer-name))
-                                   (let ((node (tree-buffer-get-node-at-point)))
+                                   (let ((node (ecb-tree-buffer-get-node-at-point)))
                                      (and node
-                                          (tree-node->data (ecb-get-type-node-of-node node)))))
+                                          (ecb-tree-node->data (ecb-get-type-node-of-node node)))))
                                   (t (ecb-error "ECB can not identify the current-type-tag!")))))
          (curr-tag-type-name-hierachy (and curr-type-tag
                                            (with-current-buffer source-buffer
@@ -2318,11 +2318,11 @@ TAG is an argument."
                                   source-buffer)
       (ecb-error "ECB can not identify the current-type!"))))
 
-(tree-buffer-defpopup-command ecb-methods-filter-by-current-type-popup
+(ecb-tree-buffer-defpopup-command ecb-methods-filter-by-current-type-popup
   "Display only the current-type from popup."
   (ecb-methods-filter-by-current-type nil
                                       (ecb-methods-get-data-store 'source-buffer)
-                                      (tree-node->data node)))
+                                      (ecb-tree-node->data node)))
 
 
 (defun ecb-get-source-buffer-for-tag-filter ()
@@ -2458,7 +2458,7 @@ applied default-tag-filters."
 `tag-class', `curr-type', `function', `no-filter' or `delete-last'.
 INVERSE is an argument."
   (if (with-current-buffer ecb-methods-buffer-name
-        (tree-buffer-empty-p))
+        (ecb-tree-buffer-empty-p))
       (message "There is nothing to filter in an empty Methods-buffer!")
     (let* ((source-buffer (ecb-get-source-buffer-for-tag-filter))
            (semantic-source-p (with-current-buffer source-buffer
@@ -2548,7 +2548,7 @@ otherwise nil."
              (ecb-fetch-semantic-tags)))
         (ecb-rebuild-methods-buffer-fully)))
     (if (with-current-buffer ecb-methods-buffer-name
-          (tree-buffer-empty-p))
+          (ecb-tree-buffer-empty-p))
         (progn
           (ecb-methods-filter-apply nil nil nil "" "" source-buffer t)
           (message "ECB has not applied this filter because it would filter out all nodes!")
@@ -2741,7 +2741,7 @@ NODE is an argument."
                            (parent-name (ecb-tag-generate-node-name plain-parent-name
                                                                     -1
                                                                     "parent-unknown")))
-                      (tree-node-new parent-name
+                      (ecb-tree-node-new parent-name
                                      ecb-methods-nodetype-externtag
                                      parent t parent-node
                                      (if ecb-truncate-long-names 'end))))))))))
@@ -2910,10 +2910,10 @@ UPDATED-TAGS is an argument."
                                               'ECB-tree-node-id))
                          (node (when id
                                  (with-current-buffer ecb-methods-buffer-name
-                                   (tree-node-search-subtree-by-id (tree-buffer-get-root)
+                                   (ecb-tree-node-search-subtree-by-id (ecb-tree-buffer-get-root)
                                                                    id))))
                          (data-parent (and node
-                                           (ecb--semantic-tag-named-parent (tree-node->data node))))
+                                           (ecb--semantic-tag-named-parent (ecb-tree-node->data node))))
                          (data-parent-name (if (ecb--semantic-tag-p data-parent)
                                                (ecb--semantic-tag-name data-parent)
                                              data-parent)))
@@ -2929,13 +2929,13 @@ UPDATED-TAGS is an argument."
                                                      (ecb--semantic-tag-name tag-for-update)
                                                      new-tag-name)
                           (with-current-buffer ecb-methods-buffer-name
-                            (tree-buffer-update-node node
+                            (ecb-tree-buffer-update-node node
                                                      new-tag-name
                                                      'use-old-value
                                                      'use-old-value
                                                      tag-for-update
                                                      'use-old-value))
-                          ;; we run tree-buffer-update first after all tags are
+                          ;; we run ecb-tree-buffer-update first after all tags are
                           ;; processed and full-fetch-needed is still nil and
                           ;; at-least-one-node-updated is not nil
                           (setq at-least-one-node-updated t)
@@ -2953,9 +2953,9 @@ UPDATED-TAGS is an argument."
         ;; full-fetch is better than a partial update then we updated the
         ;; methods-buffer if it is displayed.
         (when (and (not full-fetch-needed) at-least-one-node-updated)
-          (ecb-partial-reparse-debug "We perform tree-buffer-update")
+          (ecb-partial-reparse-debug "We perform ecb-tree-buffer-update")
           (ecb-exec-in-window ecb-methods-buffer-name
-            (tree-buffer-update)))
+            (ecb-tree-buffer-update)))
 
         (if full-fetch-needed
             (progn
@@ -3160,9 +3160,10 @@ TABLE."
 
 
 (defun ecb-methods-get-data-store (key)
-  "Get the value for KEY from the tree-buffer-data-store of the Methods-buffer."
+  "Get the value for KEY from the ecb-tree-buffer-data-store of the
+Methods-buffer."
   (with-current-buffer ecb-methods-buffer-name
-    (cdr (assoc key (tree-buffer-get-data-store)))))
+    (cdr (assoc key (ecb-tree-buffer-get-data-store)))))
 
 (defun ecb-rebuild-methods-buffer-with-tagcache (updated-cache
                                                  &optional no-update-semantic
@@ -3326,7 +3327,7 @@ to be rescanned/reparsed and therefore the Method-buffer will be rebuild too."
         ;; when we update the cache for the current source-buffer then we have
         ;; to resync the current tag at the end.
         (setq tag-sync-necessary t)
-        (setq new-tree (tree-node-new-root))
+        (setq new-tree (ecb-tree-node-new-root))
         (if non-semantic-handling
             (if (equal non-semantic-handling 'parsed)
                 (ecb-create-non-semantic-tree new-tree updated-cache))
@@ -3350,20 +3351,20 @@ to be rescanned/reparsed and therefore the Method-buffer will be rebuild too."
         ;; we store in the tree-buffer the buffer and the major-mode for which
         ;; the tree-buffer has been build. In no other place the data-store
         ;; will be set!
-        (tree-buffer-set-data-store (list (cons 'source-buffer curr-buff)
+        (ecb-tree-buffer-set-data-store (list (cons 'source-buffer curr-buff)
                                           (cons 'source-major-mode curr-major-mode)
                                           (cons 'semantic-symbol->name-assoc-list
                                                 curr-semantic-symbol->name-assoc-list)))
         ;; To ensure cleaning out the methods-display for non-semantic-sources
         ;; when non-semantic-parsing is disabled or such a source is not
         ;; parsable we set cache to an empty tree. Without this
-        ;; dummy-cache the tree-buffer-root would be set to nil
+        ;; dummy-cache the ecb-tree-buffer-root would be set to nil
         ;; which would cause a wrong-argument-type arrayp nil error!
         (unless cache
-          (setq cache (cons cache-key (tree-node-new-root))))
-        (tree-buffer-set-root (cdr cache))
+          (setq cache (cons cache-key (ecb-tree-node-new-root))))
+        (ecb-tree-buffer-set-root (cdr cache))
         (setq ecb-methods-root-node (cdr cache))
-        (tree-buffer-update))
+        (ecb-tree-buffer-update))
 
       (ecb-mode-line-format)
 
@@ -3584,7 +3585,7 @@ current buffer."
              ;; ecb-methods-buffer-name is not visible in the current layout
              ;; ==> the return value 'window-not-visible is not possible here!
              (ecb-exec-in-window ecb-methods-buffer-name
-               (or (tree-buffer-highlight-node-by-data/name
+               (or (ecb-tree-buffer-highlight-node-by-data/name
                     highlight-tag nil nil
                     (equal ecb-highlight-tag-with-point 'highlight))
                    ;; If the tag could not be highlighted and if there is no
@@ -3605,13 +3606,13 @@ current buffer."
                                           (ecb-normalize-expand-spec
                                            ecb-methods-nodes-expand-spec))))
                      (let ((bucket-node
-                            (tree-buffer-search-displayed-node-list
+                            (ecb-tree-buffer-search-displayed-node-list
                              (function (lambda (node)
-                                         (if (and (tree-buffer-node-data-equal-p
-                                                   (tree-node->data node)
+                                         (if (and (ecb-tree-buffer-node-data-equal-p
+                                                   (ecb-tree-node->data node)
                                                    bucket-data)
-                                                  (eq (tree-buffer-get-root)
-                                                      (tree-node->parent node)))
+                                                  (eq (ecb-tree-buffer-get-root)
+                                                      (ecb-tree-node->parent node)))
                                              node))))))
                        (when bucket-node
                          (ecb-expand-methods-node-internal
@@ -3619,11 +3620,11 @@ current buffer."
                           100
                           (equal ecb-auto-expand-tag-tree 'all)
                           nil t)
-                         (tree-buffer-highlight-node-by-data/name
+                         (ecb-tree-buffer-highlight-node-by-data/name
                           highlight-tag nil nil
                           (equal ecb-highlight-tag-with-point 'highlight)))))
                    ;; The node representing HIGHLIGHT-TAG could not be
-                   ;; highlighted by `tree-buffer-highlight-node-by-data/name' -
+                   ;; highlighted by `ecb-tree-buffer-highlight-node-by-data/name' -
                    ;; probably it is invisible. Let's try to make expand its
                    ;; containing type (if there is any) and then highlighting
                    ;; again.
@@ -3633,7 +3634,7 @@ current buffer."
                                   (member (ecb--semantic-tag-class highlight-tag)
                                           (ecb-normalize-expand-spec
                                            ecb-methods-nodes-expand-spec))))
-                     (setq type-node (tree-buffer-find-displayed-node-by-data/name type-tag))
+                     (setq type-node (ecb-tree-buffer-find-displayed-node-by-data/name type-tag))
                      (when type-node
                        (ecb-expand-methods-node-internal
                         type-node
@@ -3654,7 +3655,7 @@ current buffer."
                         100
                         (equal ecb-auto-expand-tag-tree 'all)
                         nil t)
-                       (tree-buffer-highlight-node-by-data/name
+                       (ecb-tree-buffer-highlight-node-by-data/name
                         highlight-tag nil nil
                         (equal ecb-highlight-tag-with-point 'highlight))
                        )))))
@@ -3693,12 +3694,12 @@ current buffer."
               (ecb-exec-in-window ecb-methods-buffer-name
                 ;; If there is no tag to highlight then we remove the
                 ;; highlighting
-                (tree-buffer-highlight-node-by-data/name nil)
+                (ecb-tree-buffer-highlight-node-by-data/name nil)
                 (if (equal ecb-auto-expand-tag-tree-collapse-other 'always)
                     ;; If this option is t (means always) we collapse also
                     ;; when point is not on a tag!
                     (ecb-expand-methods-node-internal
-                     (tree-buffer-get-root)
+                     (ecb-tree-buffer-get-root)
                      -1
                      (equal ecb-auto-expand-tag-tree 'all)
                      nil t))
@@ -3719,7 +3720,7 @@ current buffer."
                                          (ecb-normalize-expand-spec
                                           ecb-methods-nodes-expand-spec))))
                     (ecb-expand-methods-node-internal
-                     (tree-buffer-get-root)
+                     (ecb-tree-buffer-get-root)
                      -1
                      (equal ecb-auto-expand-tag-tree 'all)
                      nil t))))
@@ -3731,7 +3732,7 @@ current buffer."
             (when (not (ecb-try-highlight-tag curr-tag curr-tag
                                               (ecb-get-current-tag-table)))
               ;; The node representing CURR-TAG could not be highlighted by
-              ;; `tree-buffer-highlight-node-by-data/name' - probably it is still
+              ;; `ecb-tree-buffer-highlight-node-by-data/name' - probably it is still
               ;; invisible. Let's try to make visible all nodes and then
               ;; highlighting again.
               (ecb-exec-in-window ecb-methods-buffer-name
@@ -3741,11 +3742,11 @@ current buffer."
                                        (ecb-normalize-expand-spec
                                         ecb-methods-nodes-expand-spec))))
                   (ecb-expand-methods-node-internal
-                   (tree-buffer-get-root)
+                   (ecb-tree-buffer-get-root)
                    100 ;; this should be enough levels ;-)
                    (equal ecb-auto-expand-tag-tree 'all)
                    nil t)
-                  (tree-buffer-highlight-node-by-data/name
+                  (ecb-tree-buffer-highlight-node-by-data/name
                    curr-tag nil nil (equal ecb-highlight-tag-with-point 'highlight)))
                 ))))))))
 
@@ -3757,10 +3758,10 @@ current buffer."
 
 
 (defun ecb-methods-node-get-semantic-type (node)
-  (cond ((= ecb-methods-nodetype-bucket (tree-node->type node))
-         (nth 2 (tree-node->data node)))
-        ((= ecb-methods-nodetype-tag (tree-node->type node))
-         (ignore-errors (ecb--semantic-tag-class (tree-node->data node))))
+  (cond ((= ecb-methods-nodetype-bucket (ecb-tree-node->type node))
+         (nth 2 (ecb-tree-node->data node)))
+        ((= ecb-methods-nodetype-tag (ecb-tree-node->type node))
+         (ignore-errors (ecb--semantic-tag-class (ecb-tree-node->data node))))
         (t nil)))
 
 
@@ -3798,12 +3799,12 @@ file types which are parsed by imenu or etags \(see
   (interactive "P")
   (let* ((first-node (save-excursion
                        (goto-char (point-min))
-                       (tree-buffer-get-node-at-point)))
+                       (ecb-tree-buffer-get-node-at-point)))
          (level (ecb-read-number
                  "Expand indentation-level: "
                  (if (and first-node
-                          (tree-node->expandable first-node)
-                          (tree-node->expanded first-node))
+                          (ecb-tree-node->expandable first-node)
+                          (ecb-tree-node->expanded first-node))
                      -1
                    10))))
     ;; here we should switch off autom. expanding tag-tree because otherwise
@@ -3814,7 +3815,7 @@ file types which are parsed by imenu or etags \(see
     (when ecb-expand-methods-switch-off-auto-expand
       (ecb-toggle-auto-expand-tag-tree -1))
     (ecb-expand-methods-node-internal (with-current-buffer ecb-methods-buffer-name
-                                         (tree-buffer-get-root))
+                                         (ecb-tree-buffer-get-root))
                                        level force-all t t)))
 
 (defun ecb-expand-methods-node-internal (node level
@@ -3826,7 +3827,8 @@ If NODE is equal to the root-node of the methods-tree-buffer then this
 function will be called for each of the root-children. Otherwise it will only
 expand/collaps NODE.
 
-For a description of LEVEL see `tree-buffer-expand-node' and for a description
+For a description of LEVEL see `ecb-tree-buffer-expand-node' and for a
+description
 of FORCE-ALL see `ecb-expand-methods-nodes'.
 
 If RESYNC-TAG is not nil then after expanding/collapsing the methods-buffer
@@ -3854,11 +3856,11 @@ types which are parsed by imenu or etags \(see
                               ecb-methods-nodes-expand-spec))
           (norm-collapse-types (ecb-normalize-expand-spec
                                 ecb-methods-nodes-collapse-spec))
-          (node-list (if (equal node (tree-buffer-get-root))
-                         (tree-node->children (tree-buffer-get-root))
+          (node-list (if (equal node (ecb-tree-buffer-get-root))
+                         (ecb-tree-node->children (ecb-tree-buffer-get-root))
                        (list node))))
       (dolist (node node-list)
-        (tree-buffer-expand-node
+        (ecb-tree-buffer-expand-node
          node
          level
          (and (not force-all)
@@ -3872,7 +3874,7 @@ types which are parsed by imenu or etags \(see
                               (member (ecb-methods-node-get-semantic-type node)
                                       norm-collapse-types)))))))
       (if update-tree-buffer
-          (tree-buffer-update)
+          (ecb-tree-buffer-update)
         (ecb-scroll-window (point-min) (point-min)))))
 
   ;; we want resync the new method-buffer to the current tag in the
@@ -3921,9 +3923,9 @@ This function is fully fitting the needs of the option
 
 (defun ecb-next-tag-parent-node (node)
   "Go upward in the parent-hierarchy of NODE and return next node holding a tag."
-  (let ((parent-node (tree-node->parent node)))
+  (let ((parent-node (ecb-tree-node->parent node)))
     (cond ((null parent-node) nil)
-          ((= (tree-node->type parent-node) ecb-methods-nodetype-tag)
+          ((= (ecb-tree-node->type parent-node) ecb-methods-nodetype-tag)
            parent-node)
           (t (ecb-next-tag-parent-node parent-node)))))
 
@@ -3938,22 +3940,22 @@ This function is fully fitting the needs of the option
   (if shift-mode
       (ecb-mouse-over-method-node node nil nil 'force))
   ;; First of all we must highlight the tag
-  (tree-buffer-highlight-node-by-data/name (tree-node->data node))
-  (if (= (tree-node->type node) ecb-methods-nodetype-bucket)
+  (ecb-tree-buffer-highlight-node-by-data/name (ecb-tree-node->data node))
+  (if (= (ecb-tree-node->type node) ecb-methods-nodetype-bucket)
       ;; Type ecb-methods-nodetype-bucket = a title of a group
       ;; Just expand/collapse the node
       (progn
-        (tree-node-toggle-expanded node)
+        (ecb-tree-node-toggle-expanded node)
         ;; Update the tree-buffer with optimized display of NODE
-        (tree-buffer-update node))
+        (ecb-tree-buffer-update node))
     ;; from now on we have as node-data either semantic-tags or plain strings
     ;; holding typenames (e.g. for parents of type-tags).
     ;; we normalize these two data-possibilities by converting plain strings in
     ;; semantic-tags of class 'type ==> we can operate always on semantic-tags!
-    (let ((node-tag (if (ecb--semantic-tag-p (tree-node->data node))
-                        (tree-node->data node)
-                      (ecb--semantic-tag (tree-node->data node) 'type)))
-          (node-type (tree-node->type node))
+    (let ((node-tag (if (ecb--semantic-tag-p (ecb-tree-node->data node))
+                        (ecb-tree-node->data node)
+                      (ecb--semantic-tag (ecb-tree-node->data node) 'type)))
+          (node-type (ecb-tree-node->type node))
           ;; destination-source will be later to a source in the sense of
           ;; `ecb-source-make'
           (destination nil))
@@ -3992,7 +3994,7 @@ This function is fully fitting the needs of the option
                                ;; in case of an external tag
                                node-tag))
                   (parent-tag-of-tag-to-go (and (= node-type ecb-methods-nodetype-externtag)
-                                                (tree-node->data (ecb-next-tag-parent-node node))))
+                                                (ecb-tree-node->data (ecb-next-tag-parent-node node))))
                   found)
               (when tag-to-go
                 (ecb--semantic-go-to-tag tag-to-go parent-tag-of-tag-to-go)
@@ -4239,14 +4241,14 @@ should be printed here."
                        (ecb-show-minibuffer-info node window
                                                  (car ecb-methods-show-node-info)))
                (concat
-                (tree-node->name node)
+                (ecb-tree-node->name node)
                 (if (and (= ecb-methods-nodetype-tag
-                            (tree-node->type node))
-                         (tree-node->data node)
+                            (ecb-tree-node->type node))
+                         (ecb-tree-node->data node)
                          (equal (cdr ecb-methods-show-node-info) 'name+type))
                     (concat ", "
                             (symbol-name (ecb--semantic-tag-class
-                                          (tree-node->data node))))
+                                          (ecb-tree-node->data node))))
                   "")))))
     (prog1 str
       (unless no-message
@@ -4311,13 +4313,13 @@ TAG is an argument."
                     (ecb-line-beginning-pos))
   (point))
 
-(tree-buffer-defpopup-command ecb-methods-menu-jump-and-narrow
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-jump-and-narrow
   "Jump to the token related to the node under point an narrow to this token."
   (ecb-method-clicked node 1 nil nil nil t '(ecb-tag-visit-narrow-tag
                                              ecb-tag-visit-highlight-tag-header)))
 
 
-(tree-buffer-defpopup-command ecb-methods-menu-widen
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-widen
   "Widen the current buffer in the current edit-window."
   (ecb-select-edit-window)
   (widen))
@@ -4339,7 +4341,7 @@ this fails then nil is returned otherwise t."
       t)))
 
 
-(tree-buffer-defpopup-command ecb-methods-menu-show-block
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-show-block
   "Runs `hs-show-block' for the current node under point."
   (if (not (ecb-methods-menu-activate-hs))
       (ecb-error "hs-minor-mode can not be activated!")
@@ -4351,10 +4353,10 @@ this fails then nil is returned otherwise t."
       (hs-show-block))
     ;; Now we are at the beginning of the block or - with other word - on that
     ;; position `ecb-method-clicked' has set the point.
-    (ecb-tag-visit-highlight-tag-header (tree-node->data node))))
+    (ecb-tag-visit-highlight-tag-header (ecb-tree-node->data node))))
 
 
-(tree-buffer-defpopup-command ecb-methods-menu-hide-block
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-hide-block
   "Runs `hs-hide-block' for the current node under point."
   (if (not (ecb-methods-menu-activate-hs))
       (ecb-error "hs-minor-mode can not be activated!")
@@ -4364,50 +4366,50 @@ this fails then nil is returned otherwise t."
       (or (looking-at hs-block-start-regexp)
           (re-search-forward hs-block-start-regexp nil t))
       (hs-hide-block))
-    (ecb-tag-visit-highlight-tag-header (tree-node->data node))))
+    (ecb-tag-visit-highlight-tag-header (ecb-tree-node->data node))))
 
 
-(tree-buffer-defpopup-command ecb-methods-menu-collapse-all
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-collapse-all
   "Collapse all expandable and expanded nodes"
-  (ecb-expand-methods-node-internal (tree-buffer-get-root) -1 nil t t))
+  (ecb-expand-methods-node-internal (ecb-tree-buffer-get-root) -1 nil t t))
 
-(tree-buffer-defpopup-command ecb-methods-menu-collapse-current
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-collapse-current
   "Collapse the current node"
   (let ((ecb-methods-nodes-collapse-spec 'all))
     (ecb-expand-methods-node-internal node -1 nil t t)))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-all-0
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-all-0
   "Expand all nodes exactly to level 0."
-  (ecb-expand-methods-node-internal (tree-buffer-get-root) 0 nil t t))
+  (ecb-expand-methods-node-internal (ecb-tree-buffer-get-root) 0 nil t t))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-current-0
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-current-0
   "Expand current node exactly to level 0."
   (let ((ecb-methods-nodes-expand-spec 'all))
     (ecb-expand-methods-node-internal node 0 nil t t)))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-all-1
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-all-1
   "Expand all nodes to exactly level 1."
-  (ecb-expand-methods-node-internal (tree-buffer-get-root) 1 nil t t))
+  (ecb-expand-methods-node-internal (ecb-tree-buffer-get-root) 1 nil t t))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-current-1
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-current-1
   "Expand current node exactly to level 0."
   (let ((ecb-methods-nodes-expand-spec 'all))
     (ecb-expand-methods-node-internal node 1 nil t t)))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-all-2
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-all-2
   "Expand all nodes to exactly level 2."
-  (ecb-expand-methods-node-internal (tree-buffer-get-root) 2 nil t t))
+  (ecb-expand-methods-node-internal (ecb-tree-buffer-get-root) 2 nil t t))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-current-2
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-current-2
   "Expand current node exactly to level 0."
   (let ((ecb-methods-nodes-expand-spec 'all))
     (ecb-expand-methods-node-internal node 2 nil t t)))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-all-full
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-all-full
   "Expand all expandable nodes recursively, i.e. completely."
-  (ecb-expand-methods-node-internal (tree-buffer-get-root) 100 nil t t))
+  (ecb-expand-methods-node-internal (ecb-tree-buffer-get-root) 100 nil t t))
 
-(tree-buffer-defpopup-command ecb-methods-menu-expand-current-full
+(ecb-tree-buffer-defpopup-command ecb-methods-menu-expand-current-full
   "Expand the current node recursively, i.e. completely."
   (let ((ecb-methods-nodes-expand-spec 'all))
     (ecb-expand-methods-node-internal node 100 nil t t)))
@@ -4449,19 +4451,19 @@ this fails then nil is returned otherwise t."
 
 (defvar ecb-methods-menu-title-creator
   (function (lambda (node)
-              (let ((data (tree-node->data node)))
+              (let ((data (ecb-tree-node->data node)))
                 (if (and data (/= ecb-methods-nodetype-bucket
-                                  (tree-node->type node)))
+                                  (ecb-tree-node->type node)))
                     (cl-typecase data
                       (ecb--semantic-tag (ecb--semantic-tag-name data))
                       (string data)
-                      (otherwise (tree-node->name node)))
-                  (tree-node->name node)))))
+                      (otherwise (ecb-tree-node->name node)))
+                  (ecb-tree-node->name node)))))
   "The menu-title for the methods menu. See
 `ecb-directories-menu-title-creator'.")
 
 (dotimes (i 8)
-  (eval `(tree-buffer-defpopup-command
+  (eval `(ecb-tree-buffer-defpopup-command
              ,(intern (format "ecb-jump-to-tag-in-editwin%d" (1+ i)))
            ,(format "Jump to current tag in the %d. edit-window." (1+ i))
            (ecb-method-clicked node 3 ,(1+ i) nil nil))))
@@ -4499,7 +4501,7 @@ edit-windows. Otherwise return nil."
          (tag-menu-class-elems-inverse nil)
          (tag-menu-class-entries nil)
          (tag-menu-class-entries-inverse nil))
-    ;; First we have to define all the needed tree-buffer-commands for
+    ;; First we have to define all the needed ecb-tree-buffer-commands for
     ;; protection- and tagclass-filtering. But this is only done for
     ;; semantic-sources and also the first time.
     (when curr-semantic-symbol->name-assoc-list
@@ -4509,7 +4511,7 @@ edit-windows. Otherwise return nil."
           (setq tag-menu-class-elems (cons (cons fcn-sym (cdr tag-class))
                                            tag-menu-class-elems))
           (when (not (fboundp fcn-sym))
-            (eval `(tree-buffer-defpopup-command ,fcn-sym
+            (eval `(ecb-tree-buffer-defpopup-command ,fcn-sym
                      ,(format "Filter all tags with tag-class '%s." (car tag-class))
                      (ecb-methods-filter-by-tag-class nil
                                                       (ecb-methods-get-data-store 'source-buffer)
@@ -4521,7 +4523,7 @@ edit-windows. Otherwise return nil."
                 (cons (cons fcn-sym (concat "not " (cdr tag-class)))
                       tag-menu-class-elems-inverse))
           (when (not (fboundp fcn-sym))
-            (eval `(tree-buffer-defpopup-command ,fcn-sym
+            (eval `(ecb-tree-buffer-defpopup-command ,fcn-sym
                      ,(format "Filter all tags with tag-class unequal '%s."
                               (car tag-class))
                      (ecb-methods-filter-by-tag-class t
@@ -4532,7 +4534,7 @@ edit-windows. Otherwise return nil."
           (setq prot-menu-elems (cons (cons fcn-sym prot)
                                       prot-menu-elems))
           (when (not (fboundp fcn-sym))
-            (eval `(tree-buffer-defpopup-command ,fcn-sym
+            (eval `(ecb-tree-buffer-defpopup-command ,fcn-sym
                      ,(format "Filter all tags with %s protection." prot)
                      (ecb-methods-filter-by-prot nil
                                                  (ecb-methods-get-data-store 'source-buffer)
@@ -4543,7 +4545,7 @@ edit-windows. Otherwise return nil."
                 (cons (cons fcn-sym (concat "not " prot))
                       prot-menu-elems-inverse))
           (when (not (fboundp fcn-sym))
-            (eval `(tree-buffer-defpopup-command ,fcn-sym
+            (eval `(ecb-tree-buffer-defpopup-command ,fcn-sym
                      ,(format "Filter all tags with not %s protection." prot)
                      (ecb-methods-filter-by-prot t
                                                  (ecb-methods-get-data-store 'source-buffer)
@@ -4598,7 +4600,7 @@ edit-windows. Otherwise return nil."
                           (list '(ecb-methods-filter-by-function-popup-inverse
                                   "By a inverse filter-function")))))))
 
-(defun ecb-methods-menu-creator (tree-buffer-name node)
+(defun ecb-methods-menu-creator (ecb-tree-buffer-name node)
   "Creates the popup-menus for the methods-buffer.
 TREE-BUFFER-NAME is an argument.
 NODE is an argument."
@@ -4606,7 +4608,7 @@ NODE is an argument."
   (let ((dyn-user-extension
          (and (functionp ecb-methods-menu-user-extension-function)
               (funcall ecb-methods-menu-user-extension-function
-                       tree-buffer-name node)))
+                       ecb-tree-buffer-name node)))
         (dyn-builtin-extension-edit-win (ecb-methods-menu-editwin-entries))
         (dyn-builtin-extension-tagfilter (ecb-methods-menu-tagfilter-entries)))
     (list (cons ecb-methods-nodetype-tag
@@ -4644,7 +4646,7 @@ pattern:
 Format: cons with car is the pattern and cdr is the number of subexpr in this
 pattern.")
 
-;; Function which compares the node-data of a tree-buffer-node in the
+;; Function which compares the node-data of a ecb-tree-buffer-node in the
 ;; method-buffer for equality. We must compare semantic-tags but we must not
 ;; compare the tags with eq or equal because they can be re-grouped by
 ;; ecb--semantic-adopt-external-members. the following function is a save
@@ -4667,13 +4669,13 @@ pattern.")
   "Return not nil when NODE has a positioned tag as data or belongs to the
 completions. This means that this node should be highlighted when mouse is
 moved over it."
-  (or (not (equal (tree-node->type node) ecb-methods-nodetype-tag))
-      (ecb--semantic-tag-with-position-p (tree-node->data node))
-      (ecb--semantic-tag-faux-p (tree-node->data node))))
+  (or (not (equal (ecb-tree-node->type node) ecb-methods-nodetype-tag))
+      (ecb--semantic-tag-with-position-p (ecb-tree-node->data node))
+      (ecb--semantic-tag-faux-p (ecb-tree-node->data node))))
 
 (defecb-tree-buffer-creator ecb-create-methods-tree-buffer ecb-methods-buffer-name
   "Create the tree-buffer for methods."
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-methods-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger
@@ -4734,7 +4736,7 @@ moved over it."
    :after-create-hook (append
                        (list (function (lambda ()
                                          (ecb-common-after-tree-buffer-create-actions)
-                                         (setq ecb-methods-root-node (tree-buffer-get-root)))))
+                                         (setq ecb-methods-root-node (ecb-tree-buffer-get-root)))))
                        ecb-common-tree-buffer-after-create-hook
                        ecb-methods-buffer-after-create-hook)
    :after-update-hook nil))

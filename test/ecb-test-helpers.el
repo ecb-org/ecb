@@ -280,23 +280,23 @@ Text properties are stripped and trailing whitespace removed."
   "Return the names of all displayed nodes of tree-buffer BUFFER-NAME."
   (with-current-buffer buffer-name
     (let (names)
-      (tree-buffer-map-displayed-nodes
-       (lambda (node) (push (substring-no-properties (tree-node->name node)) names)))
+      (ecb-tree-buffer-map-displayed-nodes
+       (lambda (node) (push (substring-no-properties (ecb-tree-node->name node)) names)))
       (nreverse names))))
 
 (defun ecb-test-tree-buffer-node-data (buffer-name)
   "Return the data slot of all displayed nodes of tree-buffer BUFFER-NAME."
   (with-current-buffer buffer-name
     (let (data)
-      (tree-buffer-map-displayed-nodes
-       (lambda (node) (push (tree-node->data node) data)))
+      (ecb-tree-buffer-map-displayed-nodes
+       (lambda (node) (push (ecb-tree-node->data node) data)))
       (nreverse data))))
 
 (defun ecb-test-find-displayed-node (buffer-name pred)
   "Return the first displayed node of BUFFER-NAME for which PRED is non-nil."
   (with-current-buffer buffer-name
     (catch 'found
-      (tree-buffer-map-displayed-nodes
+      (ecb-tree-buffer-map-displayed-nodes
        (lambda (node) (when (funcall pred node) (throw 'found node))))
       nil)))
 

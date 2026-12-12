@@ -89,7 +89,7 @@
     "Use the POWER-click in the methods-buffer to narrow the clicked node in the edit-window."
     "Use the POWER-click in the sources- and history-buffer to get only an overlook of the source-contents."
     "Exclude not important sources from being displayed in the sources-buffer with `ecb-source-file-regexps'."
-    "Use left- and right-arrow for smart expanding/collapsing tree-buffer-nodes; see `ecb-tree-navigation-by-arrow'." ;;
+    "Use left- and right-arrow for smart expanding/collapsing ecb-tree-buffer-nodes; see `ecb-tree-navigation-by-arrow'." ;;
     "Add personal key-bindings to the tree-buffers with `ecb-common-tree-buffer-after-create-hook'."
     "Add personal key-bindings to the directories-buffer with `ecb-directories-buffer-after-create-hook'."
     "Add personal key-bindings to the sources-buffer with `ecb-sources-buffer-after-create-hook'."

@@ -42,7 +42,7 @@
 
 (require 'ecb-util)
 
-(require 'tree-buffer)
+(require 'ecb-tree-buffer)
 (require 'ecb-mode-line)
 (require 'ecb-navigate)
 
@@ -207,7 +207,7 @@ the tree-buffer has to be horizontal scrolled to expand an item."
   :group 'ecb-most-important
   :type 'boolean)
 
-;; we can savely set here 'image as default because the tree-buffer-lib checks
+;; we can savely set here 'image as default because the ecb-tree-buffer-lib checks
 ;; itslef if image-support is possible and switches back to 'ascii-style if not.
 (defcustom ecb-tree-buffer-style 'image
   "*The style of the tree-buffers.
@@ -280,7 +280,7 @@ This is a cons cell where:
 
 car: Default directory where the default images for the tree-buffer can be
 found. It should contain an image for every name of
-`tree-buffer-tree-image-names'. The name of an image-file must be:
+`ecb-tree-buffer-tree-image-names'. The name of an image-file must be:
 \"ecb-<NAME of TREE-BUFFER-TREE-IMAGE-NAMES>.<ALLOWED EXTENSIONS>\".
 
 cdr: This is a list where each element is a cons again with: car is the buffer
@@ -293,7 +293,7 @@ full-path of an additional image-directorie which is searched first for images
 needed for the related tree-buffer. If the image can not be found in this
 directory then the default-directory (see above) is searched. If the
 image can't even be found there the related ascii-symbol is used - which is
-defined in `tree-buffer-tree-image-names'. If a tree-buffer is not contained
+defined in `ecb-tree-buffer-tree-image-names'. If a tree-buffer is not contained
 in this list then there is no additional special image-directory for it.
 
 ECB comes with predefined images in several different heights - so for the
@@ -370,7 +370,7 @@ See also `ecb-tree-stickynode-indent-string'."
   :group 'ecb-most-important
   :type 'boolean)
 
-(defcustom ecb-tree-stickynode-indent-string (tree-buffer-sticky-default-indent-string)
+(defcustom ecb-tree-stickynode-indent-string (ecb-tree-buffer-sticky-default-indent-string)
   "*String used to indent the stickynode.
 This string is used to match the space used by scrollbars and
 fringe so it does not appear that the node-name is moving left/right
@@ -379,7 +379,8 @@ when it lands in the sticky line.
 Normally the needed value is computed automatically by ECB. But if the result
 is not matching this option allows to customize the indent-string.
 The default value is computed by the function
-`tree-buffer-sticky-default-indent-string', so you can change the needed value
+`ecb-tree-buffer-sticky-default-indent-string', so you can change the
+needed value
 with that starting-point.
 
 Changing this option takes only effect after restarting Emacs!"
@@ -1063,12 +1064,13 @@ Removes all creators and set it to nil."
 
 
 (defmacro defecb-tree-buffer-creator (creator
-                                      tree-buffer-name-symbol
+                                      ecb-tree-buffer-name-symbol
                                       docstring &rest body)
   "Define a creator-function CREATOR for a tree-buffer which name is hold in
 the symbol TREE-BUFFER-NAME-SYMBOL. Do not quote CREATOR and
 TREE-BUFFER-NAME-SYMBOL. DOCSTRING is the docstring for CREATOR. BODY is all
-the program-code of CREATOR (must contain a call to `tree-buffer-create'). It
+the program-code of CREATOR (must contain a call to
+`ecb-tree-buffer-create'). It
 makes sense that BODY returns the created tree-buffer.
 
 When creating a tree-buffer with this macro then this tree-buffer will be
@@ -1078,15 +1080,15 @@ registered at ECB. This means that some features of ECB will work
 automatically out of the box with this tree-buffer.
 
 When creating a tree-buffer for ECB then it MUST be created with this macro
-and not with `tree-buffer-create'!"
+and not with `ecb-tree-buffer-create'!"
   `(eval-and-compile
-     (ecb-tree-buffer-creators-register (quote ,tree-buffer-name-symbol)
+     (ecb-tree-buffer-creators-register (quote ,ecb-tree-buffer-name-symbol)
                                         (quote ,creator))
      (defun ,creator ()
        ,docstring
-       (unless (ecb-ecb-buffer-registry-get-symbol ,tree-buffer-name-symbol)
-         (ecb-ecb-buffer-registry-add ,tree-buffer-name-symbol
-                                      (quote ,tree-buffer-name-symbol)
+       (unless (ecb-ecb-buffer-registry-get-symbol ,ecb-tree-buffer-name-symbol)
+         (ecb-ecb-buffer-registry-add ,ecb-tree-buffer-name-symbol
+                                      (quote ,ecb-tree-buffer-name-symbol)
                                       t)
          ,@body))))
 
@@ -1130,11 +1132,11 @@ See `defecb-window-dedicator-to-ecb-buffer' for more details and an example.")
 (defun ecb-ecb-buffer-registry-init ()
   (setq ecb-ecb-buffer-registry nil))
 
-(defun ecb-ecb-buffer-registry-add (name name-symbol tree-buffer-p &optional set-fcn-symbol)
+(defun ecb-ecb-buffer-registry-add (name name-symbol ecb-tree-buffer-p &optional set-fcn-symbol)
   (if (assoc name ecb-ecb-buffer-registry)
       (ecb-set-elt (assoc name ecb-ecb-buffer-registry) 3 set-fcn-symbol)
     (setq ecb-ecb-buffer-registry
-          (cons (list name name-symbol tree-buffer-p set-fcn-symbol)
+          (cons (list name name-symbol ecb-tree-buffer-p set-fcn-symbol)
                 ecb-ecb-buffer-registry))))
 
 (defsubst ecb-ecb-buffer-registry-name-list (&optional only-tree-buffers)
@@ -1177,7 +1179,7 @@ like (<buffer-name-symbol> . <callback-symbol>)."
 
 (defun ecb-tree-buffer-callbacks-add (type buffer-name-symbol callback)
   (unless (member type '(select expand))
-    (error "ECB %s tries to add tree-buffer-callback of unknown type %s"
+    (error "ECB %s tries to add ecb-tree-buffer-callback of unknown type %s"
            ecb-version type))
   ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: maybe we should add a check if
   ;; the buffer-name-symbol is already registered with defecb-tree-buffer-creator
@@ -1189,13 +1191,13 @@ like (<buffer-name-symbol> . <callback-symbol>)."
 
 (defun ecb-tree-buffer-callbacks-alist-of-type (type)
   (unless (member type '(select expand))
-    (error "ECB %s tries to get tree-buffer-callback of unknown type %s"
+    (error "ECB %s tries to get ecb-tree-buffer-callback of unknown type %s"
            ecb-version type))
   (cdr (assoc type ecb-tree-buffer-callbacks)))
 
 
 (defmacro defecb-tree-buffer-callback (callback
-                                       tree-buffer-name-symbol
+                                       ecb-tree-buffer-name-symbol
                                        callback-type
                                        optional-arg-list
                                        docstring &rest body)
@@ -1248,7 +1250,7 @@ because then a lot of stuff needed to be done by every
 tree-buffer is automatically performed."
   `(eval-and-compile
      (ecb-tree-buffer-callbacks-add (quote ,callback-type)
-                                    (quote ,tree-buffer-name-symbol)
+                                    (quote ,ecb-tree-buffer-name-symbol)
                                     (quote ,callback))
      (defun ,callback ,(append '(node ecb-button edit-window-nr shift-mode meta-mode)
                                optional-arg-list)
@@ -1309,10 +1311,11 @@ Currently there are the following subcaches managed within this cache:
   cache with
      key:   <directory>
      value: (<full-content> . <filtered-content>)
-  whereas <full-content> is a 3-elem list (tree-buffer-root <copy of
-  tree-buffer-displayed-nodes> buffer-string) for a full (i.e. all files)
-  cache and <filtered-content> is a 4-elem list (tree-buffer-root <copy of
-  tree-buffer-displayed-nodes> sources-buffer-string <filter>) for a filtered
+  whereas <full-content> is a 3-elem list (ecb-tree-buffer-root <copy of
+  ecb-tree-buffer-displayed-nodes> buffer-string) for a full (i.e. all files)
+  cache and <filtered-content> is a 4-elem list (ecb-tree-buffer-root <copy of
+  ecb-tree-buffer-displayed-nodes> sources-buffer-string <filter>) for a
+  filtered
   cache where <filter> is a cons-cell (<filter-regexp> . <filter-display>).
 
   VC:
@@ -1322,7 +1325,7 @@ Currently there are the following subcaches managed within this cache:
      key: <filename> of a sourcefile
      value: (<state> <check-timestamp> <checked-buffers>)
   whereas <state> is the that VC-state the file had at time <check-timestamp>.
-  <checked-buffers> is a list of tree-buffer-names for which <state> was
+  <checked-buffers> is a list of ecb-tree-buffer-names for which <state> was
   checked.
   In case of a directory with
      key: <dirname> of a directory
@@ -1787,8 +1790,8 @@ See also the option `ecb-tree-do-not-leave-window-after-select'."
                ecb-tree-do-not-leave-window-after-select--internal)
               (progn
                 (setq ecb-tree-do-not-leave-window-after-select--internal
-                      ;; we must try both - the symbol of the tree-buffer-name
-                      ;; and the tree-buffer-name because we do not know what
+                      ;; we must try both - the symbol of the ecb-tree-buffer-name
+                      ;; and the ecb-tree-buffer-name because we do not know what
                       ;; the user has specified in
                       ;; `ecb-tree-do-not-leave-window-after-select'!
                       (delete (ecb-ecb-buffer-registry-get-symbol tree-buf-name)
@@ -1823,7 +1826,7 @@ The tree-buffer is the current buffer."
 					     shift-pressed
 					     control-pressed
                                              meta-pressed
-					     tree-buffer-name)
+					     ecb-tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
 when a node has been selected. This function does nothing if the click
 combination is invalid (see `ecb-interpret-mouse-click'.
@@ -1837,12 +1840,12 @@ TREE-BUFFER-NAME is an argument."
 						     shift-pressed
 						     control-pressed
                                                      meta-pressed
-						     tree-buffer-name))
+						     ecb-tree-buffer-name))
 	 (ecb-button (nth 0 ecb-button-list))
 	 (shift-mode (nth 1 ecb-button-list))
          (meta-mode (nth 2 ecb-button-list))
          (keyboard-p (equal (nth 3 ecb-button-list) 'keyboard))
-         (maximized-p (ecb-buffer-is-maximized-p tree-buffer-name))
+         (maximized-p (ecb-buffer-is-maximized-p ecb-tree-buffer-name))
          (select-callbacks (ecb-tree-buffer-callbacks-alist-of-type 'select))
          (callback-fcn nil))
     ;; we need maybe later that something has clicked in a tree-buffer, e.g.
@@ -1854,7 +1857,7 @@ TREE-BUFFER-NAME is an argument."
     ;; first we dispatch to the right action
     (when ecb-button-list
       (setq callback-fcn
-            (ecb-member-of-symbol/value-list tree-buffer-name
+            (ecb-member-of-symbol/value-list ecb-tree-buffer-name
                                              select-callbacks
                                              'car
                                              'cdr))
@@ -1864,36 +1867,36 @@ TREE-BUFFER-NAME is an argument."
     ;; now we go back to the tree-buffer but only if all of the following
     ;; conditions are true:
     ;; 1. The ecb-windows are now not hidden
-    ;; 2. The tree-buffer-name is contained in
+    ;; 2. The ecb-tree-buffer-name is contained in
     ;;    ecb-tree-do-not-leave-window-after-select--internal
     ;; 3. Either it is not the ecb-directories-buffer-name or
     ;;    at least `ecb-show-sources-in-directories-buffer-p' is true and the
     ;;    hitted node is a sourcefile
     (when (and (not (ecb-windows-all-hidden))
                (ecb-member-of-symbol/value-list
-                tree-buffer-name
+                ecb-tree-buffer-name
                 ecb-tree-do-not-leave-window-after-select--internal)
-               (or (not (ecb-string= tree-buffer-name ecb-directories-buffer-name))
+               (or (not (ecb-string= ecb-tree-buffer-name ecb-directories-buffer-name))
                    (and (ecb-show-sources-in-directories-buffer-p)
                         (= ecb-directories-nodetype-sourcefile
-                           (tree-node->type node)))))
+                           (ecb-tree-node->type node)))))
       ;; If there is currently no maximized window then we can savely call
       ;; `ecb-goto-ecb-window'. If we have now a maximized window then there
       ;; are two possibilities:
       ;; - if it is not equal to the maximzed tree-buffer before the selection
       ;;   then we must maximi
       (if (and maximized-p
-               (not (ecb-buffer-is-maximized-p tree-buffer-name)))
-          (ecb-maximize-ecb-buffer tree-buffer-name t)
-        (ecb-goto-ecb-window tree-buffer-name))
-      (tree-buffer-remove-highlight))))
+               (not (ecb-buffer-is-maximized-p ecb-tree-buffer-name)))
+          (ecb-maximize-ecb-buffer ecb-tree-buffer-name t)
+        (ecb-goto-ecb-window ecb-tree-buffer-name))
+      (ecb-tree-buffer-remove-highlight))))
 
 (defun ecb-tree-buffer-node-collapsed-callback (node
                                                 mouse-button
                                                 shift-pressed
                                                 control-pressed
                                                 meta-pressed
-                                                tree-buffer-name)
+                                                ecb-tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
 when a node has been collapsed.
 NODE is an argument.
@@ -1906,7 +1909,7 @@ TREE-BUFFER-NAME is an argument."
 						     shift-pressed
 						     control-pressed
                                                      meta-pressed
-						     tree-buffer-name))
+						     ecb-tree-buffer-name))
          (keyboard-p (equal (nth 3 ecb-button-list) 'keyboard)))
     (if (not keyboard-p)
         (setq ecb-layout-prevent-handle-ecb-window-selection t))))
@@ -1916,7 +1919,7 @@ TREE-BUFFER-NAME is an argument."
 					     shift-pressed
 					     control-pressed
                                              meta-pressed
-					     tree-buffer-name)
+					     ecb-tree-buffer-name)
   "This is the callback-function ecb.el gives to every tree-buffer to call
 when a node should be expanded. This function does nothing if the click
 combination is invalid (see `ecb-interpret-mouse-click').
@@ -1930,7 +1933,7 @@ TREE-BUFFER-NAME is an argument."
 						     shift-pressed
 						     control-pressed
                                                      meta-pressed
-						     tree-buffer-name))
+						     ecb-tree-buffer-name))
 	 (ecb-button (nth 0 ecb-button-list))
 	 (shift-mode (nth 1 ecb-button-list))
          (meta-mode (nth 2 ecb-button-list))
@@ -1942,7 +1945,7 @@ TREE-BUFFER-NAME is an argument."
     ;; we just dispatch to the right action
     (when ecb-button-list
       (setq callback-fcn
-            (ecb-member-of-symbol/value-list tree-buffer-name
+            (ecb-member-of-symbol/value-list ecb-tree-buffer-name
                                              expand-callbacks
                                              'car
                                              'cdr))
@@ -1953,7 +1956,7 @@ TREE-BUFFER-NAME is an argument."
                                   shift-pressed
                                   control-pressed
                                   meta-pressed
-                                  tree-buffer-name)
+                                  ecb-tree-buffer-name)
   "Converts the physically pressed MOUSE-BUTTON (1 = mouse-1, 2 = mouse-2, 0 =
 no mouse-button but the keys RET or TAB) to ECB-mouse-buttons: either primary
 or secondary mouse-button depending on the value of CONTROL-PRESSED and the
@@ -1997,11 +2000,11 @@ NODE is an argument."
   (or (eq when-spec 'always)
       (and (eq when-spec 'if-too-long)
            window
-           (>= (tree-node-linelength node)
+           (>= (ecb-tree-node-linelength node)
                (window-width window)))))
 
 
-(tree-buffer-defpopup-command ecb-maximize-ecb-window-menu-wrapper
+(ecb-tree-buffer-defpopup-command ecb-maximize-ecb-window-menu-wrapper
   "Expand the current ECB-window from popup-menu."
   (ecb-maximize-ecb-buffer (buffer-name (current-buffer)) t))
 
@@ -2125,19 +2128,19 @@ returned. NAME-OF-BUFFER is the name of the tree-buffer where the resulting
 node-name will be displayed.
 
 If an image is added then two text-properties are added to the FIRST-CHARS of
-the returned string: `tree-buffer-image-start' which holds 0 as value and
-`tree-buffer-image-length' which holds the absolute value of FIRST-CHARS
+the returned string: `ecb-tree-buffer-image-start' which holds 0 as value and
+`ecb-tree-buffer-image-length' which holds the absolute value of FIRST-CHARS
 value."
   (let ((image nil)
         (ret nil))
     (with-current-buffer name-of-buffer
-      (setq image (and icon-name (tree-buffer-find-image icon-name)))
+      (setq image (and icon-name (ecb-tree-buffer-find-image icon-name)))
       (setq ret
             (if image
                 (if (> first-chars 0)
-                    (tree-buffer-add-image-icon-maybe
+                    (ecb-tree-buffer-add-image-icon-maybe
                      0 first-chars text-name image)
-                  (concat (tree-buffer-add-image-icon-maybe
+                  (concat (ecb-tree-buffer-add-image-icon-maybe
                            0 (- first-chars)
                            (make-string (- first-chars) ? ) image)
                           text-name))

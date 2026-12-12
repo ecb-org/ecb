@@ -45,16 +45,16 @@
 (defun ecb-mb-test-highlighted-tag-name ()
   "Name of the semantic tag currently highlighted in the methods buffer."
   (with-current-buffer ecb-methods-buffer-name
-    ;; the car of `tree-buffer-highlighted-node' is the node's data
-    (and tree-buffer-highlighted-node
-         (let ((data (car tree-buffer-highlighted-node)))
+    ;; the car of `ecb-tree-buffer-highlighted-node' is the node's data
+    (and ecb-tree-buffer-highlighted-node
+         (let ((data (car ecb-tree-buffer-highlighted-node)))
            (and (semantic-tag-p data) (semantic-tag-name data))))))
 
 (defun ecb-mb-test-tag-node (name)
   "Displayed node of the methods buffer whose semantic tag is called NAME."
   (ecb-test-find-displayed-node
    ecb-methods-buffer-name
-   (lambda (n) (let ((d (tree-node->data n)))
+   (lambda (n) (let ((d (ecb-tree-node->data n)))
                  (and (semantic-tag-p d) (equal (semantic-tag-name d) name))))))
 
 (defun ecb-mb-test-expand (level)
@@ -349,7 +349,7 @@
     (ecb-mb-test-visit proj "src/alpha.el")
     (let ((bucket (ecb-test-find-displayed-node
                    ecb-methods-buffer-name
-                   (lambda (n) (equal (tree-node->name n) "Variables"))))
+                   (lambda (n) (equal (ecb-tree-node->name n) "Variables"))))
           (tag (ecb-mb-test-tag-node "alpha-one")))
       (should (eq (ecb-methods-node-get-semantic-type bucket) 'variable))
       (should (eq (ecb-methods-node-get-semantic-type tag) 'function)))))
@@ -556,7 +556,7 @@
     (goto-char (point-min))
     (let ((node (ecb-test-find-displayed-node
                  ecb-methods-buffer-name
-                 (lambda (n) (equal (tree-node->name n) "stop")))))
+                 (lambda (n) (equal (ecb-tree-node->name n) "stop")))))
       (should node)
       (with-current-buffer ecb-methods-buffer-name
         (ecb-method-clicked node 1 nil nil nil)))

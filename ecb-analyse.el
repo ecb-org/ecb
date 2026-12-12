@@ -324,7 +324,7 @@ This means in fact display the current analysis for current point."
       (error nil))
     (ecb-exec-in-window ecb-analyse-buffer-name
       ;; we must remove the old nodes
-      (tree-buffer-set-root (tree-node-new-root))
+      (ecb-tree-buffer-set-root (ecb-tree-node-new-root))
       (when cnt
         (ecb-analyse-add-nodes "Context" "Context"
                                cnt ecb-analyse-nodetype-context))
@@ -345,7 +345,7 @@ This means in fact display the current analysis for current point."
         (when completions
           (ecb-analyse-add-nodes "Completions" "Completions" completions
                                  ecb-analyse-nodetype-completions)))
-      (tree-buffer-update)))
+      (ecb-tree-buffer-update)))
   (run-hooks 'ecb-analyse-buffer-sync-hook))
 
 (defun ecb-analyse-show-scope (scope)
@@ -401,13 +401,13 @@ of LIST."
       (let* ((bucket-name-formatted
               (ecb-merge-face-into-text (ecb-format-bucket-name bucket-name)
                                         ecb-analyse-bucket-node-face))
-             (bucket-node (tree-node-new bucket-name-formatted
+             (bucket-node (ecb-tree-node-new bucket-name-formatted
                                          ecb-analyse-nodetype-bucket
                                          (list 'ecb-bucket-node
                                                ecb-analyse-nodetype-bucket)
                                          nil
-                                         (tree-buffer-get-root))))
-        (setf (tree-node->expanded bucket-node)
+                                         (ecb-tree-buffer-get-root))))
+        (setf (ecb-tree-node->expanded bucket-node)
               (not (member bucket ecb-analyse-collapsed-buckets)))
         (ecb-exit-on-input 'ecb-analyse
           (dolist (elem list)
@@ -424,14 +424,14 @@ of LIST."
               (unless fontify-tags
                 (ecb-merge-face-into-text string ecb-analyse-bucket-element-face))
               (if (ecb--semantic-tag-p elem)
-                  (tree-node-new string nodetype
+                  (ecb-tree-node-new string nodetype
                                  (list elem
                                        (if (ecb--semantic-tag-with-position-p elem)
                                            ecb-analyse-nodedata-tag-with-pos
                                          ecb-analyse-nodedata-tag-without-pos)
                                        nodetype)
                                  t bucket-node nil)
-                (tree-node-new string nodetype
+                (ecb-tree-node-new string nodetype
                                (list elem ecb-analyse-nodedata-no-tag nodetype)
                                t bucket-node nil)))))))))
 
@@ -440,19 +440,19 @@ of LIST."
   (and (equal (nth 2 left) (nth 2 right))
        (ecb-compare-methods-buffer-node-data (car left) (car right))))
 
-(tree-buffer-defpopup-command ecb-analyse-jump-to-tag
+(ecb-tree-buffer-defpopup-command ecb-analyse-jump-to-tag
   "Jump to the definition of current tag of the analyse-buffer.
 If first arg of the REST-ARG-LIST is not nil then it must be a window and then
 ECB jumps to that window. If nil then `ecb-last-edit-window-with-point' is
 used as window."
   (let ((window (nth 0 rest-arg-list)))
     (when node
-      (let* ((data (tree-node->data node))
+      (let* ((data (ecb-tree-node->data node))
              (tag (nth 0 data)))
         ;; if we have a positioned tag we jump to it
         (when (and tag (= (nth 1 data) ecb-analyse-nodedata-tag-with-pos))
           ;; We must highlight the tag
-          (tree-buffer-highlight-node-by-data/name data)
+          (ecb-tree-buffer-highlight-node-by-data/name data)
           ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: what about tags without
           ;; buffer but onlxy with start- and end-pos?!
           (ecb-display-tag (ecb-source-make (ecb-buffer-file-name
@@ -462,16 +462,16 @@ used as window."
                            (or window (ecb-get-edit-window nil))
                            t nil))))))
 
-(tree-buffer-defpopup-command ecb-analyse-complete/insert
+(ecb-tree-buffer-defpopup-command ecb-analyse-complete/insert
   "Complete/insert at current point the selected completion/localvar."
   ;; We must highlight the tag
   (ignore rest-arg-list)
-  (let* ((data (tree-node->data node))
+  (let* ((data (ecb-tree-node->data node))
          (tag (nth 0 data))
-         (type (tree-node->type node)))
+         (type (ecb-tree-node->type node)))
     (when (or (= type ecb-analyse-nodetype-completions)
               (= type ecb-analyse-nodetype-localvars))
-      (tree-buffer-highlight-node-by-data/name data)
+      (ecb-tree-buffer-highlight-node-by-data/name data)
       (ecb-display-source ecb-path-selected-source nil)
       (let* ((a (ecb--semantic-analyze-current-context (point)))
              (bounds (if a (oref a bounds)))
@@ -492,15 +492,15 @@ used as window."
   "Handles clicking onto any of the nodes in the analyse-buffer of ECB."
   (if shift-mode
       (ecb-mouse-over-analyse-node node nil nil 'force))
-  (let* ((data (tree-node->data node))
+  (let* ((data (ecb-tree-node->data node))
          (tag (nth 0 data))
-         (type (tree-node->type node)))
+         (type (ecb-tree-node->type node)))
     ;; we handle hiding the ecb-windows for ourself
     (setq no-meta-hiding t)
     (cond
      ((= type ecb-analyse-nodetype-bucket)
-      (tree-node-toggle-expanded node)
-      (tree-buffer-update node))
+      (ecb-tree-node-toggle-expanded node)
+      (ecb-tree-buffer-update node))
      ((= type ecb-analyse-nodetype-completions)
       (ecb-analyse-complete/insert node))
      ((= type ecb-analyse-nodetype-localvars)
@@ -579,12 +579,12 @@ ECB-analyse-window is not visible in current layout."
                   )))))
 
 
-(tree-buffer-defpopup-command ecb-analyse-show-tag-info
+(ecb-tree-buffer-defpopup-command ecb-analyse-show-tag-info
   "Display as much information as possible about current tag.
 Show the information in a shrunk split-buffer and expand out as many details
 as possible."
   (ignore rest-arg-list)
-  (let* ((data (tree-node->data node))
+  (let* ((data (ecb-tree-node->data node))
          (tag (car data)))
     (when (ecb--semantic-tag-p tag)
       (save-selected-window
@@ -602,8 +602,8 @@ should be printed here."
                                                  (car
                                                  ecb-analyse-show-node-info)))
                (if (equal (cdr ecb-analyse-show-node-info) 'full-info)
-                   (ecb-analyse-gen-tag-info (car (tree-node->data node)))
-                 (tree-node->name node)))))
+                   (ecb-analyse-gen-tag-info (car (ecb-tree-node->data node)))
+                 (ecb-tree-node->name node)))))
     (prog1 str
       (unless no-message
         (ecb-nolog-message str)))))
@@ -613,14 +613,14 @@ should be printed here."
 completions. This means that this node should be highlighted when mouse is
 moved over it."
   (or (equal ecb-analyse-nodedata-tag-with-pos
-             (nth 1 (tree-node->data node)))
-      (member (tree-node->type node)
+             (nth 1 (ecb-tree-node->data node)))
+      (member (ecb-tree-node->type node)
               (list ecb-analyse-nodetype-completions
                     ecb-analyse-nodetype-localvars))))
 
 (defun ecb-analyse-create-menu (node)
   "Return a popup-menu suitable for NODE."
-  (let* ((data (tree-node->data node))
+  (let* ((data (ecb-tree-node->data node))
          (tag-p (not (equal (nth 1 data) ecb-analyse-nodedata-no-tag)))
          (tag-with-pos-p (equal (nth 1 data) ecb-analyse-nodedata-tag-with-pos))
          (nodetype (nth 2 data)))
@@ -637,7 +637,7 @@ moved over it."
   "Creates the popup-menus for the analyse-buffer.
 NODE is an argument."
   (setq ecb-layout-prevent-handle-ecb-window-selection t)
-  (let ((nodetype (tree-node->type node)))
+  (let ((nodetype (ecb-tree-node->type node)))
     (unless (equal nodetype ecb-analyse-nodetype-bucket)
       (mapcar (function (lambda (type)
                           (cons type (ecb-analyse-create-menu node))))
@@ -657,7 +657,7 @@ analyse-buffer."
   (mapcar (function (lambda (nodetype)
                       (cons nodetype
                             (function (lambda (node)
-                                        (tree-node->name node))))))
+                                        (ecb-tree-node->name node))))))
           `(,ecb-analyse-nodetype-context
             ,ecb-analyse-nodetype-arguments
             ,ecb-analyse-nodetype-completions
@@ -670,7 +670,7 @@ analyse-buffer."
 
 (defecb-tree-buffer-creator ecb-create-analyse-tree-buffer ecb-analyse-buffer-name
   "Create the tree-buffer for analyse-display."
-  (tree-buffer-create
+  (ecb-tree-buffer-create
    ecb-analyse-buffer-name
    :frame ecb-frame
    :mouse-action-trigger ecb-tree-mouse-action-trigger

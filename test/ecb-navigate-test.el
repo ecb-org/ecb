@@ -301,7 +301,7 @@ Regression test: the call passed the removed `:tag' initarg."
       (ecb-window-sync)
       (let ((node (ecb-test-find-displayed-node
                    ecb-methods-buffer-name
-                   (lambda (n) (let ((d (tree-node->data n)))
+                   (lambda (n) (let ((d (ecb-tree-node->data n)))
                                  (and (semantic-tag-p d)
                                       (equal (semantic-tag-name d) "alpha-with")))))))
         (with-current-buffer ecb-methods-buffer-name

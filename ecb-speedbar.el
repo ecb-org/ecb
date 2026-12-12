@@ -457,7 +457,7 @@ FACE is an argument."
   "Return not nil if TAG is a semantic-tag generated from a speedbar tag."
   (ecb--semantic--tag-get-property tag 'ecb-speedbar-tag))
 
-(require 'tree-buffer)
+(require 'ecb-tree-buffer)
 (require 'ecb-face)
 (defun ecb-create-non-semantic-tree (node tag-list)
   "Add all tags of TAG-LIST with side-effects as children to NODE. TAG-LIST is
@@ -484,7 +484,7 @@ Return NODE."
          (ecb--semantic--tag-put-property new-tag 'ecb-speedbar-tag t)
          (ecb-apply-user-filter-to-tags (list new-tag))
          (when (not (ecb-tag-forbidden-display-p new-tag))
-           (tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
+           (ecb-tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
                           0
                           new-tag
                           t
@@ -500,22 +500,22 @@ Return NODE."
          (when (not (ecb-tag-forbidden-display-p new-tag))
            (ecb-create-non-semantic-tree
             (setq new-node
-                  (tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
+                  (ecb-tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
                                  0
                                  new-tag
                                  nil node))
             (cdr (cdr tag)))
-           (setf (tree-node->expanded new-node)
+           (setf (ecb-tree-node->expanded new-node)
                  (member major-mode
                          ecb-non-semantic-methods-initial-expand))))
         (speedbar-generic-list-group
          (ecb-create-non-semantic-tree
           (setq new-node
-                (tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
+                (ecb-tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
                                1
                                nil nil node))
           (cdr tag))
-         (setf (tree-node->expanded new-node)
+         (setf (ecb-tree-node->expanded new-node)
                (member major-mode
                        ecb-non-semantic-methods-initial-expand)))
         (otherwise

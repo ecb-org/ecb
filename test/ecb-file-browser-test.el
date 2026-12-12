@@ -238,9 +238,9 @@ string."
       (should (member "B" (ecb-test-tree-buffer-node-names ecb-directories-buffer-name)))
       ;; the alias node carries the real path as data
       (let ((node (ecb-test-find-displayed-node ecb-directories-buffer-name
-                                                (lambda (n) (equal (substring-no-properties (tree-node->name n)) "B")))))
+                                                (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "B")))))
         (should node)
-        (should (equal (tree-node->data node) b))))))
+        (should (equal (ecb-tree-node->data node) b))))))
 
 (ert-deftest ecb-update-directories-buffer-reflects-source-path-changes ()
   (ecb-test-with-ecb proj
@@ -275,15 +275,15 @@ A batch Emacs does not ask, and does not walk those trees."
   (ecb-test-with-ecb _proj
     (let ((asked (cons nil nil))
           (expanded (cons nil nil)))
-      (cl-letf (((symbol-function 'tree-buffer-expand-node)
+      (cl-letf (((symbol-function 'ecb-tree-buffer-expand-node)
                  (lambda (&rest _) (setcar expanded t)))
-                ((symbol-function 'tree-buffer-update) #'ignore)
+                ((symbol-function 'ecb-tree-buffer-update) #'ignore)
                 ((symbol-function 'ecb-basic-buffer-sync) #'ignore)
                 ((symbol-function 'yes-or-no-p)
                  (lambda (_) (setcar asked t) nil)))
         (with-current-buffer ecb-directories-buffer-name
-          (setf (tree-node->children (tree-buffer-get-root))
-                (list (tree-node-new "root" 0 "/" t))))
+          (setf (ecb-tree-node->children (ecb-tree-buffer-get-root))
+                (list (ecb-tree-node-new "root" 0 "/" t))))
         (let ((noninteractive nil))
           (ecb-expand-directory-nodes 1)
           (should (car asked))
@@ -291,8 +291,8 @@ A batch Emacs does not ask, and does not walk those trees."
         (setcar asked nil)
         (setcar expanded nil)
         (with-current-buffer ecb-directories-buffer-name
-          (setf (tree-node->children (tree-buffer-get-root))
-                (list (tree-node-new "home" 0 (expand-file-name "~") t))))
+          (setf (ecb-tree-node->children (ecb-tree-buffer-get-root))
+                (list (ecb-tree-node-new "home" 0 (expand-file-name "~") t))))
         (let ((noninteractive t))
           (ecb-expand-directory-nodes 1)
           (should-not (car asked))
@@ -319,7 +319,7 @@ A batch Emacs does not ask, and does not walk those trees."
     ;; and the node exists in the tree with the full path as data
     (should (ecb-test-find-displayed-node
              ecb-directories-buffer-name
-             (lambda (n) (equal (tree-node->data n) (expand-file-name "src/sub" proj)))))))
+             (lambda (n) (equal (ecb-tree-node->data n) (expand-file-name "src/sub" proj)))))))
 
 (ert-deftest ecb-sync-with-file-outside-source-path-adds-path ()
   "Visiting a file outside `ecb-source-path' adds a temporary source path
@@ -356,7 +356,7 @@ according to `ecb-add-path-for-not-matching-files'."
 (ert-deftest ecb-directory-node-click-selects-directory ()
   (ecb-test-with-ecb proj
     (let ((node (ecb-test-find-displayed-node ecb-directories-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "src")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "src")))))
       (should node)
       (with-current-buffer ecb-directories-buffer-name
         (ecb-directory-or-source-clicked node 1 nil nil nil))
@@ -367,11 +367,11 @@ according to `ecb-add-path-for-not-matching-files'."
 (ert-deftest ecb-directory-node-expansion-callback ()
   (ecb-test-with-ecb proj
     (let ((node (ecb-test-find-displayed-node ecb-directories-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "src")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "src")))))
       (with-current-buffer ecb-directories-buffer-name
         (ecb-update-directory-node node)
-        (should (= (length (tree-node->children node)) 1))
-        (should (equal (substring-no-properties (tree-node->name (car (tree-node->children node))))
+        (should (= (length (ecb-tree-node->children node)) 1))
+        (should (equal (substring-no-properties (ecb-tree-node->name (car (ecb-tree-node->children node))))
                        "sub"))))))
 
 ;;; ----------------------------------------------------------------------
@@ -431,7 +431,7 @@ according to `ecb-add-path-for-not-matching-files'."
   (ecb-test-with-ecb proj
     (ecb-set-selected-directory (expand-file-name "src" proj))
     (let ((node (ecb-test-find-displayed-node ecb-sources-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "beta.el")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "beta.el")))))
       (should node)
       (with-current-buffer ecb-sources-buffer-name
         (ecb-source-clicked node 1 nil nil nil))
@@ -447,7 +447,7 @@ according to `ecb-add-path-for-not-matching-files'."
     (should (equal (buffer-name (ecb-path-selected-source 'buffer)) "gamma.c"))
     ;; sources buffer highlights the file
     (with-current-buffer ecb-sources-buffer-name
-      (should (tree-buffer-highlighted-node-matches-data/name-p
+      (should (ecb-tree-buffer-highlighted-node-matches-data/name-p
                (expand-file-name "src/gamma.c" proj) nil)))))
 
 ;;; ----------------------------------------------------------------------
@@ -631,7 +631,7 @@ most-recent-first."
   (ecb-test-with-ecb proj
     (ecb-fb-test-visit-three proj)
     (let ((node (ecb-test-find-displayed-node ecb-history-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "alpha.el")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "alpha.el")))))
       (should node)
       (with-current-buffer ecb-history-buffer-name
         (ecb-history-clicked node 1 nil nil nil))
@@ -713,7 +713,7 @@ most-recent-first."
 (ert-deftest ecb-create-directory-makes-dir-and-refreshes ()
   (ecb-test-with-ecb proj
     (let ((node (ecb-test-find-displayed-node ecb-directories-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "src")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "src")))))
       (cl-letf (((symbol-function 'read-from-minibuffer) (lambda (&rest _) "newdir")))
         (with-current-buffer ecb-directories-buffer-name
           (ecb-create-directory node)))
@@ -725,7 +725,7 @@ most-recent-first."
   (ecb-test-with-ecb proj
     (ecb-set-selected-directory (expand-file-name "src" proj))
     (let ((node (ecb-test-find-displayed-node ecb-sources-buffer-name
-                                              (lambda (n) (equal (substring-no-properties (tree-node->name n)) "beta.el")))))
+                                              (lambda (n) (equal (substring-no-properties (ecb-tree-node->name n)) "beta.el")))))
       (cl-letf (((symbol-function 'yes-or-no-p) (lambda (&rest _) t))
                 ((symbol-function 'y-or-n-p) (lambda (&rest _) t)))
         (with-current-buffer ecb-sources-buffer-name
