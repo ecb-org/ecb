@@ -50,20 +50,18 @@
 
 (require 'ecb-compilation)
 
-(with-no-warnings
-  (defface ecb-buffertab-primary-face '((t (:bold t :foreground "black")))
-    "Face used to highlight the annotation lines to the left of the annotate buffer."
-    :group 'ecb))
+(defface ecb-buffertab-primary-face '((t (:weight bold :foreground "black")))
+  "Face used to highlight the annotation lines to the left of the annotate buffer."
+  :group 'ecb)
 
-(with-no-warnings
-  (defface ecb-buffertab-secondary-face '((t (:bold nil :foreground "black")))
-    "Face used to highlight the annotation lines to the left of the annotate buffer."
-    :group 'ecb))
+(defface ecb-buffertab-secondary-face '((t (:weight normal :foreground "black")))
+  "Face used to highlight the annotation lines to the left of the annotate buffer."
+  :group 'ecb)
 
-(with-no-warnings
-  (defface ecb-buffertab-secondary-mouse-face '((t (:bold nil :foreground "black" :italic t)))
-    "Face used to highlight the annotation lines to the left of the annotate buffer."
-    :group 'ecb))
+(defface ecb-buffertab-secondary-mouse-face
+  '((t (:weight normal :foreground "black" :slant italic)))
+  "Face used to highlight the annotation lines to the left of the annotate buffer."
+  :group 'ecb)
 
 (defvar ecb-buffertab-map
   (let ((map (make-sparse-keymap)))

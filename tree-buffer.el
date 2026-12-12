@@ -939,12 +939,7 @@ get the data.")
   (if tree-buffer-images-can-be-used-init-p
       tree-buffer-images-can-be-used
     (setq tree-buffer-images-can-be-used-init-p t)
-    (setq tree-buffer-images-can-be-used
-          (and (or (fboundp 'defimage)
-                   (fboundp 'make-image-specifier))
-               (if (fboundp 'display-images-p)
-                   (display-images-p)
-                 window-system)))))
+    (setq tree-buffer-images-can-be-used (display-images-p))))
 
 (defvar tree-buffer-image-properties-emacs
   '(:ascent center :mask (heuristic t))
@@ -3291,9 +3286,9 @@ tree-buffer-name is not alive or if it is not a tree-buffer created with
                   ))
            )
       `((,full
-         (1 font-lock-keyword-face)
+         (1 'font-lock-keyword-face)
          (,(+ 1 kf-depth 1)
-          font-lock-function-name-face
+          'font-lock-function-name-face
           nil t)))
       ))
   "Highlighted tree-buffer keywords.")

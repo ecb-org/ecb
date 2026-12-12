@@ -206,9 +206,8 @@ HTML-online-documentation is not included."
 (defun ecb-problem-report-make-body (description)
   "Build the issue body from DESCRIPTION, option values, and diagnostic buffers."
   (with-temp-buffer
-    (insert (format "ECB %s, eieio %s, JDEE %s, Emacs %s\n\n%s\n\n"
+    (insert (format "ECB %s, JDEE %s, Emacs %s\n\n%s\n\n"
                     ecb-version
-                    (if (boundp 'eieio-version) eieio-version "unknown")
                     (if (boundp 'jde-version) jde-version "No JDEE")
                     emacs-version
                     description))
@@ -404,7 +403,6 @@ could be interesting for support."
                                          'jde-mode-hook)
                                     system-type
                                     window-system
-                                    max-specpdl-size
                                     max-lisp-eval-depth
                                     ,(if (boundp 'ediff-quit-hook)
                                          'ediff-quit-hook)))
@@ -443,7 +441,6 @@ could be interesting for support."
                                        'ecb-idle-timer-alist
                                        'ecb-post-command-hooks
                                        'ecb-pre-command-hooks
-                                       'ecb-max-specpdl-size-old
                                        'ecb-max-lisp-eval-depth-old
                                        'ecb-minor-mode
                                        'ecb-adviced-function-sets
