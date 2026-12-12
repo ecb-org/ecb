@@ -651,7 +651,8 @@ https://github.com/ecb-org/ecb/issues/107"
       (dolist (phrase '("only used for xemacs"
                         "XEmacs-sideeffect"
                         "tree-buffer-create-menu-xemacs"
-                        "max-lisp-eval-depth exceeded"))
+                        "max-lisp-eval-depth exceeded"
+                        "vc-cvs-status"))
         (should-not (search-forward phrase nil t)))))
   (with-temp-buffer
     (insert-file-contents (expand-file-name "tree-buffer.el" ecb-test-root-dir))
