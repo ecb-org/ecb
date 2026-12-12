@@ -68,10 +68,7 @@
   "*The format `ecb-show-help' shows its online help.
 Allowed values are `info' (for the Info format) and `html' (for HTML format).
 If the value is `html' then `browse-url-browser-function' says which browser is
-used.
-
-Note: If you got ECB as a standard XEmacs-package maybe the
-HTML-online-documentation is not included."
+used."
   :group 'ecb-help
   :group 'ecb-most-important
   :type '(choice :tag "Online-help format" :menu-tag "Online-help format"
@@ -84,9 +81,7 @@ HTML-online-documentation is not included."
 This must be the location of the file \"ecb.info\" which comes with the ECB
 distribution. If is installed by unpacking the archive available on the ECB
 web-site then this is the subdir `ecb-help-info-subdir' of the installation
-directory of ECB. If it is installed as XEmacs-package \(e.g. via the package
-manager of XEmacs) then this is probably the directory \"../../info/\"
-\(relativ to the Elisp directory of ECB).
+directory of ECB.
 
 The path can either be an absolute path or a path relative to the directory
 where the Elisp files of ECB are.
@@ -148,10 +143,7 @@ prefix argument, i.e. if FORMAT is not nil then the user is prompted to choose
 the format of the help \(Info or Html).
 
 If an error about not finding the needed help-file occurs please take a look
-at the options `ecb-help-info-start-file' and `ecb-help-html-start-file'!
-
-Note: If you got ECB as a standard XEmacs-package maybe the
-HTML-online-documentation is not included."
+at the options `ecb-help-info-start-file' and `ecb-help-html-start-file'!"
   (interactive "P")
   (let ((f (if format
                (intern (ecb-query-string "Choose format of online-help:"

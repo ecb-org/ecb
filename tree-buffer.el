@@ -1024,11 +1024,8 @@ If an image is added then two text-properties are added to the full length of
 STR: `tree-buffer-image-start' which holds START as value and
 `tree-buffer-image-length' which holds LEN as value."
   (when (equal 'image (tree-buffer-real-style))
-    ;; Regular images (created with `insert-image' are intangible
-    ;; which (I suppose) make them more compatible with XEmacs 21.
-    ;; Unfortunately, there is a giant pile of code dependent on the
-    ;; underlying text.  This means if we leave it tangible, then I
-    ;; don't have to change said giant piles of code.
+    ;; There is a giant pile of code dependent on the underlying text.
+    ;; Leaving that text tangible means that code does not have to change.
     (when image-icon
       (add-text-properties start (+ start len)
                            (list 'display image-icon
@@ -1218,15 +1215,6 @@ nil only the symbols `shift', `control' and `meta' are recognized."
           (when node
             (tree-buffer-debug-error "tree-buffer-select-2: Cur-buf: %s"
                                      (current-buffer))
-            ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: Is this the right place
-            ;; for this? probably it can cause some erros...... Yep - it causes
-            ;; serious XEmacs-sideeffects: clicking into tree-buffer doesn't
-            ;; work anymore when doing this during an active isearch! Seems that
-            ;; isearch-exit switches the current buffer so the buffer after the
-            ;; isearch-exit is not the same as before!! So we comment this out!!
-            ;;           (ignore-errors
-            ;;             (let ((search-nonincremental-instead nil))
-            ;;               (isearch-exit)))
             (tree-buffer-debug-error "tree-buffer-select-3: Cur-buf: %s"
                                      (current-buffer))
             (cond ((or (= mouse-button 0)
@@ -1300,14 +1288,11 @@ INCLUDE-FRINGE-SCROLLBAR is an argument."
     (let ((current-prefix-arg amount))
       (call-interactively 'scroll-left))))
 
-;; Stolen from dframe.el from the speedbar-library
-;; XEmacs: this can be implemented using modeline key-maps, but there
-;; is no use, as we have horizontal scrollbar (as the docstring
-;; hints.)
+;; Stolen from dframe.el from the speedbar-library.
 (defun tree-buffer-mouse-hscroll (e)
   "Read a mouse event E from the mode line and scroll horizontally.
 If the mouse is being clicked on the far left, or far right of the
-mode-line.  This is only useful for non-XEmacs"
+mode-line, scroll that window."
   (interactive "e")
   (let* ((click-col (tree-buffer-get-event-column e t)))
     (save-selected-window
@@ -2220,31 +2205,6 @@ MENU-DEF must have the same format as the first argument of
     map))
 
 
-(defun tree-buffer-create-menu-xemacs (menu-def &optional node-commands-p)
-  "Create a XEmacs-menu for MENU-DEF.
-If optional arg NODE-COMMANDS-P is not nil then the menu-commands will be
-called with the current node at point. Otherwise the menu-commands will be
-called with no argument. MENU-DEF must have the same format as the first
-argument of `tree-buffer-create-menu'."
-  (when menu-def
-    (let ((item (car menu-def)))
-      (cons (cond ((string= (car item) "---")
-		   (car item))
-		  ((stringp (cadr item)) ;; menu-entry
-                   (let ((v (make-vector 3 t)))
-                     (aset v 0 (cadr item))
-                     (aset v 1 (delq nil
-                                     (list (car item)
-                                           (and node-commands-p
-                                                '(tree-buffer-get-node-at-point)))))
-                     (aset v 2 t)
-                     v))
-		  (t ;; submenu
-                   `(,(car item)
-                     ,@(tree-buffer-create-menu-xemacs (cdr item)
-                                                       node-commands-p))))
-	    (tree-buffer-create-menu-xemacs (cdr menu-def) node-commands-p)))))
-
 (defun tree-buffer-create-menu (menu-items &optional node-commands-p)
   "Creates a popup menu from the list MENU-ITEMS.
 MENU-ITEMS is a list of elements of the following type: Each element defines a
@@ -2276,8 +2236,7 @@ Example for the definition of such a popupmenu-command:
   \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))"
-  ;; The Emacs menu calls a popup command, which reads the node at point.
-  ;; NODE-COMMANDS-P is the XEmacs menu builder's argument.
+  ;; The menu command reads the node at point, so NODE-COMMANDS-P is unused.
   (ignore node-commands-p)
   (when menu-items
     (tree-buffer-create-menu-emacs menu-items "dummy-name")))
@@ -2297,14 +2256,10 @@ NODE-COMMANDS-P is an argument."
 		(tree-buffer-create-menu (cdar menus) node-commands-p))
 	  (tree-buffer-create-menus (cdr menus) node-commands-p))))
 
-;; Klaus Berndl <klaus.berndl@sdm.de>: Seems that the docstring of
-;; x-popup-menu is wrong because it seems this function needs offsets related
-;; to current window not to frame!
-;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: For XEmacs this does not work!
+;; `x-popup-menu' needs offsets related to the current window, not the frame.
 (defun tree-buffer-show-node-menu-keyboard (&optional use-tmm)
   "Activate the popup-menu of current tree-buffer via keyboard. If called with
-a prefix-arg then the library tmm.el is used for displaying the popup-menu -
-ignored with XEmacs.
+a prefix-arg then the library tmm.el is used for displaying the popup-menu.
 USE-TMM is an argument."
   (interactive "P")
   (if use-tmm
@@ -2886,8 +2841,7 @@ ARROW-NAVIGATION: If not nil then a smart navigation with arrow keys is offered.
 HOR-SCROLL-STEP: Number of columns a hor. scroll in the tree-buffer
                  should scroll.
                  If not nil then M-mouse-1 and M-mouse-2 scroll left and right
-                 and also M-<left-arrow> and M-<right-arrow>. Ignored
-                 with XEmacs.
+                 and also M-<left-arrow> and M-<right-arrow>.
 DEFAULT-IMAGES-DIR: Full path where the default images for the tree-buffer can
                     be found. It should contain an image for every name of
                     `tree-buffer-tree-image-names'.

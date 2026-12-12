@@ -337,10 +337,9 @@ It is strongly recommended to set this option to not nil!"
 (defcustom ecb-debug-mode nil
   "*If not nil ECB displays debug-information in the Messages-buffer.
 This is done for some critical situations concerning semantic-tags and their
-overlays \(or extends for XEmacs). Normally you should not need this switched
-on! But if you get errors like \"destroyed extend\" for XEmacs or
-\"wrong-argument-type\" concerning overlays for GNU Emacs then you should
-switch on this option and file a problem report with
+overlays. Normally you should not need this switched
+on! But if you get errors like \"wrong-argument-type\" concerning overlays
+then you should switch on this option and file a problem report with
 \(`ecb-submit-problem-report') after getting the error again!"
   :group 'ecb-general
   :type 'boolean)
@@ -485,7 +484,7 @@ ecb-window."
 ;;====================================================
 
 (defun ecb-menu-item (item)
-  "Removed XEmacs compatible menu item
+  "Return ITEM unchanged.
 ITEM is an argument."
     item)
 

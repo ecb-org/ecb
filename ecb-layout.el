@@ -2606,9 +2606,8 @@ If called for other frames it works like the original version."
                      ;; `with-output-to-temp-buffer' etc...) then all the
                      ;; resizing or shrinking stuff is handled by
                      ;; `compilation-set-window-height',
-                     ;; `resize-temp-buffer-window' (GNU Emacs) or
-                     ;; `shrink-window-if-larger-than-buffer' (called by the
-                     ;; SHRINK-TO-FIT arg of the XEmacs `display-buffer').
+                     ;; `resize-temp-buffer-window', or
+                     ;; `shrink-window-if-larger-than-buffer'.
 
                      ;; We can not do this in the non-interactive case because
                      ;; here often after the call of display-buffer the buffer
@@ -3357,10 +3356,6 @@ for compilation-buffers \(if a compile-window is used, see above)."
 
 
 
-;; Klaus Berndl <klaus.berndl@sdm.de>: We can not use pop-to-buffer here
-;; because with XEmacs there is an error max-lisp-eval-depth exceeded. XEmacs
-;; implements display-buffer (which is called by pop-to-buffer) internally
-;; with switch-to-buffer so there is an bidirectional dependency - ugly :-(
 (defun ecb-advice-switch-to-buffer (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "The ECB-version of `switch-to-buffer'. Works exactly like the original but
 with the following enhancements for ECB:
@@ -3637,7 +3632,6 @@ visibility of the ECB windows. ECB minor mode remains active!"
             (message "ECB windows are now visible."))
         (unless (ecb-windows-all-hidden)
           (run-hooks 'ecb-hide-ecb-windows-before-hook)
-; leo only used for xemacs : (tree-buffer-deactivate-follow-mouse)
           (let ((compwin-hidden (equal 'hidden
                                        (ecb-compile-window-state))))
             (ecb-redraw-layout-full nil nil nil ecb-windows-hidden-all-value)
@@ -3695,7 +3689,6 @@ NEW-STATE must be one of the symbols none, all, left-side or right-side."
         (when (equal new-state ecb-windows-hidden-all-value)
           ;; before at least some ecb-windows were displayed, now we hide all
           (run-hooks 'ecb-hide-ecb-windows-before-hook))
-; leo only used for xemacs : (tree-buffer-deactivate-follow-mouse))
         (ecb-redraw-layout-full nil nil nil new-state)
         ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: we must deal with
         ;; maximized buffers...
@@ -5351,8 +5344,8 @@ option `window-size-fixed' \(only available for GNU Emacs)."
 ;;     `ecb-layout-window-sizes' which in turn calles
 ;;     `ecb-redraw-layout-full' - see below).
 ;;   + What about the `enlarge-window', `shrink-window',
-;;     `mouse-drag-mode-line' and `mouse-drag-vertical-line' (rsp.
-;;     `drag-window-divider' for XEmacs) (new after advices)??
+;;     `mouse-drag-mode-line' and `mouse-drag-vertical-line'
+;;     (new after advices)??
 ;;   + `delete-window' (new after advice)
 ;;   + `split-window' (new after advice)
 ;;   + `ecb-redraw-layout-full' (should cover all siutuation like
@@ -5448,10 +5441,10 @@ if no compile-window is visible."
                     ;; we restore the window-sizes (either the default or the
                     ;; stored sizes. because this function is often called
                     ;; during display-buffer (e.g. when completions, help-buffers,
-                    ;; choosing a completion are performed) and XEmacs often
-                    ;; destroyes the window-layout (e.g. the topmost
-                    ;; ecb-window disappears, when doing completion etc..) we
-                    ;; hav to ignore errors here.... it's not easy to find out
+                    ;; choosing a completion are performed) the window-layout
+                    ;; can be destroyed (e.g. the topmost ecb-window
+                    ;; disappears, when doing completion etc.) so we
+                    ;; have to ignore errors here.... it's not easy to find out
                     ;; what is precisely happening here but with this error
                     ;; ignoring all seems to work...
                     (ignore-errors (ecb-restore-window-sizes))
@@ -5486,10 +5479,8 @@ if no compile-window is visible."
 ;; display-buffer (if interactive) and switch-to-buffer.
 ;;
 ;; The case for calling help via `with-output-to-temp-buffer' is automatically
-;; taken into account because in this case XEmacs calls display-buffer with
-;; SHRINK-TO-FIT = nil (called by show-temp-buffer-in-current-frame which is
-;; value of temp-buffer-show-function) and GNU Emacs doesn't add
-;; resize-temp-buffer-window to the temp-buffer-show-hook.
+;; taken into account because GNU Emacs doesn't add
+;; `resize-temp-buffer-window' to `temp-buffer-show-hook'.
 (defun ecb-set-compile-window-height ()
   "Set the height of the compile-window according to
 `ecb-enlarged-compilation-window-max-height' and the value of

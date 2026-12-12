@@ -194,8 +194,7 @@ Installation and first steps of ECB
 Installation of ECB
 
 * Requirements::                Requirements for ECB
-* ECB as XEmacs-package::       Installation of ECB as a XEmacs-package
-* Standard ECB-Installation::   Standard installation of ECB for (X)Emacs
+* Standard ECB-Installation::   Standard installation of ECB for Emacs
 * Makefile customization::      Customizing build using Makefile.conf
 
 How to set up Emacs for file parsing with ECB
@@ -414,18 +413,17 @@ This section describes how to install ECB.
 
 @menu
 * Requirements::                Requirements for ECB
-* ECB as XEmacs-package::       Installation of ECB as a XEmacs-package
-* Standard ECB-Installation::   Standard installation of ECB for (X)Emacs
+* Standard ECB-Installation::   Standard installation of ECB for Emacs
 * Makefile customization::      Customizing build using Makefile.conf
 @end menu
 
-@node Requirements, ECB as XEmacs-package, Installation, Installation
+@node Requirements, Standard ECB-Installation, Installation, Installation
 @subsection Requirements
 
 This section describes the requirements of ECB. Just ensure that these
 requirements of ECB are fulfilled.
 
-The short story: With Emacs >= 23.2 there is nothing to do. With XEmacs or
+The short story: With Emacs >= 23.2 there is nothing to do. With
 Emacs < 23.2 you have to install the CEDET-suite.
 
 The long story:
@@ -433,13 +431,13 @@ The long story:
 @enumerate
 
 @item Emacs-version:
-ECB works only with (X)Emacs >= 21! If you have an older one, please upgrade.
+ECB works only with Emacs >= 21! If you have an older one, please upgrade.
 
 @item CEDET-suite:
 If Emacs >= 23.2 is used then CEDET is already integrated into Emacs and there
 is nothing to do.
 
-For users of any XEmacs-version, any Emacs-version < 23.2 or the latest author
+For users of any Emacs-version < 23.2 or the latest author
 CEDET version: Get it from @url{http://cedet.sourceforge.net}, read the
 setup-instructions in @url{http://cedet.sourceforge.net/setup.shtml} and read
 also the shipped file @file{INSTALL}.
@@ -456,13 +454,6 @@ This means that the library cedet.el of the author-version MUST NOT be loaded
 into Emacs (as described in the file INSTALL of CEDET)! This is a valid check:
 (locate-library "semantic-ctxt") must return nil!
 
-@item Only for XEmacs-users:
-If you use XEmacs you must have installed the
-package c-support (contains hideshow.el). If you want to read the online-help
-of ECB in HTML-format you must have the library browse-url (part of the
-mail-lib XEmacs package) installed; this package is also needed for submitting
-problem-reports to the ECB-maintainers!
-
 @item Optional for Java-coding:
 ECB works very well with the JDEE package (
 @url{http://jdee.sourceforge.net}) but JDEE is not required by ECB.
@@ -471,85 +462,8 @@ ECB works very well with the JDEE package (
 
 Do not install ECB before you have successfully installed the requirements!
 
-@node ECB as XEmacs-package, Standard ECB-Installation, Requirements, Installation
-@subsection Installation of ECB as a XEmacs-package
-
-This section is only relevant for XEmacs-users!
-
-In previous versions of ECB XEmacs-users could use the
-package-management-system of XEmacs for first-time downloading/installing ECB
-or for upgrading to a newer version of ECB.
-
-Beginning with version 2.33 ECB does no longer support the old versions of
-semantic, eieio and speedbar not part of the CEDET-suite. ECB >= 2.33 requires
-fully installed CEDET-suite with version >= 1.0pre6. This one is not available as
-XEmacs-package. Therefore ECB can also not be run as XEmacs-package. If cedet
-will become a XEmacs-package then probably ECB will come back as
-XEmacs-package. But in the meanwhile you have to install ECB ``by hand'' as
-described in the next section (@pxref{Standard ECB-Installation}).
-
-@c @strong{Recommendation}: If you are able to manually install ECB and its
-@c requirements as described in @ref{Standard ECB-Installation} then go on and
-@c proceed with that (you will see, it's easy). You will get a much more powerful
-@c ECB and also CEDET/semantic.
-@c
-@c If you are desperate to use the package-management-system of ECB for
-@c installing ECB, then here is a short guide (for details about the
-@c package-manager of XEmacs see the related info-manual):
-@c
-@c @strong{Caution}: If ECB is already installed and you just want
-@c upgrading to a newer version then it is recommended to deactivate ECB
-@c before proceeding with the steps below!
-@c
-@c @enumerate
-@c @item Choose a download-site
-@c
-@c This can be done via the menu ``Tools --> Packages --> Add Download
-@c Site'': Choose one of the listed sites. Or you can customize the
-@c option @code{package-get-remote} by hand and save it for future
-@c sessions.
-@c
-@c @item Activate the packages list
-@c
-@c This can be done either by the menu ``Tools --> Packages --> List and
-@c Install'' or via the command @code{pui-list-packages}. After that a
-@c special packages-buffer is displayed where you can interactively
-@c install or upgrade packages. At the end of this buffer there is a
-@c short description how to use this buffer.
-@c
-@c @item Install ECB and all required packages
-@c
-@c Mark the package named ``ecb'' for install. Do this also for the
-@c required packages ``semantic'', ``eieio'' and ``speedbar''. The
-@c package ``mail-lib'' is needed for easy submitting of problem-reports
-@c to the ECB-maintainers and the package ``c-support'' is needed for
-@c easy using hideshow within the Methods-buffer of ECB@footnote{All
-@c required packages can simply autom. marked by hitting @kbd{r} in the
-@c packages buffer. But this installs a lot of packages more (e.g. the
-@c Newsreader Gnus) which are really not essential for ECB. Therefore it
-@c is recommended to mark the required packages by hand.}.
-@c
-@c After marking all needed packages for installation hit @kbd{x} to
-@c install them.
-@c
-@c If you have already installed ECB and you want just upgrading to the
-@c latest available version then proceed as described above - same if you
-@c want to upgrade one of the required packages.
-@c
-@c @item Start ECB
-@c
-@c Now you can immediately start ECB via the command @code{ecb-activate};
-@c there is no need to restart XEmacs! As an alternative you can first
-@c read the online-help via @code{ecb-show-help}.
-@c
-@c @end enumerate
-@c
-@c If you do not like the package-manager of XEmacs but you want
-@c installing ECB ``by hand'' direct from the ECB-website then you have
-@c to follow the instructions in @ref{Standard ECB-Installation}.
-
-@node Standard ECB-Installation, Makefile customization, ECB as XEmacs-package, Installation
-@subsection Standard installation of ECB for (X)Emacs
+@node Standard ECB-Installation, Makefile customization, Requirements, Installation
+@subsection Standard installation of ECB for Emacs
 
 Follow exatly these steps to install ECB:
 
@@ -1399,41 +1313,11 @@ ECB comes with predefined default-images usable for every tree-buffer
 and special images for the Directories- and the Methods-tree-buffer.
 They are defined in several different heights - so for the most
 senseful font-heights of a tree-buffer a fitting image-size should be
-available. The shipped images reside either in the subdirectory
-"ecb-images" of the ECB-installation or - if ECB is installed as
-regular XEmacs-package - in the ECB-etc data-directory (the directory
-returned by evaluating (locate-data-directory "ecb"). If you do not
+available. The shipped images reside in the subdirectory
+"ecb-images" of the ECB-installation. If you do not
 want to change the images then you normally have nothing to do because
 the default value of @code{ecb-tree-image-icons-directories} points
 already to the correct image-directories.
-
-A special remark for XEmacs:
-
-At least XEmacs 21.14 (but probably previous versions too) has a bug
-in its display-engine which prevents adjacent images to be displayed
-correctly. The effect is, that in a row of two or more adjacent images
-(e.g. end-guide+handle+open - see the tree-example above) always all
-images are masked by the last one, means only the last one is visible.
-If at least one normal character (e.g. a space) is placed between two
-images then the images are displayed correctly. Therefore ECB has
-implemented the following work-around to get best possible results
-with XEmacs: open-, close-, empty-, leaf-, guide-, end-guide- and
-no-guide-images are displayed with images and the handle- and the
-no-handle-images are displayed with the corresponding ascii-symbols
-(which is ``-'' rsp. `` ''). The face (the color) of the handle-symbol
-is customizable via the option @code{ecb-tree-guide-line-face}.
-
-This bug is already reported to the XEmacs-team. If your XEmacs has
-fixed this bug then add the following to your @file{.emacs}-file (or
-whereever your emacs-setup is located):
-
-@lisp
-(setq tree-buffer-enable-xemacs-image-bug-hack nil)
-@end lisp
-
-Then ECB uses images without any special work-around with XEmacs too.
-Just try it - if the tree-buffers look ugly then the XEmacs-bug is
-probably not fixed correctly.
 
 @node Images for Methods-buffer, ,Tree-buffers with images, Tree-buffer styles
 @subsubsection Special images for the Methods-buffer
@@ -5884,9 +5768,6 @@ prompted to choose the format of the help (Info or HTML). If an error
 about not finding the needed help-file occurs please take a look at
 the options @code{ecb-help-info-start-file} and
 @code{ecb-help-html-start-file}!
-
-Note: If you got ECB as a standard XEmacs-package maybe the
-HTML-online-documentation is not included.
 @end deffn
 
 @deffn Command show-layout-help
@@ -7091,10 +6972,8 @@ special image-directory for it.
 
 ECB comes with predefined images in several different heights - so for
 the most senseful font-heights of a tree-buffer a fitting image-size
-should be available. The images reside either in the subdirectory
-``ecb-images'' of the ECB-installation or - if ECB is installed as
-regular XEmacs-package - in the ECB-etc data-directory (the directory
-returned by (locate-data-directory ``ecb'').
+should be available. The images reside in the subdirectory
+``ecb-images'' of the ECB-installation.
 @end defopt
 
 
@@ -10399,10 +10278,7 @@ Path where the ECB online help in HTML format resides. This must be
 the location of the @file{ecb.html} which comes with the ECB
 distribution. If is installed by unpacking the archive available on
 the ECB website then this is the subdir @code{ecb-help-html-subdir} of
-the installation directory of ECB. If it is installed as
-XEmacs-package (e.g. via the package manager of XEmacs) then this is
-probably either the directory ``../../html/'' or
-``../../etc/ecb/html/'' (both relative to the Elisp directory of ECB).
+the installation directory of ECB.
 
 The path can either be an absolute path or a path relative to the directory
 where the Elisp files of ECB are.
@@ -10416,10 +10292,7 @@ Path where the ECB online help in info format resides. This must be
 the location of the @file{ecb.info} which comes with the ECB
 distribution. If is installed by unpacking the archive available on
 the ECB website then this is the subdir @code{ecb-help-info-subdir} of
-the installation directory of ECB. If it is installed as
-XEmacs-package (e.g. via the package manager of XEmacs) then this is
-probably the directory ``../../info/'' (relative to the Elisp directory
-of ECB).
+the installation directory of ECB.
 
 The path can either be an absolute path or a path relative to the directory
 where the Elisp files of ECB are.
@@ -10433,9 +10306,6 @@ The format @code{ecb-show-help} shows its online help. Allowed values
 are 'info (for the Info format) and 'html (for HTML format). If the
 value is 'html then @code{browse-url-browser-function} says which
 browser is used.
-
-Note: If you got ECB as a standard XEmacs-package maybe the
-HTML-online-documentation is not included.
 @end defopt
 
 @node ecb-eshell, ecb-speedbar, ecb-help, Customizable options

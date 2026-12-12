@@ -1307,7 +1307,7 @@ cdr is a function which is called to check the VC-state of the FILEs contained
 in DIRECTORY.
 
 Identify-backend-function: It gets a full directory-name as argument - always
-without ending slash (rsp. backslash for native Windows-XEmacs) - and has to
+without a trailing directory separator - and has to
 return a unique symbol for the VC-backend which manages that directory (e.g.
 `CVS' for the CVS-system or `RCS' for the RCS-system) or nil if the file is not
 managed by a version-control-system.

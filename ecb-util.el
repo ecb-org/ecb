@@ -944,9 +944,7 @@ excluded from the output."
         ;; Copies: put-text-property must not mutate the string literal.
         (key-str (copy-sequence "Key:"))
         (value-str (copy-sequence "Value:"))
-        ;; Because XEmacs is not able to get a face-attributes-plist as value
-        ;; for the special property 'face we have to create two temporary
-        ;; faces here :-(
+        ;; `put-text-property' needs a face, not a face-attributes plist.
 	(key-face (copy-face 'default 'ecb-multicache-print-key-face))
 	(value-str-face (copy-face 'italic
                                    'ecb-multicache-print-value-str-face)))
@@ -1848,7 +1846,6 @@ rounded integer."
 (defalias 'ecb-ring-empty-p 'ring-empty-p)
 (defalias 'ecb-ring-insert 'ring-insert)
 (defalias 'ecb-ring-ref 'ring-ref)
-;; at least XEmacs does not have this function.
 (defun ecb-ring-elements (ring)
   "Return a list of the lements of RING."
   (mapcar #'identity (cddr ring)))

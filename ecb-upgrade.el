@@ -1027,7 +1027,7 @@ your customization-file!"
                             'ecb-upgrades-saved))
               ;; Insert the Save button
               (widget-create 'push-button
-                             :button-keymap ecb-upgrade-button-keymap ; XEmacs
+                             :button-keymap ecb-upgrade-button-keymap
                              :keymap ecb-upgrade-button-keymap ; Emacs
                              :notify (lambda (&rest _ignore)
                                        (if (get 'ecb-display-upgraded-options
@@ -1051,7 +1051,7 @@ your customization-file!"
               (widget-insert " ")))
           ;; Insert the Cancel button
           (widget-create 'push-button
-                         :button-keymap ecb-upgrade-button-keymap ; XEmacs
+                         :button-keymap ecb-upgrade-button-keymap
                          :keymap ecb-upgrade-button-keymap ; Emacs
                          :notify (lambda (&rest _ignore)
                                    (kill-buffer (current-buffer)))
@@ -1094,7 +1094,7 @@ your customization-file!"
         (when (ecb-custom-file-writeable-p)
           ;; Insert the Save button
           (widget-create 'push-button
-                         :button-keymap ecb-upgrade-button-keymap ; XEmacs
+                         :button-keymap ecb-upgrade-button-keymap
                          :keymap ecb-upgrade-button-keymap ; Emacs
                          :notify (lambda (&rest _ignore)
                                    (ecb-upgrade-make-copy-of-custom-file)
@@ -1104,7 +1104,7 @@ your customization-file!"
           (widget-insert " "))
         ;; Insert the Close button
         (widget-create 'push-button
-                       :button-keymap ecb-upgrade-button-keymap ; XEmacs
+                       :button-keymap ecb-upgrade-button-keymap
                        :keymap ecb-upgrade-button-keymap ; Emacs
                        :notify (lambda (&rest _ignore)
                                  (kill-buffer (current-buffer)))

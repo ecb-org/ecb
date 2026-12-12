@@ -347,9 +347,7 @@ cons-cells:
      face is merged with the faces semantic already uses to display a tag,
      i.e. the result is a display where all face-attributes of the ECB-face
      take effect plus all face-attributes of the semantic-faces which are not
-     set in the ECB-face (with XEmacs this merge doesn't work so here the
-     ECB-face replaces the semantic-faces; this may be fixed in future
-     versions).
+     set in the ECB-face.
 
 The default value is nil means there is no special ECB-displaying of
 type-tags in addition to the displaying and colorizing semantic does. But a
@@ -1354,8 +1352,8 @@ error with ERROR-ARGS."
       (apply 'error error-args))))
 
 ;; encapsulation all semantic-functions ECB uses if they operate with the
-;; semantic-overlays, so we can handle an error if these overlays (extends for
-;; XEmacs) are destroyed and invalid cause of some mysterious circumstances.
+;; semantic-overlays, so we can handle an error if these overlays are
+;; destroyed and invalid.
 
 (defun ecb-semantic-assert-valid-tag (tag &optional no-reparse)
   "Assert that TAG is a valid tag. If not valid then `ecb-enter-debugger'
@@ -3358,11 +3356,8 @@ to be rescanned/reparsed and therefore the Method-buffer will be rebuild too."
                                                 curr-semantic-symbol->name-assoc-list)))
         ;; To ensure cleaning out the methods-display for non-semantic-sources
         ;; when non-semantic-parsing is disabled or such a source is not
-        ;; parsable we set cache to an empty tree. As a side effect this fixes
-        ;; a bug with XEmacs which has the annoying behavior that even
-        ;; semantic-sources are processed twice here when loading such a
-        ;; source whereas the first time semantic is not active; without this
-        ;; dummy-cache we would run in setting the tree-buffer-root to nil
+        ;; parsable we set cache to an empty tree. Without this
+        ;; dummy-cache the tree-buffer-root would be set to nil
         ;; which would cause a wrong-argument-type arrayp nil error!
         (unless cache
           (setq cache (cons cache-key (tree-node-new-root))))
@@ -3538,8 +3533,7 @@ by this command."
              new-value)))
 
 ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: Define this with define-overload
-;; when the cedet 1.0 is stable - then we can remove the semantic 1.4 support
-;; - but first when cedet 1.0 is also available as XEmacs-package!
+;; when the cedet 1.0 is stable - then we can remove the semantic 1.4 support.
 (defun ecb-get-real-curr-tag ()
   "Get the \"real\" current tag. This will be in most cases the tag returned
 by `ecb--semantic-current-tag' but there are exceptions:
@@ -4760,8 +4754,6 @@ moved over it."
 
 (defun ecb-dump-semantic-tags-internal (table parent source-buffer indent)
   (dolist (tag table)
-    ;; we ca not use format here because XEmacs-format removes all
-    ;; text-properties!
     (insert (concat (make-string indent ? )
                     (with-current-buffer source-buffer
                       (ecb--semantic-format-tag-uml-prototype tag parent t))
