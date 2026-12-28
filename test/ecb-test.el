@@ -367,7 +367,8 @@ notice first. The runtime `ecb-version' stays 2.52 until the release tag."
   "Minibuffer completion inserts the selected candidate while ECB is active.
 Issue #10: completion help was displayed in the minibuffer window,
 so the minibuffer was no longer active and the candidate was never
-inserted.
+inserted.  The completion list also has to be filled; a unique
+prefix can be inserted even when `*Completions*' stays empty.
 https://github.com/ecb-org/ecb/issues/10"
   (require 'ert-x)
   (ecb-test-with-temp-project proj
@@ -387,7 +388,8 @@ https://github.com/ecb-org/ecb/issues/10"
           (ecb-layout-name "left8")
           (ecb-windows-width 0.25)
           (ecb-windows-height 0.33)
-          (same nil))
+          (same nil)
+          (completions nil))
       (unwind-protect
           (progn
             (ecb-activate)
@@ -398,11 +400,17 @@ https://github.com/ecb-org/ecb/issues/10"
                          (minibuffer-completion-help)
                          (setq same
                                (eq (active-minibuffer-window)
-                                   (get-buffer-window "*Completions*" 0))))
+                                   (get-buffer-window "*Completions*" 0)))
+                         (setq completions
+                               (and (get-buffer "*Completions*")
+                                    (with-current-buffer "*Completions*"
+                                      (buffer-string)))))
                      (ert-simulate-keys (listify-key-sequence "b\t\r")
                        (completing-read "Pick: " '("alpha" "beta"))))))
               (should (equal result "beta"))
               (should-not same)
+              (should (string-match-p "alpha" completions))
+              (should (string-match-p "beta" completions))
               (should-not (equal (buffer-name
                                   (window-buffer
                                    (car (ecb-canonical-edit-windows-list))))

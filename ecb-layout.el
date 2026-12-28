@@ -2519,17 +2519,18 @@ If called for other frames it works like the original version."
                           (nth 2 ecb-layout-advice-args))
   ;; Completion help runs with the minibuffer selected.
   ;; `display-buffer-at-bottom' then puts `*Completions*' in that
-  ;; window, so the candidate is never inserted. Show the buffer in
-  ;; the edit window instead. Issue #10.
+  ;; window, so the candidate is never inserted. Select an edit
+  ;; window and let the original `display-buffer' run, so the
+  ;; minibuffer stays active and the action's `body-function' still
+  ;; fills `*Completions*'. Calling `display-buffer-same-window'
+  ;; skips that function and leaves the window empty. Issue #10.
   (when (and ecb-minor-mode
              (eq (selected-frame) ecb-frame)
              (eq (selected-window) (minibuffer-window))
              (window-live-p (car (ecb-canonical-edit-windows-list))))
-    (let ((buffer (get-buffer (nth 0 ecb-layout-advice-args))))
-      (when buffer
-        (setq ad-return-value
-              (with-selected-window (car (ecb-canonical-edit-windows-list))
-                (display-buffer-same-window buffer nil))))))
+    (setq ad-return-value
+          (with-selected-window (car (ecb-canonical-edit-windows-list))
+            (apply ecb-layout-advice-orig ecb-layout-advice-args))))
   (unless ad-return-value
   (if (and ecb-minor-mode
            (or (and (nth 2 ecb-layout-advice-args)
