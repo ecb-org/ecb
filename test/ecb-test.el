@@ -350,7 +350,13 @@ notice first. The runtime `ecb-version' stays 2.52 until the release tag."
   (with-temp-buffer
     (insert-file-contents (expand-file-name "COPYING" ecb-test-root-dir) nil 0 200)
     (goto-char (point-min))
-    (should (looking-at-p "[[:space:]]*GNU GENERAL PUBLIC LICENSE"))))
+    (should (looking-at-p "[[:space:]]*GNU GENERAL PUBLIC LICENSE")))
+  ;; package.el reads the summary only when the first line uses `---'.
+  (dolist (file '("ecb-semantic-wrapper.el" "ecb-semantic.el"))
+    (with-temp-buffer
+      (insert-file-contents (expand-file-name file ecb-test-root-dir))
+      (emacs-lisp-mode)
+      (should (lm-summary)))))
 
 (ert-deftest ecb-activation-resets-selected-source-between-sessions ()
   "State selected in one session must not leak into the next activation."

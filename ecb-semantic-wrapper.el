@@ -1,4 +1,4 @@
-;;; ecb-semantic-wrapper.el -- define wrappers for all semantic funcs/vars -*- lexical-binding: t -*-
+;;; ecb-semantic-wrapper.el --- define wrappers for all semantic funcs/vars -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2005 Jesper Nordenberg,
 ;;                           Klaus Berndl,

@@ -1,4 +1,4 @@
-;;; ecb-semantic.el -- define tag-utilities based on semantic -*- lexical-binding: t -*-
+;;; ecb-semantic.el --- define tag-utilities based on semantic -*- lexical-binding: t -*-
 
 ;; Copyright (C) 2000 - 2009 Klaus Berndl,
 ;;                           Free Software Foundation, Inc.
