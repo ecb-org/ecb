@@ -413,6 +413,15 @@ alone. A color keeps the color and does not also inherit."
     (should (eq (get-text-property 0 'face txt) 'bold)))
   (should (null (ecb-speedbar-decorate-tag '(42 . 10) 'bold))))
 
+(ert-deftest ecb-speedbar-generic-list-types-use-the-ecb-prefix ()
+  "The non-semantic tree matches Speedbar's list shapes under `ecb-' names."
+  (require 'cl-lib)
+  (should (cl-typep '("flat" . 10) 'ecb-speedbar-generic-list-tag))
+  (should (cl-typep '("group" ("g-a" . 20)) 'ecb-speedbar-generic-list-group))
+  (should (cl-typep '("posgroup" 40 ("p-a" . 50))
+                    'ecb-speedbar-generic-list-positioned-group))
+  (should-not (cl-typep '("flat" . 10) 'ecb-speedbar-generic-list-group)))
+
 (ert-deftest ecb-create-non-semantic-tree-builds-nodes ()
   (let ((root (ecb-tree-node-new-root)))
     (ecb-create-non-semantic-tree
