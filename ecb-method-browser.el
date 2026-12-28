@@ -4086,6 +4086,12 @@ Returns point."
                        (ecb-semantic-tag-end tag))
                   t)
   (beginning-of-line-text)
+  ;; The line can start before the tag.  A Python `async def' starts
+  ;; at `def', and a parameter tag starts at the parameter.  The
+  ;; caller ignores a point outside the tag, so keep the tag start.
+  (unless (and (>= (point) (ecb-semantic-tag-start tag))
+               (<= (point) (ecb-semantic-tag-end tag)))
+    (goto-char (ecb-semantic-tag-start tag)))
   (point))
 
 
