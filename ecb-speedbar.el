@@ -83,12 +83,13 @@
   (require 'cl-lib))
 
 ;; Speedbar's list shapes have predicates but no `cl-deftype'. The
-;; non-semantic tree's `cl-typecase' uses the predicate names.
-(cl-deftype speedbar-generic-list-tag ()
+;; non-semantic tree's `cl-typecase' uses these types, which start
+;; with `ecb-' and match Speedbar's predicates.
+(cl-deftype ecb-speedbar-generic-list-tag ()
   '(satisfies speedbar-generic-list-tag-p))
-(cl-deftype speedbar-generic-list-group ()
+(cl-deftype ecb-speedbar-generic-list-group ()
   '(satisfies speedbar-generic-list-group-p))
-(cl-deftype speedbar-generic-list-positioned-group ()
+(cl-deftype ecb-speedbar-generic-list-positioned-group ()
   '(satisfies speedbar-generic-list-positioned-group-p))
 
 
@@ -476,7 +477,7 @@ Return NODE."
     (dolist (tag tag-list)
       (cl-typecase tag
         (null nil) ;; this would be a separator
-        (speedbar-generic-list-tag
+        (ecb-speedbar-generic-list-tag
          ;; the semantic tag for this tag
          (setq new-tag (ecb--semantic-tag (car tag)
                                           (intern (car tag))))
@@ -489,7 +490,7 @@ Return NODE."
                           new-tag
                           t
                           node)))
-        (speedbar-generic-list-positioned-group
+        (ecb-speedbar-generic-list-positioned-group
          ;; the semantic tag for this tag
          (setq new-tag (ecb--semantic-tag (car tag)
                                           (intern (car tag))))
@@ -508,7 +509,7 @@ Return NODE."
            (setf (ecb-tree-node->expanded new-node)
                  (member major-mode
                          ecb-non-semantic-methods-initial-expand))))
-        (speedbar-generic-list-group
+        (ecb-speedbar-generic-list-group
          (ecb-create-non-semantic-tree
           (setq new-node
                 (ecb-tree-node-new (ecb-speedbar-decorate-tag tag ecb-method-non-semantic-face)
