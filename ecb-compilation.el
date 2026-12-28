@@ -49,7 +49,7 @@
 
 
 (require 'ecb-util)
-;; `defecb-autocontrol/sync-function' is defined here. A fresh native-compile
+;; `ecb-define-autocontrol-sync-function' is defined here. A fresh native-compile
 ;; process does not see that macro unless this file loads it, and then the
 ;; function name is compiled as a variable reference.
 (require 'ecb-common-browser)
@@ -262,7 +262,7 @@ either
   (setq ecb-compilation-buffer-list-cache nil)
   (ecb-compilation-buffer-list-changed-p))
 
-(defecb-autocontrol/sync-function ecb-compilation-buffer-list-changed-p nil nil nil
+(ecb-define-autocontrol-sync-function ecb-compilation-buffer-list-changed-p nil nil nil
   "Check if current active buffer list has changed - i.e. if a new buffer has
 been created or a buffer has been deleted. If yes then
 `ecb-compilation-update-menu-p' is set to not nil and the cache is updated."

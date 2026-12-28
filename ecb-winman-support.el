@@ -140,7 +140,7 @@ configurations with deactivated ECB!"
 
 ;; support for the library escreen.el ----------------------------------------
 
-(defecb-advice-set ecb-winman-escreen-adviced-functions
+(ecb-define-advice-set ecb-winman-escreen-adviced-functions
   "These functions of escreen are adviced if escreen is active during ECB is
 active. This advice is a permanent advice set!"
   t)
@@ -200,7 +200,7 @@ uses dedicated windows. So we deactivate ECB before running this function."
 
 ;; support for the library winring.el ---------------------------------------
 
-(defecb-advice-set ecb-winman-winring-adviced-functions
+(ecb-define-advice-set ecb-winman-winring-adviced-functions
   "These functions of winring are adviced if winring is active during ECB is
 active.  This advice is a permanent advice set!"
   t)
@@ -303,7 +303,7 @@ window-configuration gets always the name `ecb-winman-winring-name'."
 
 ;; not supported window-managing functions------------------------------------
 
-(defecb-advice-set ecb-winman-not-supported-function-advices
+(ecb-define-advice-set ecb-winman-not-supported-function-advices
   "These function will be adviced so an error is reported when executed in the
 ecb-frame. This advice is a permanent advice set!"
   t)

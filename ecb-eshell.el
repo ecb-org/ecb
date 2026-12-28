@@ -194,7 +194,7 @@ Background: `eshell' creates new eshell-buffers with `generate-new-buffer' if
 called with an prefix arg!")
 
 
-(defecb-advice-set ecb-eshell-adviced-functions
+(ecb-define-advice-set ecb-eshell-adviced-functions
   "These functions of eshell are adviced if ehsell is active during ECB is
 active.")
 
@@ -297,7 +297,7 @@ load or activate eshell - it just prepares ECB to work perfectly with eshell."
   (remove-hook 'eshell-pre-command-hook #'ecb-eshell-precommand-hook)
   (remove-hook 'window-size-change-functions #'ecb-eshell-window-size-change))
 
-(defecb-autocontrol/sync-function ecb-eshell-buffer-sync nil ecb-eshell-buffer-sync t
+(ecb-define-autocontrol-sync-function ecb-eshell-buffer-sync nil ecb-eshell-buffer-sync t
   "Synchronize the eshell with the directory of current source-buffer.
 This is only done if the eshell is currently visible in the compile-window of
 ECB and if either this function is called interactively or

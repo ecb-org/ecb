@@ -296,7 +296,7 @@ could slow down dramatically!"
 (defconst ecb-analyse-nodetype-function 7)
 (defconst ecb-analyse-nodetype-function-arg 8)
 
-(defecb-autocontrol/sync-function ecb-analyse-buffer-sync
+(ecb-define-autocontrol-sync-function ecb-analyse-buffer-sync
     ecb-analyse-buffer-name ecb-analyse-buffer-sync t
   "Synchronize the analyse buffer with the current buffer and point.
 This means in fact display the current analysis for current point."
@@ -488,7 +488,7 @@ used as window."
           (if movepoint
               (goto-char movepoint)))))))
 
-(defecb-tree-buffer-callback ecb-analyse-node-clicked ecb-analyse-buffer-name select nil
+(ecb-define-tree-buffer-callback ecb-analyse-node-clicked ecb-analyse-buffer-name select nil
   "Handles clicking onto any of the nodes in the analyse-buffer of ECB."
   (if shift-mode
       (ecb-mouse-over-analyse-node node nil nil 'force))
@@ -515,7 +515,7 @@ used as window."
         (when meta-mode
           (ecb-run-with-idle-timer 0.001 nil 'ecb-hide-ecb-windows)))))))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-analyse-buffer ecb-analyse-buffer-name t
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-analyse-buffer ecb-analyse-buffer-name t
   "Display the analyse buffer in current window and make window dedicated."
   (ecb-activate-ecb-autocontrol-function ecb-analyse-buffer-sync-delay
                                          'ecb-analyse-buffer-sync)
@@ -668,7 +668,7 @@ analyse-buffer."
             ,ecb-analyse-nodetype-function-arg)))
 
 
-(defecb-tree-buffer-creator ecb-create-analyse-tree-buffer ecb-analyse-buffer-name
+(ecb-define-tree-buffer-creator ecb-create-analyse-tree-buffer ecb-analyse-buffer-name
   "Create the tree-buffer for analyse-display."
   (ecb-tree-buffer-create
    ecb-analyse-buffer-name

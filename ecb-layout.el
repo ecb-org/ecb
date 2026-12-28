@@ -1289,7 +1289,7 @@ command. If not nil it contains the buffer-name of this special ecb-buffer.")
   "Return a list of all visible ECB-windows.
 
 Such a window must be dedicated to its ecb-buffer and defined for
-the related buffer with `defecb-window-dedicator-to-ecb-buffer'. The list
+the related buffer with `ecb-define-window-dedicator-to-ecb-buffer'. The list
 starts from the left-most top-most window in the order
 `other-window' would walk through these windows.
 WINLIST is an argument."
@@ -1346,7 +1346,7 @@ WINLIST is an argument."
 
 (defvar ecb-last-major-mode nil)
 
-(defecb-autocontrol/sync-function ecb-handle-major-mode-visibilty nil nil nil
+(ecb-define-autocontrol-sync-function ecb-handle-major-mode-visibilty nil nil nil
   "Added to `post-command-hook' after loading the ecb-library. Handles the
 value `ecb-major-modes-show-or-hide'. Because this hook of `post-command-hook'
 does nothing if the major-mode has not changed there should be no
@@ -1456,7 +1456,7 @@ The list is extended with nil when INDEX is past the end."
     (setcar (nthcdr index copy) value)
     copy))
 
-(defecb-advice-set ecb-layout-basic-adviced-functions
+(ecb-define-advice-set ecb-layout-basic-adviced-functions
   "All functions  needed to be adviced for the layout-engine of ECB.")
 
 (defun ecb-advice-delete-frame (ecb-layout-advice-orig &rest ecb-layout-advice-args)
@@ -1841,7 +1841,7 @@ of exactly the functions in `ecb-layout-basic-adviced-functions'!"
   `(ecb-with-original-adviced-function-set 'ecb-layout-basic-adviced-functions
      ,@body))
 
-(defecb-advice-set ecb-permanent-adviced-layout-functions
+(ecb-define-advice-set ecb-permanent-adviced-layout-functions
   "Permanent adviced layout functions.
 This means these function will remain adviced after deactivating ecb!"
   t)
@@ -2034,7 +2034,7 @@ current buffer is displayed in the currently selected window."
 
 (defun ecb-point-in-dedicated-special-buffer ()
   "Return not nil if point is in any of the special dedicated buffers which
-are registrated via the macro `defecb-window-dedicator-to-ecb-buffer' \(see
+are registrated via the macro `ecb-define-window-dedicator-to-ecb-buffer' \(see
 `ecb-dedicated-special-buffers') and if the current buffer is displayed in the
 currently selected window."
   (when (equal (selected-frame) ecb-frame)
@@ -2283,7 +2283,7 @@ WINDOW-LIST is an argument."
 ;; function which calls `window-list' because this would slow-down the
 ;; performance of all Emacs-versions unless GNU Emacs >= 21 because they have no
 ;; builtin `window-list'-function.
-(defecb-autocontrol/sync-function ecb-layout-pre-command-hook nil nil nil
+(ecb-define-autocontrol-sync-function ecb-layout-pre-command-hook nil nil nil
   "During activated ECB this function is added to `pre-command-hook' to set
 always `ecb-last-edit-window-with-point', `ecb-last-source-buffer',
 `ecb-compile-window-was-selected-before-command' and
@@ -2313,7 +2313,7 @@ can use these variables."
 
 (defvar ecb-layout-prevent-handle-compile-window-selection nil)
 (defvar ecb-last-edit-area-creators nil)
-(defecb-autocontrol/sync-function ecb-layout-post-command-hook nil nil nil
+(ecb-define-autocontrol-sync-function ecb-layout-post-command-hook nil nil nil
   "During activated ECB this function is added to `post-command-hook' to do
 some special tasks:
 - handling of `ecb-compile-window-temporally-enlarge'
@@ -3549,7 +3549,7 @@ DONT-SWITCH-WINDOW is an argument."
   "Return a list of all registered ecb-buffers.
 
 This are all buffers which are registrated via the macro
-`defecb-window-dedicator-to-ecb-buffer' \(these are mainly the
+`ecb-define-window-dedicator-to-ecb-buffer' \(these are mainly the
 standard tree-buffers of ECB plus the integrated speedbar-buffer
 and the symboldef-buffer, but in general it can be more if there
 are additional buffers registrated, e.g. by other applications).
@@ -3967,14 +3967,14 @@ during evaluating BODY the current window is always dedicated at the end!"
          ,@body)
      (set-window-dedicated-p (selected-window) t)))
 
-(defmacro defecb-window-dedicator-to-ecb-buffer
+(defmacro ecb-define-window-dedicator-to-ecb-buffer
   (dedicator buffer-name-symbol ecb-tree-buffer-p docstring &rest body)
   "Dedicates an ecb-window for the buffer hold in BUFFER-NAME-SYMBOL.
 This defines a function DEDICATOR which makes the selected window
 dedicated to that buffer-name hold in BUFFER-NAME-SYMBOL. Do not
 quote DEDICATOR and BUFFER-NAME-SYMBOL. TREE-BUFFER-P has to be
 not nil if the ecb-window displays a tree-buffer created with
-`defecb-tree-buffer-creator' \(in this case BUFFER-NAME-SYMBOL
+`ecb-define-tree-buffer-creator' \(in this case BUFFER-NAME-SYMBOL
 muts be equal to the argument TREE-BUFFER-NAME-SYMBOL of that
 macro). DOCSTRING is the docstring for DEDICATOR. BODY is all the
 program-code of DEDICATOR which will be run encapsulated within a
@@ -3982,7 +3982,7 @@ call to `ecb-with-dedicated-window'.
 
 Example:
 
-\(defecb-window-dedicator-to-ecb-buffer ecb-set-history-buffer
+\(ecb-define-window-dedicator-to-ecb-buffer ecb-set-history-buffer
     ecb-history-buffer-name t
   \"Display the History-buffer in current window and make window
 dedicated to the history buffer.\"
@@ -4005,15 +4005,18 @@ switch-to-buffer) will run within the macro
        (ecb-with-dedicated-window
         ,@body))))
 
+(put 'ecb-define-window-dedicator-to-ecb-buffer 'lisp-indent-function 3)
+(define-obsolete-function-alias 'defecb-window-dedicator-to-ecb-buffer
+  'ecb-define-window-dedicator-to-ecb-buffer "2.53")
 (put 'defecb-window-dedicator-to-ecb-buffer 'lisp-indent-function 3)
 
-;; (insert (pp (macroexpand '(defecb-window-dedicator-to-ecb-buffer ccc
+;; (insert (pp (macroexpand '(ecb-define-window-dedicator-to-ecb-buffer ccc
 ;;                               klausi-sym (check) "doc" (do-something)))))
 
 (defvar ecb-default-buffer-name " *ECB-default-buffer*"
   "Buffer name of a default ecb buffer.")
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-default-ecb-buffer ecb-default-buffer-name nil
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-default-ecb-buffer ecb-default-buffer-name nil
   "Set in the current window the default ecb-buffer which is useless but is
 used if a layout calls within its creation body a non bound
 ecb-buffer-setting-function."
@@ -4193,7 +4196,7 @@ Things CREATE-CODE has to do:
    Each layout can only contain one of each ecb-tree-buffer-type!
 
    In addition to these functions there is a general macro:
-   + `defecb-window-dedicator-to-ecb-buffer':
+   + `ecb-define-window-dedicator-to-ecb-buffer':
    This macro defines a so called \"window-dedicator\" which is a function
    registered at ECB and called by ECB to perform any arbitrary code in
    current window and makes the window autom. dedicated at the end. This can
@@ -4203,7 +4206,7 @@ Things CREATE-CODE has to do:
    To make a special ECB-window a dedicated window for an
    ecb-buffer either one of the seven functions above must be used
    or a new \"window-dedicator\"-function has to be defined with
-   `defecb-window-dedicator-to-ecb-buffer' and must be used within the
+   `ecb-define-window-dedicator-to-ecb-buffer' and must be used within the
    layout-definition.
 
 3. Every\(!) special ECB-window must be dedicated as described in 2.
@@ -4589,7 +4592,7 @@ ARG is an argument."
     (message "ECB redrawing layout...done")))
 
 
-(defecb-autocontrol/sync-function ecb-repair-only-ecb-window-layout nil nil nil
+(ecb-define-autocontrol-sync-function ecb-repair-only-ecb-window-layout nil nil nil
   "Repair the ecb-window layout if it has been destroyed."
   ;; In the following situation repairing the layout with preserving all
   ;; states of all edit-windows and the compile-window (incl. all sizes) makes

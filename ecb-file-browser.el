@@ -1703,7 +1703,7 @@ ECB-history-window is not visible in current layout."
   (interactive)
   (ecb-maximize-ecb-buffer ecb-history-buffer-name t))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-directories-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-directories-buffer
     ecb-directories-buffer-name t
   "Display the Directories-buffer in current window and make window dedicated."
   (let ((set-directories-buffer
@@ -1725,7 +1725,7 @@ ECB-history-window is not visible in current layout."
           (ignore-errors (ecb-speedbar-deactivate)))
       (switch-to-buffer ecb-directories-buffer-name))))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-sources-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-sources-buffer
     ecb-sources-buffer-name t
   "Display the Sources-buffer in current window and make window dedicated."
   (let ((set-sources-buffer
@@ -1747,11 +1747,11 @@ ECB-history-window is not visible in current layout."
           (ignore-errors (ecb-speedbar-deactivate)))
       (switch-to-buffer ecb-sources-buffer-name))))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-history-buffer ecb-history-buffer-name t
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-history-buffer ecb-history-buffer-name t
   "Display the History-buffer in current window and make window dedicated."
   (switch-to-buffer ecb-history-buffer-name))
 
-(defecb-autocontrol/sync-function ecb-basic-buffer-sync nil ecb-basic-buffer-sync nil
+(ecb-define-autocontrol-sync-function ecb-basic-buffer-sync nil ecb-basic-buffer-sync nil
   "Synchronizing the basic tree-buffers of ECB.
 
 The basic ecb-buffers are the tree-buffers for drirectories, sources, history
@@ -2859,7 +2859,7 @@ indirect-buffer."
                     nil
                   (ecb-tree-node->expanded node)))))))
 
-(defecb-tree-buffer-callback ecb-directory-expand ecb-directories-buffer-name expand nil
+(ecb-define-tree-buffer-callback ecb-directory-expand ecb-directories-buffer-name expand nil
   "Expand the clickes directory and add all subnodes if any.
 Subnodes can be directories or sources."
   ;; Expanding a directory only needs NODE. The click arguments and
@@ -3021,7 +3021,7 @@ component after that :-separator. Supports tramp and ange-ftp."
         empty-p))))
 
 
-(defecb-stealthy ecb-stealthy-empty-dir-check
+(ecb-define-stealthy ecb-stealthy-empty-dir-check
   "Check for each current visible nodes in the directories buffer if the
 underlying directory is empty or not and update the node if the current node
 state and display is different from the empty-state of the associated
@@ -3073,7 +3073,8 @@ directory. This function is only for use by `ecb-stealthy-updates'!"
   "Check for all sourcefile-nodes either in the directories- or the
 sources-buffer if the associated file is writable or not. This function does
 the real job and is is only for use by a stealthy function defined with
-`defecb-stealthy'! STATE is the initial state-value the stealthy-function has
+`ecb-define-stealthy'! STATE is the initial state-value the
+stealthy-function has
 when called. Return the new state-value."
   (if (or (not ecb-sources-perform-read-only-check)
           (not (or (string= (buffer-name (current-buffer))
@@ -3125,7 +3126,7 @@ when called. Return the new state-value."
           (setq state 'done)))
     state))
 
-(defecb-stealthy ecb-stealthy-ro-check-in-directories-buf
+(ecb-define-stealthy ecb-stealthy-ro-check-in-directories-buf
   "Check for all sourcefile-nodes in the directories-buffer if the associated
 file is writable or not."
   (if (ecb-show-sources-in-directories-buffer-p)
@@ -3138,7 +3139,7 @@ file is writable or not."
 
 
 ;; Test, if our new interrupt mechanism works...
-;; (defecb-stealthy ecb-stealthy-klaus-test
+;; (ecb-define-stealthy ecb-stealthy-klaus-test
 ;;   "test"
 ;;   (setq state
 ;;         (if (equal (ecb-exit-on-input 'testing
@@ -3153,7 +3154,7 @@ file is writable or not."
 ;;           'Klaus)))
 
 
-(defecb-stealthy ecb-stealthy-ro-check-in-sources-buf
+(ecb-define-stealthy ecb-stealthy-ro-check-in-sources-buf
   "Check for all sourcefile-nodes in the sources-buffer if the associated file
 is writable or not."
   (when (equal 'window-not-visible
@@ -3164,7 +3165,7 @@ is writable or not."
 
 ;; version control support
 
-(defecb-advice-set ecb-vc-advices
+(ecb-define-advice-set ecb-vc-advices
   "All advices needed for the builtin VC-support of ECB.")
 
 ;; We use a cache which stores for
@@ -3556,7 +3557,7 @@ all the preceding stuff added by one of these functions."
 (defun ecb-stealthy-vc-check--dir/history (state)
   "Check for all sourcefile-nodes either in the directories- or the
 history-buffer the VC-state. This function does the real job and is is only
-for use by a stealthy function defined with `defecb-stealthy'! STATE is the
+for use by a stealthy function defined with `ecb-define-stealthy'! STATE is the
 initial state-value the stealthy-function has when called. Return the new
 state-value."
   (if (or (not ecb-vc-needed-vc-package-available-p)
@@ -3617,7 +3618,7 @@ state-value."
 (defun ecb-stealthy-vc-check--sources (state)
   "Check for all sourcefile-nodes in sources-buffer the VC-state. This
 function does the real job and is is only for use by a stealthy function
-defined with `defecb-stealthy'! STATE is the initial state-value the
+defined with `ecb-define-stealthy'! STATE is the initial state-value the
 stealthy-function has when called. Return the new state-value."
   (if (or (not ecb-vc-needed-vc-package-available-p)
           (not (ecb-vc-directory-should-be-checked-p ecb-path-selected-directory)))
@@ -3688,7 +3689,7 @@ stealthy-function has when called. Return the new state-value."
               (setq state 'done)))
         state))))
 
-(defecb-stealthy ecb-stealthy-vc-check-in-history-buf
+(ecb-define-stealthy ecb-stealthy-vc-check-in-history-buf
   "Check for all entries in the history-buffer their VC-state and
 display an appropriate icon in front of the item."
   (when (equal 'window-not-visible
@@ -3698,7 +3699,7 @@ display an appropriate icon in front of the item."
     (setq state 'done)))
 
 
-(defecb-stealthy ecb-stealthy-vc-check-in-sources-buf
+(ecb-define-stealthy ecb-stealthy-vc-check-in-sources-buf
   "Check for all sourcefile-nodes in the sources-buffer their VC-state and
 display an appropriate icon in front of the file."
   (when (equal 'window-not-visible
@@ -3707,7 +3708,7 @@ display an appropriate icon in front of the file."
                        (ecb-stealthy-vc-check--sources state))))
     (setq state 'done)))
 
-(defecb-stealthy ecb-stealthy-vc-check-in-directories-buf
+(ecb-define-stealthy ecb-stealthy-vc-check-in-directories-buf
   "Check for all sourcefile-nodes in the directories-buffer their VC-state and
 display an appropriate icon in front of the file."
   (if (ecb-show-sources-in-directories-buffer-p)
@@ -3966,7 +3967,7 @@ DIR is an argument."
                 (funcall ecb-directories-update-speedbar dir)))
        (ecb-speedbar-update-contents)))
 
-(defecb-tree-buffer-callback ecb-directory-or-source-clicked ecb-directories-buffer-name select nil
+(ecb-define-tree-buffer-callback ecb-directory-or-source-clicked ecb-directories-buffer-name select nil
   "Does all necessary when a user clicks onto a node in the directories-buffer.
 Directory- and sources nodes are handled appropriately."
   (if (= 3 (ecb-tree-node->type node))
@@ -4054,13 +4055,13 @@ Directory- and sources nodes are handled appropriately."
 			   shift-mode)
   )
 
-(defecb-tree-buffer-callback ecb-source-clicked ecb-sources-buffer-name select nil
+(ecb-define-tree-buffer-callback ecb-source-clicked ecb-sources-buffer-name select nil
   "Does all necessary when a user clicks onto a node in the sources-buffer."
   (if shift-mode
       (ecb-mouse-over-source-node node nil nil 'force))
   (ecb-source-item-clicked node ecb-button edit-window-nr shift-mode meta-mode))
 
-(defecb-tree-buffer-callback ecb-history-clicked ecb-history-buffer-name select nil
+(ecb-define-tree-buffer-callback ecb-history-clicked ecb-history-buffer-name select nil
   "Does all necessary when a user clicks onto a node in the history-buffer."
   (if shift-mode
       (ecb-mouse-over-history-node node nil nil 'force))
@@ -4741,7 +4742,7 @@ NODE is an argument."
 
 ;; create the tree-buffers
 
-(defecb-tree-buffer-creator ecb-create-directories-tree-buffer
+(ecb-define-tree-buffer-creator ecb-create-directories-tree-buffer
     ecb-directories-buffer-name
   "Create the tree-buffer for directories"
   (ecb-tree-buffer-create
@@ -4804,7 +4805,7 @@ NODE is an argument."
    :after-update-hook 'ecb-stealth-tasks-after-directories-update
    ))
 
-(defecb-tree-buffer-creator ecb-create-sources-tree-buffer ecb-sources-buffer-name
+(ecb-define-tree-buffer-creator ecb-create-sources-tree-buffer ecb-sources-buffer-name
   "Create the tree-buffer for sources"
   (ecb-tree-buffer-create
    ecb-sources-buffer-name
@@ -4864,7 +4865,7 @@ NODE is an argument."
                        ecb-sources-buffer-after-create-hook)
    :after-update-hook 'ecb-stealth-tasks-after-sources-update))
 
-(defecb-tree-buffer-creator ecb-create-history-tree-buffer ecb-history-buffer-name
+(ecb-define-tree-buffer-creator ecb-create-history-tree-buffer ecb-history-buffer-name
   "Create the tree-buffer for history"
   (ecb-tree-buffer-create
    ecb-history-buffer-name

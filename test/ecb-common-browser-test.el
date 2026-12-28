@@ -37,17 +37,17 @@
   (ecb-test-record 'orig-3 x)
   x)
 
-(defecb-advice-set ecb-cb-test-set
+(ecb-define-advice-set ecb-cb-test-set
   "Advice-set used by ecb-common-browser-test.")
 
-(defecb-advice-set ecb-cb-test-permanent-set
+(ecb-define-advice-set ecb-cb-test-permanent-set
   "Permanent advice-set used by ecb-common-browser-test."
   t)
 
 (defvar ecb-cb-test-permanent-pred-result nil)
 (defun ecb-cb-test-permanent-pred (_set) ecb-cb-test-permanent-pred-result)
 
-(defecb-advice-set ecb-cb-test-pred-set
+(ecb-define-advice-set ecb-cb-test-pred-set
   "Advice-set whose permanence is decided by a predicate."
   'ecb-cb-test-permanent-pred)
 
@@ -163,7 +163,7 @@ Regression test: the class check used to run after the entry was pushed."
 
 (ert-deftest ecb-autocontrol-sync-register-survives-byte-compile ()
   "Byte-compiling a sync function does not register it in this Emacs.
-`defecb-autocontrol/sync-function' used to register inside
+`ecb-define-autocontrol-sync-function' used to register inside
 `eval-and-compile'. Compiling `ecb-examples.el' during a MELPA install
 then left `ecb-examples-bufferinfo-buffer-name' unbound while the sync
 function was already on the register, and layout setup signaled
@@ -175,7 +175,7 @@ void-variable."
         (progn
           (with-temp-file file
             (insert "(require 'ecb-common-browser)\n"
-                    "(defecb-autocontrol/sync-function ecb-cb-compile-sync "
+                    "(ecb-define-autocontrol-sync-function ecb-cb-compile-sync "
                     "ecb-cb-compile-buffer-name nil nil \"doc\" nil)\n"))
           (should (byte-compile-file file))
           (should-not (assoc 'ecb-cb-compile-sync
@@ -537,6 +537,53 @@ object `ecb-compile-window', which `get-buffer-window' used to reject."
           (should (eq (ecb-window-select w) w))
           (should (eq (selected-window) w)))
       (delete-other-windows))))
+
+(ert-deftest ecb-defining-macros-use-the-ecb-prefix ()
+  "The defining macros start with `ecb-', and the old names stay as aliases."
+  (dolist (pair '((ecb-define-multicache . defecb-multicache)
+                  (ecb-define-advice-set . defecb-advice-set)
+                  (ecb-define-tree-buffer-creator . defecb-tree-buffer-creator)
+                  (ecb-define-tree-buffer-callback . defecb-tree-buffer-callback)
+                  (ecb-define-autocontrol-sync-function
+                   . defecb-autocontrol/sync-function)
+                  (ecb-define-stealthy . defecb-stealthy)
+                  (ecb-define-window-dedicator-to-ecb-buffer
+                   . defecb-window-dedicator-to-ecb-buffer)))
+    (should (macrop (car pair)))
+    (should (macrop (cdr pair)))
+    (should (eq (indirect-function (cdr pair))
+                (indirect-function (car pair))))
+    (should (get (cdr pair) 'byte-obsolete-info))))
+
+(ert-deftest ecb-old-defining-macro-names-still-expand ()
+  "Code that still uses the `defecb-' names can define the same objects."
+  (unwind-protect
+      (progn
+        (eval '(defecb-multicache ecb-cb-test-alias-cache 10 'equal '(one)
+                 "Cache defined through the old macro name.")
+              t)
+        (should (get 'ecb-cb-test-alias-cache 'ecb-multicache-p))
+        (eval '(defecb-advice-set ecb-cb-test-alias-set
+                 "Advice-set defined through the old macro name.")
+              t)
+        (should (assq 'ecb-cb-test-alias-set ecb-adviced-function-sets))
+        (eval '(defecb-stealthy ecb-cb-test-alias-stealthy
+                 "Stealthy function defined through the old macro name."
+                 (setq state 'done))
+              t)
+        (should (ecb-stealthy-function-p 'ecb-cb-test-alias-stealthy)))
+    (when (boundp 'ecb-cb-test-alias-cache)
+      (makunbound 'ecb-cb-test-alias-cache))
+    (setq ecb-adviced-function-sets
+          (assq-delete-all 'ecb-cb-test-alias-set ecb-adviced-function-sets))
+    (when (boundp 'ecb-cb-test-alias-set)
+      (makunbound 'ecb-cb-test-alias-set))
+    (setq ecb-stealthy-function-list
+          (delq 'ecb-cb-test-alias-stealthy ecb-stealthy-function-list)
+          ecb-stealthy-function-state-alist
+          (assq-delete-all 'ecb-cb-test-alias-stealthy
+                           ecb-stealthy-function-state-alist))
+    (fmakunbound 'ecb-cb-test-alias-stealthy)))
 
 (ert-deftest ecb-stealthy-function-state-bookkeeping ()
   (let ((ecb-stealthy-function-list nil)

@@ -21,7 +21,7 @@
 
 (require 'ecb-test-helpers)
 
-(defecb-advice-set ecb-advice-port-test-set
+(ecb-define-advice-set ecb-advice-port-test-set
   "An advice-set only for testing the advice-mechanism of ECB")
 
 (defun ecb-advice-port-defun-1 ()

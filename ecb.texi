@@ -4684,7 +4684,7 @@ name of the user-defined type you have specified during
 layout-creation.
 
 This function @code{ecb-set-X-buffer} must be defined with the macro
-@code{defecb-window-dedicator-to-ecb-buffer} and has to switch to the buffer you
+@code{ecb-define-window-dedicator-to-ecb-buffer} and has to switch to the buffer you
 want to display in this window. This macro automatically ensures that
 this window is dedicated to that buffer.
 
@@ -4693,7 +4693,7 @@ then you have to define and load a function
 @code{ecb-set-example-buffer} which could be defined like follows:
 
 @example
-(defecb-window-dedicator-to-ecb-buffer ecb-set-example-buffer " *ECB example-buf*"
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-example-buffer " *ECB example-buf*"
   (switch-to-buffer (get-buffer-create " *ECB example-buf*")))
 @end example
 
@@ -12561,7 +12561,7 @@ tree-buffer beginning from creation and ending with the display.
 @item Create the tree-buffer
 Creating a new tree-buffer has to be done with
 @code{ecb-tree-buffer-create} for non ECB-tree-buffers and with the macro
-@code{defecb-tree-buffer-creator} when the tree-buffer should be used
+@code{ecb-define-tree-buffer-creator} when the tree-buffer should be used
 as an ECB-tree-buffer, so it is an ECB-window. See @ref{A new
 tree-buffer} for all details.
 
@@ -12601,10 +12601,10 @@ edit-buffer.
 
 The creator-function for a new tree-buffer depends on the fact if the
 new tree-buffer should be used as an ECB-window or not. For a new
-ECB-window the macro @code{defecb-tree-buffer-creator} has to be
+ECB-window the macro @code{ecb-define-tree-buffer-creator} has to be
 used, otherwise the function @code{ecb-tree-buffer-create}. In the end
 both methods use @code{ecb-tree-buffer-create} because the BODY-argument
-of @code{defecb-tree-buffer-creator} must contain a call to this
+of @code{ecb-define-tree-buffer-creator} must contain a call to this
 function!.
 
 This section describes all arguments of @code{ecb-tree-buffer-create}.
@@ -13171,12 +13171,12 @@ after the tree-buffer has been updated via @code{ecb-tree-buffer-update}.
 
 Here is an example how to create a tree-buffer (if you want a
 tree-buffer not for ECB then just strip off the
-@code{defecb-tree-buffer-creator} and just call
+@code{ecb-define-tree-buffer-creator} and just call
 @code{ecb-tree-buffer-create}):
 
 @example
 @group
-(defecb-tree-buffer-creator ecb-create-analyse-tree-buffer
+(ecb-define-tree-buffer-creator ecb-create-analyse-tree-buffer
     ecb-analyse-buffer-name
   "Create the tree-buffer for analyse-display."
   (ecb-tree-buffer-create
@@ -13536,11 +13536,11 @@ the details how to use it.
 @item @code{ecb-tree-buffer-add-image-icon-maybe}
 @item @code{ecb-tree-buffer-find-image}
 @item @code{ecb-tree-buffer-create}@footnote{If the tree-buffer should be
-used by ECB then you must use @code{defecb-tree-buffer-creator} - see
+used by ECB then you must use @code{ecb-define-tree-buffer-creator} - see
 the documentation!}
 @item @code{ecb-tree-buffer-defpopup-command}
 @item @code{ecb-tree-buffer-destroy}@footnote{Not needed when
-@code{defecb-tree-buffer-creator} has been used for creation.}
+@code{ecb-define-tree-buffer-creator} has been used for creation.}
 @item @code{ecb-tree-buffer-empty-p}
 @item @code{ecb-tree-buffer-expand-node}
 @item @code{ecb-tree-buffer-get-node-at-point}
@@ -13656,7 +13656,7 @@ always enabled or disabled together.
 For this ECB contains these macros and one function:
 
 @itemize @minus
-@item @code{defecb-advice-set}
+@item @code{ecb-define-advice-set}
 @item @code{ecb-add-to-advice-set}
 @item @code{ecb-with-original-adviced-function-set}
 @item @code{ecb-with-ecb-advice} (for this one see below)
@@ -13668,7 +13668,7 @@ For a detailed explanation of each one read the documentation with
 An advice in ECB must not being defined by @code{defadvice} or
 @code{advice-add} on its own. Register a named function with
 @code{ecb-add-to-advice-set}, which in turn needs a previously defined
-advice-set defined by @code{defecb-advice-set}. The class is one of
+advice-set defined by @code{ecb-define-advice-set}. The class is one of
 @code{:before}, @code{:after}, or @code{:around}.
 
 So ECB has always full control of all advices. For example ECB
@@ -13824,7 +13824,7 @@ one of the following functions:
 Each layout can only contain one of each ecb-tree-buffer-type!
 
 In addition to these functions there is a general macro:
-@code{defecb-window-dedicator-to-ecb-buffer}: This macro defines a so called
+@code{ecb-define-window-dedicator-to-ecb-buffer}: This macro defines a so called
 ``window-dedicator'' which is a function registered at ECB and called by ECB
 to perform any arbitrary code in current window and makes the window autom.
 dedicated to the special ecb-buffer at the end. This can be used by third
@@ -13833,7 +13833,7 @@ special ecb-windows.
 
 To make a special ECB-window a dedicated window either one of the seven
 functions above must be used or a new ``window-dedicator''-function
-has to be defined with @code{defecb-window-dedicator-to-ecb-buffer} and must be used
+has to be defined with @code{ecb-define-window-dedicator-to-ecb-buffer} and must be used
 within the layout-definition.
 
 @item
@@ -14068,7 +14068,7 @@ first introduce some three options which are very typical for a special
 ECB-window which should be synchronized with current buffer in the edit-area.
 
 The :type of the first two options is essential and @strong{MUST NOT} be
-defined differently, because the macro @code{defecb-autocontrol/sync-function}
+defined differently, because the macro @code{ecb-define-autocontrol-sync-function}
 (s.b.) and the function @code{ecb-activate-ecb-autocontrol-function} (s.b.)
 expects exactly these option-types.
 
@@ -14136,7 +14136,7 @@ synchronization takes place and so in turn these hooks are evaluated.
 
 Now we define the synchronizing function. @strong{IMPORTANT}: The main
 synchronizing function must be defined with the macro
-@code{defecb-autocontrol/sync-function}! See the documentation of this
+@code{ecb-define-autocontrol-sync-function}! See the documentation of this
 function for all details.
 
 The following function synchronizes the bufferinfo buffer with the current
@@ -14148,36 +14148,36 @@ See the comments in the code for explanations.
 @group
 (defvar ecb-examples-bufferinfo-last-file-buffer nil)
 
-(defecb-autocontrol/sync-function ecb-examples-bufferinfo-buffer-sync
+(ecb-define-autocontrol-sync-function ecb-examples-bufferinfo-buffer-sync
     ecb-examples-bufferinfo-buffer-name ecb-examples-bufferinfo-buffer-sync t
   "Synchronizes the buffer-info buffer with current source if changed.
 Can be called interactively but normally this should not be necessary because
 it will be called autom. by the internal synchronizing mechanism of ECB."
 
-  ;; The macro `defecb-autocontrol/sync-function' does a lot for our
+  ;; The macro `ecb-define-autocontrol-sync-function' does a lot for our
   ;; conveniance:
 
   ;; 1) here we can be sure that the buffer with name
   ;; `ecb-examples-bufferinfo-buffer-name' is displayed in a window of
-  ;; `ecb-frame' because the macro `defecb-autocontrol/sync-function'
+  ;; `ecb-frame' because the macro `ecb-define-autocontrol-sync-function'
   ;; encapsulates automatically the following code within
   ;; `ecb-do-if-buffer-visible-in-ecb-frame' and this macro binds locally the
   ;; variables visible-buffer and visible-window: visible-window:=
   ;; (get-buffer-window ecb-examples-bufferinfo-buffer-name) visible-buffer:=
   ;; (get-buffer ecb-examples-bufferinfo-buffer-name)
 
-  ;; 2) The macro `defecb-autocontrol/sync-function' automatically takes care of
+  ;; 2) The macro `ecb-define-autocontrol-sync-function' automatically takes care of
   ;;    the setting of option `ecb-examples-bufferinfo-buffer-sync' and runs the
   ;;    following code only when the related conditions are true
 
   ;; 3) The generated function has one optional argument FORCE which can be used
   ;; in the code below.
 
-  ;; 4) The macro `defecb-autocontrol/sync-function' makes this synchronizing
+  ;; 4) The macro `ecb-define-autocontrol-sync-function' makes this synchronizing
   ;;    function interactive
 
   ;; For details please read the documentation of
-  ;; `defecb-autocontrol/sync-function'!
+  ;; `ecb-define-autocontrol-sync-function'!
 
   ;; synchronize only when point stays in one of the edit-window.
   (when (ecb-point-in-edit-window-number)
@@ -14233,7 +14233,7 @@ also if the ECB-analyse-window is not visible in current layout."
 
 @subsubsection Synchronizing the bufferinfo-buffer automatically
 
-By using the macro @code{defecb-autocontrol/sync-function} for defining our
+By using the macro @code{ecb-define-autocontrol-sync-function} for defining our
 synchronizing function we have already registered this function as a
 synchronizing function managed by ECB:
 
@@ -14254,7 +14254,7 @@ and registers the new special window/buffer at ECB.
 
 @lisp
 @group
-(defecb-window-dedicator-to-ecb-buffer ecb-examples-set-bufferinfo-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-examples-set-bufferinfo-buffer
     ecb-examples-bufferinfo-buffer-name nil
   "Set the buffer in the current window to the bufferinfo-buffer and make this
 window dedicated for this buffer. Makes the buffer read-only."
@@ -14278,7 +14278,7 @@ window dedicated for this buffer. Makes the buffer read-only."
 This is all what we need for the special bufferinfo buffer. We have
 demonstrated already three of the important functions/macros of the
 layout-engine API of ECB: @code{ecb-with-readonly-buffer},
-@code{defecb-autocontrol/sync-function} and @code{defecb-window-dedicator-to-ecb-buffer}
+@code{ecb-define-autocontrol-sync-function} and @code{ecb-define-window-dedicator-to-ecb-buffer}
 (@pxref{The layout-engine API}. Especially the second macro is a MUST for
 programming good synchronizing functions which do not waste CPU-power! We have
 also shown how to start/activate a synchronizing function by
@@ -14372,7 +14372,7 @@ registers it at ECB.
 
 @lisp
 @group
-(defecb-window-dedicator-to-ecb-buffer ecb-examples-set-action-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-examples-set-action-buffer
     ecb-examples-action-buffer-name nil
   "Set the buffer in the current window to the action-buffer
 and make this window dedicated for this buffer."
@@ -14589,15 +14589,15 @@ Here is the code for that top layout (all buffers are dummy-buffers):
 
 ;; The "window dedicator to buffer" functions:
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-usw-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-usw-buffer
    upper-special-window-buffer-name t
   (switch-to-buffer (get-buffer-create "Upper special window")))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-msw-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-msw-buffer
    middle-special-window-buffer-name nil
   (switch-to-buffer (get-buffer-create "Middle special window")))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-lsw-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-lsw-buffer
    lower-special-window-buffer-name t
   (switch-to-buffer (get-buffer-create "Lower special window")))
 
@@ -14669,7 +14669,7 @@ different buffer-names!}:
 
 ;; Note that the third argument muts be not nil if the ecb-window should
 ;; display an ecb-buffer of type tree-buffer!
-(defecb-window-dedicator-to-ecb-buffer ecb-set-left1-buffer buffer-name-left1 nil
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-left1-buffer buffer-name-left1 nil
   (switch-to-buffer (get-buffer-create "Left1")))
 @end group
 @end lisp
@@ -14722,7 +14722,7 @@ detailed description.
 Functions and macros for programming with layouts and special
 ecb-windows:
 @itemize @minus
-@item @code{defecb-window-dedicator-to-ecb-buffer}
+@item @code{ecb-define-window-dedicator-to-ecb-buffer}
 @item @code{ecb-available-layouts-member-p}
 @item @code{ecb-canonical-ecb-windows-list}
 @item @code{ecb-canonical-edit-windows-list}
@@ -14742,7 +14742,7 @@ ecb-windows:
 @item @code{ecb-split-ver}
 @item @code{ecb-where-is-point}
 @item @code{ecb-with-dedicated-window}@footnote{Normally not needed because
-@code{defecb-window-dedicator-to-ecb-buffer} does all necessary.}
+@code{ecb-define-window-dedicator-to-ecb-buffer} does all necessary.}
 @end itemize
 
 Utility functions/macros:

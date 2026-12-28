@@ -1,5 +1,7 @@
 ;;; ecb-util-test.el --- tests for ecb-util.el -*- lexical-binding: t -*-
 
+;; Copyright (C) 2026 Ryan Ware
+
 ;; Author: Ryan Ware <ware@opensourceware.me>
 ;; Assisted-by: Claude:claude-fable-5-1
 ;; Assisted-by: Grok:grok-4.7
@@ -221,8 +223,16 @@ function."
 ;;; Multicache
 ;;; ----------------------------------------------------------------------
 
-(defecb-multicache ecb-util-test-cache 10 'equal '(one two)
+(ecb-define-multicache ecb-util-test-cache 10 'equal '(one two)
   "Throw-away cache for tests.")
+
+(ert-deftest ecb-define-multicache-keeps-the-old-macro-name ()
+  "The multicache macro is `ecb-define-multicache'.
+`defecb-multicache' remains as an alias."
+  (should (macrop 'ecb-define-multicache))
+  (should (macrop 'defecb-multicache))
+  (should (eq (indirect-function 'defecb-multicache)
+              (indirect-function 'ecb-define-multicache))))
 
 (ert-deftest ecb-multicache-put-get-clear ()
   (ecb-multicache-clear 'ecb-util-test-cache)

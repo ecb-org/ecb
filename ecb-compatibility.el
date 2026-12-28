@@ -63,7 +63,7 @@
 ;; starts and autom. disabled when ECB shuts down. No advice is enabled just
 ;; by loading the ECB-library!
 
-(defecb-advice-set ecb-compatibility-advices
+(ecb-define-advice-set ecb-compatibility-advices
   "Contains all advices needed for package-compatibility.")
 
 ;; package bs.el ----------------------------------------------------------

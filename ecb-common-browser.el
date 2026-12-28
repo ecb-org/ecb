@@ -636,7 +636,7 @@ examples how to use this macro!"
 ;;; ----- advice stuff -------------------------------------
 
 (defvar ecb-adviced-function-sets nil
-  "A list of adviced-function sets defined with `defecb-advice-set'.
+  "A list of adviced-function sets defined with `ecb-define-advice-set'.
 Each element is a cons-cell where car is the advice-set-var and cdr is an
 indicator if the caller of `ecb-with-original-adviced-function-set' is the
 outmost caller.
@@ -646,7 +646,7 @@ DO NOT CHANGE THIS!")
 (defvar ecb-adviced-permanent-function-sets nil
   "A list of symbols, each of them an advice-set which should be permanent.
 Permanent means this advice set will not be disabled during deactivation of
-ECB. This variable is only set by `defecb-advice-set'.
+ECB. This variable is only set by `ecb-define-advice-set'.
 
 DO NOT CHANGE THIS!")
 
@@ -678,10 +678,11 @@ If ARGS is nil then only the message above is reported."
                      (if args
                          (apply 'format args))))))
 
-(defmacro defecb-advice-set (advice-set docstring &optional permanent)
+(defmacro ecb-define-advice-set (advice-set docstring &optional permanent)
   "Defines an advice-set for ECB.
 This defines a variable which will contain adviced functions defined by
-`defecb-advice-set'. This is a set of advices which can be enabled or disabled
+`ecb-define-advice-set'. This is a set of advices which can be enabled
+or disabled
 \"en block\" which must be done either by `ecb-enable-advices',
 `ecb-disable-advices' or `ecb-with-original-adviced-function-set'.
 
@@ -689,7 +690,7 @@ Before defining a new advice-set it's recommended to take a look at the value
 of `ecb-adviced-function-sets' if there is already a suitable advice-set.
 
 IMPORTANT: Each advice in ECB must be registered with `ecb-add-to-advice-set'
-and must belong to an advice-set previously defined by `defecb-advice-set'!
+and must belong to an advice-set previously defined by `ecb-define-advice-set'!
 
 All advice-sets of ECB will be automatically(!) disabled at load-time of the
 ecb-library and at deactivation-time of ECB. But: Enabling of a certain
@@ -707,7 +708,7 @@ not nil.
 
 Example:
 
-\(defecb-advice-set ecb-always-disabled-advices
+\(ecb-define-advice-set ecb-always-disabled-advices
   \"These advices are always disabled.\")
 ADVICE-SET is an argument.
 DOCSTRING is an argument."
@@ -718,13 +719,16 @@ DOCSTRING is an argument."
                         (cons (quote ,advice-set) ,permanent)))
      (defvar ,advice-set nil ,docstring)))
 
+(put 'ecb-define-advice-set 'lisp-indent-function 1)
+(define-obsolete-function-alias 'defecb-advice-set
+  'ecb-define-advice-set "2.53")
 (put 'defecb-advice-set 'lisp-indent-function 1)
 
 (defun ecb-add-to-advice-set (adviced-function advice-class advice-fun advice-set)
 "Stores an adviced function ADVICED-FUNCTION with ADVICE-CLASS to ADVICE-SET.
 ADVICED-FUNCTION must be an advicable object (e.g. a function, a subr
 etc...). ADVICE-CLASS must be one of :around, :after or :before. ADVICE-SET must
-be an advice-set previously defined by `defecb-advice-set'.
+be an advice-set previously defined by `ecb-define-advice-set'.
 
 ADVICED-FUNCTION, ADVICE-FUN and ADVICE-SET must be quoted.
 Do not quote ADVICE-CLASS."
@@ -775,24 +779,24 @@ IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
 
 (defun ecb-enable-advices (adviced-function-set-var)
   "Enable all advices of ADVICED-FUNCTION-SET-VAR, which must be defined by
-`defecb-advice-set'."
+`ecb-define-advice-set'."
   (if ecb-advices-debug-error
       (message "ECB %s: debug enabling the advice-set: %s"
                ecb-version adviced-function-set-var))
   (if (eq adviced-function-set-var 'ecb-always-disabled-advices)
       (error "The advice-set ecb-always-disabled-advices must not be enabled!"))
   (if (not (assq adviced-function-set-var ecb-adviced-function-sets))
-      (error "The adviced function set %s is not defined by defecb-advice-set!"
+      (error "The adviced function set %s is not defined by ecb-define-advice-set!"
              (symbol-name adviced-function-set-var)))
   (dolist (elem (symbol-value adviced-function-set-var))
     (ecb-enable-ecb-advice (car elem) (cdr elem) 1)))
 
 (defun ecb-disable-advices (adviced-function-set-var &optional force-permanent)
   "Disable all advices of ADVICED-FUNCTION-SET-VAR, which must be defined by
-`defecb-advice-set'
+`ecb-define-advice-set'
 
 This function tests if ADVICED-FUNCTION-SET-VAR has been defined as permanent
-by `defecb-advice-set'.
+by `ecb-define-advice-set'.
 
 Calling `ecb-disable-advices' for an advice set defined with
 permanent t will take no effect unless the optional argument
@@ -807,7 +811,7 @@ be disabled regardless if permanent or not."
       (message "ECB %s: debug disabling the advice-set: %s"
                ecb-version adviced-function-set-var))
   (if (not (assq adviced-function-set-var ecb-adviced-function-sets))
-      (error "The adviced function set %s is not defined by defecb-advice-set!"
+      (error "The adviced function set %s is not defined by ecb-define-advice-set!"
              (symbol-name adviced-function-set-var)))
   (let ((permanent (if force-permanent
                        nil
@@ -900,7 +904,7 @@ Only if it is the outermost-call the advices of the used advice-set will be
 disabled after finishing. So full BODY is guaranted being evaluated with
 disabled advices of ADVICED-FUNCTION-SET-VAR.
 
-ADVICED-FUNCTION-SET-VAR must be defined by `defecb-advice-set' and all
+ADVICED-FUNCTION-SET-VAR must be defined by `ecb-define-advice-set' and all
 advices of this set must be registered with `ecb-add-to-advice-set'.
 Otherwise an error occurs.
 
@@ -945,7 +949,7 @@ Example:
 ;; byte-compiling this file then this reactivates this advice - just a hint -
 ;; should be not a problem for ECB because the users should not edit the
 ;; ecb-code ;-) But we should have this in mind!!!!!!!!!!!!!!!!!!!!!!!
-(defecb-advice-set ecb-always-disabled-advices
+(ecb-define-advice-set ecb-always-disabled-advices
   "These advices are always disabled.
 This advice-set can not be enabled by `ecb-enable-advices' but such an
 advice has to be activated `on demand' by the caller. Such an advice must be
@@ -1063,7 +1067,7 @@ Removes all creators and set it to nil."
     (funcall (cdr creator-elem))))
 
 
-(defmacro defecb-tree-buffer-creator (creator
+(defmacro ecb-define-tree-buffer-creator (creator
                                       ecb-tree-buffer-name-symbol
                                       docstring &rest body)
   "Define a creator-function CREATOR for a tree-buffer which name is hold in
@@ -1092,12 +1096,15 @@ and not with `ecb-tree-buffer-create'!"
                                       t)
          ,@body))))
 
+(put 'ecb-define-tree-buffer-creator 'lisp-indent-function 2)
+(define-obsolete-function-alias 'defecb-tree-buffer-creator
+  'ecb-define-tree-buffer-creator "2.53")
 (put 'defecb-tree-buffer-creator 'lisp-indent-function 2)
 
 ;; all created ecb-buffers
 
-;; KB: `defecb-tree-buffer-creator' calls ecb-ecb-buffer-registry-add. Besides
-;; `defecb-window-dedicator-to-ecb-buffer' this is the only modifier of that
+;; KB: `ecb-define-tree-buffer-creator' calls ecb-ecb-buffer-registry-add. Besides
+;; `ecb-define-window-dedicator-to-ecb-buffer' this is the only modifier of that
 ;; variable!
 (defvar ecb-ecb-buffer-registry nil
   "The ecb-buffers registry.
@@ -1105,17 +1112,17 @@ and not with `ecb-tree-buffer-create'!"
 Each special ecb-buffer must be registered at ECB in this registry.
 
 Do not change this variable! This registration is done completely
-by the macro `defecb-window-dedicator-to-ecb-buffer' and the
+by the macro `ecb-define-window-dedicator-to-ecb-buffer' and the
 results are stored in this registry. Each item is a 4-element
 list with the following contents:
 1. elem: The buffer-name of the registered ecb-buffer
 2. elem: The symbol which holds this buffer-name
 3. elem: An indicator if the registered ecb-buffer is of type tree-buffer
-   (i.e. this tree-buffer is created with `defecb-tree-buffer-creator'). Not
+   (i.e. this tree-buffer is created with `ecb-define-tree-buffer-creator'). Not
    nil in case of a tree-buffer otherwise nil
 4. elem: A function which displays that buffer in current window
    when called and makes this window dedicated to this buffer. This is the
-   DEDICATOR-argument of `defecb-window-dedicator-to-ecb-buffer'.
+   DEDICATOR-argument of `ecb-define-window-dedicator-to-ecb-buffer'.
 
 The dedicator-function must do:
 1. switch to that buffer in current window
@@ -1127,7 +1134,7 @@ in this window at the end. One examples of such a setting
 function is `ecb-set-history-buffer' for the buffer with name
 `ecb-history-buffer-name'.
 
-See `defecb-window-dedicator-to-ecb-buffer' for more details and an example.")
+See `ecb-define-window-dedicator-to-ecb-buffer' for more details and an example.")
 
 (defun ecb-ecb-buffer-registry-init ()
   (setq ecb-ecb-buffer-registry nil))
@@ -1182,7 +1189,7 @@ like (<buffer-name-symbol> . <callback-symbol>)."
     (error "ECB %s tries to add ecb-tree-buffer-callback of unknown type %s"
            ecb-version type))
   ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: maybe we should add a check if
-  ;; the buffer-name-symbol is already registered with defecb-tree-buffer-creator
+  ;; the buffer-name-symbol is already registered with ecb-define-tree-buffer-creator
   (let ((type-elem (ecb-find-assoc type ecb-tree-buffer-callbacks)))
     (unless (ecb-find-assoc buffer-name-symbol type-elem)
       (setcdr type-elem (cons (cons buffer-name-symbol callback)
@@ -1196,7 +1203,7 @@ like (<buffer-name-symbol> . <callback-symbol>)."
   (cdr (assoc type ecb-tree-buffer-callbacks)))
 
 
-(defmacro defecb-tree-buffer-callback (callback
+(defmacro ecb-define-tree-buffer-callback (callback
                                        ecb-tree-buffer-name-symbol
                                        callback-type
                                        optional-arg-list
@@ -1277,11 +1284,14 @@ tree-buffer is automatically performed."
                 `(when (and (not no-meta-hiding) meta-mode)
                    (ecb-run-with-idle-timer 0.001 nil 'ecb-hide-ecb-windows))))))))
 
+(put 'ecb-define-tree-buffer-callback 'lisp-indent-function 4)
+(define-obsolete-function-alias 'defecb-tree-buffer-callback
+  'ecb-define-tree-buffer-callback "2.53")
 (put 'defecb-tree-buffer-callback 'lisp-indent-function 4)
 
 ;; the filename/path cache
 
-(defecb-multicache ecb-filename-cache 500 nil '(FILES-AND-SUBDIRS
+(ecb-define-multicache ecb-filename-cache 500 nil '(FILES-AND-SUBDIRS
                                                 EMPTY-DIR-P
                                                 SOURCES
                                                 VC
@@ -1379,10 +1389,10 @@ Currently there are the following subcaches managed within this cache:
 
 (defvar ecb-autotrace-autocontrol/sync-functions nil
   "Allow autotracing the internal autocontrol/synchronisations of ECB.
-All functions defined with `defecb-autocontrol/sync-function' can
+All functions defined with `ecb-define-autocontrol-sync-function' can
 be autotraced. The value of this variable is either nil (then no
 autotracing will be performed) or t (then all functions defined with
-`defecb-autocontrol/sync-function' will be traced) or a list of
+`ecb-define-autocontrol-sync-function' will be traced) or a list of
 function-symbols (then exactly these functions will be traced).
 
 Auto-tracing means that each(!) time the function runs (either
@@ -1396,7 +1406,8 @@ For allowed values for this variable see
 
 Body-tracing means calls to `ecb-bodytrace-autocontrol/sync-fcn-error'
 somewhere within the BODY of functions defined by
-`defecb-autocontrol/sync-function'. So by setting this variable tracing of the
+`ecb-define-autocontrol-sync-function'. So by setting this variable
+tracing of the
 BODY of autocontrol/sync-function can be switched on or off.")
 
 (defun ecb-autotrace-autocontrol/sync-fcn-error (autocontrol-fcn &rest args)
@@ -1404,7 +1415,7 @@ BODY of autocontrol/sync-function can be switched on or off.")
 Do not use this function for own traces, but use the function
 `ecb-bodytrace-autocontrol/sync-fcn-error'!
 Entry and exit-traces are already buildin in functions defined with
-`defecb-autocontrol/sync-function' and can be switched on/off by
+`ecb-define-autocontrol-sync-function' and can be switched on/off by
 `ecb-autotrace-autocontrol/sync-functions'.
 AUTOCONTROL-FCN is an argument."
   (when (or (eq ecb-autotrace-autocontrol/sync-functions t)
@@ -1418,9 +1429,9 @@ AUTOCONTROL-FCN is an argument."
   "Run ARGS through `format' and write it to the *Messages*-buffer.
 
 Use this function only for traces used within the BODY of a function defined
-with `defecb-autocontrol/sync-function' and not for entry and exit-traces
+with `ecb-define-autocontrol-sync-function' and not for entry and exit-traces
 because these ones are already buildin in functions defined with
-`defecb-autocontrol/sync-function' and can be switched on/off by
+`ecb-define-autocontrol-sync-function' and can be switched on/off by
 `ecb-autotrace-autocontrol/sync-functions'.
 
 Body-tracing can be switched on/off with
@@ -1435,7 +1446,7 @@ AUTOCONTROL-FCN is an argument."
 
 (defvar ecb-autocontrol/sync-fcn-register nil
   "List of autocontrol/sync-functions defined by
-`defecb-autocontrol/sync-function'. Each element is a cons where car is the
+`ecb-define-autocontrol-sync-function'. Each element is a cons where car is the
 function symbol and cdr is either the symbol of a variable containing a
 buffer-name of a special ECB-buffer or nil.")
 (defvar ecb-idle-timer-alist nil
@@ -1492,7 +1503,7 @@ has been contained)."
                     (cons func
                           (ecb-run-with-idle-timer value t func)))))))
 
-(defmacro defecb-autocontrol/sync-function (fcn buffer-name-symbol
+(defmacro ecb-define-autocontrol-sync-function (fcn buffer-name-symbol
                                                 buffer-sync-option-symbol
                                                 called-interactively-p docstring
                                                 &rest body)
@@ -1547,8 +1558,8 @@ Do not quote FCN, BUFFER-NAME-SYMBOL and BUFFER-SYNC-OPTION-SYMBOL!
 
 Example:
 
-\(defecb-autocontrol/sync-function ecb-sync-a-buffer ecb-a-special-buffer-name
-   ecb-a-special-buffer-sync nil
+\(ecb-define-autocontrol-sync-function ecb-sync-a-buffer
+   ecb-a-special-buffer-name ecb-a-special-buffer-sync nil
   \"Synchronize the buffer of ECB-A-SPECIAL-BUFFER-NAME with...\"
   (let ((x nil))
     (if force
@@ -1617,9 +1628,12 @@ DOCSTRING is an argument."
                  nil ;; we always return nil
                  )
               )))))))
+(put 'ecb-define-autocontrol-sync-function 'lisp-indent-function 4)
+(define-obsolete-function-alias 'defecb-autocontrol/sync-function
+  'ecb-define-autocontrol-sync-function "2.53")
 (put 'defecb-autocontrol/sync-function 'lisp-indent-function 4)
 
-(defecb-autocontrol/sync-function ecb-monitor-autocontrol-functions nil nil nil
+(ecb-define-autocontrol-sync-function ecb-monitor-autocontrol-functions nil nil nil
   "Checks if all necessary ECB-hooks are contained in `post-command-hook' rsp.
 `pre-command-hook'. If one of them has been removed by Emacs (Emacs resets
 these hooks to nil if any of the contained functions fails!) then this
@@ -2012,12 +2026,12 @@ NODE is an argument."
 
 (defvar ecb-stealthy-function-list nil
   "List of functions which ECB runs stealthy. Do not modify this variable!
-This variable is autom. set by the macro `defecb-stealthy'!")
+This variable is autom. set by the macro `ecb-define-stealthy'!")
 
 (defvar ecb-stealthy-function-state-alist nil
   "Alist which stores the state of each function of
 `ecb-stealthy-function-list'. Do not add new items to this variable because
-this is autom. done by the macro `defecb-stealthy'!")
+this is autom. done by the macro `ecb-define-stealthy'!")
 
 (defun ecb-stealthy-function-list-add (fcn)
   (add-to-list 'ecb-stealthy-function-list fcn))
@@ -2038,7 +2052,7 @@ stealthy function FCN. Return STATE."
 
 (defun ecb-stealthy-function-p (fcn)
   "Return not nil if FCN is a stealthy function defined with
-`defecb-stealthy'."
+`ecb-define-stealthy'."
   (member fcn ecb-stealthy-function-list))
 
 (defun ecb-stealthy-function-state-init (&optional fcn state)
@@ -2052,7 +2066,7 @@ optional arg STATE is nil then the state will be reset to the special state
     (dolist (f ecb-stealthy-function-list)
       (ecb-stealthy-function-state-set f (or state 'restart)))))
 
-(defmacro defecb-stealthy (name docstring &rest body)
+(defmacro ecb-define-stealthy (name docstring &rest body)
   "Define a so called stealthy function with NAME. This function will be
 registered by this macro in `ecb-stealthy-function-list' and
 `ecb-stealthy-function-state-alist'. During the evaluation of BODY the
@@ -2087,12 +2101,15 @@ DOCSTRING is an argument."
                ,@body)
              (ecb-stealthy-function-state-set (quote ,name) state)))))))
 
+(put 'ecb-define-stealthy 'lisp-indent-function 1)
+(define-obsolete-function-alias 'defecb-stealthy
+  'ecb-define-stealthy "2.53")
 (put 'defecb-stealthy 'lisp-indent-function 1)
 
 (defvar ecb-stealthy-update-running nil
   "Recursion avoidance variable for stealthy performance.")
 
-(defecb-autocontrol/sync-function ecb-stealthy-updates nil nil nil
+(ecb-define-autocontrol-sync-function ecb-stealthy-updates nil nil nil
   "Run all functions in the stealthy function list.
 Each function returns `done' if it completes successfully, or something else if
 interrupted by the user (i.e. the function has been interrupted by the

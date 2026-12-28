@@ -210,7 +210,7 @@
 
 (defvar ecb-create-layout-frame-deleted nil)
 
-(defecb-advice-set ecb-create-layout-advices
+(ecb-define-advice-set ecb-create-layout-advices
   "Advices of `delete-frame' while a new layout is being created.
 Enabled by `ecb-create-new-layout'. The before advice is removed by
 `ecb-create-layout-clear-all'. The after advice removes itself after one
