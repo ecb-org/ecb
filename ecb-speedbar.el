@@ -183,7 +183,7 @@ could slow down dramatically!"
   :type 'hook)
 
 
-(defecb-advice-set ecb-speedbar-adviced-functions
+(ecb-define-advice-set ecb-speedbar-adviced-functions
   "These functions of speedbar are always adviced if ECB is active.")
 
 (defconst ecb-speedbar-buffer-name " SPEEDBAR"
@@ -284,7 +284,7 @@ speedbar-window is active, then select the edit-window."
     (and (window-live-p (get-buffer-window ecb-speedbar-buffer-name))
          (select-window (get-buffer-window ecb-speedbar-buffer-name)))))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-speedbar-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-speedbar-buffer
     ecb-speedbar-buffer-name nil
   "Display in current window the speedbar-buffer and make window dedicated."
   (ecb-speedbar-activate)
@@ -406,7 +406,7 @@ future this could break."
   (speedbar-update-contents))
 
 
-(defecb-autocontrol/sync-function ecb-speedbar-buffer-sync
+(ecb-define-autocontrol-sync-function ecb-speedbar-buffer-sync
     ecb-speedbar-buffer-name ecb-speedbar-buffer-sync t
   "Update the speedbar so that it's synced up with the current file."
   (let ((speedbar-default-directory

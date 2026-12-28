@@ -1604,10 +1604,17 @@ exist."
           (let* (
                  ;; Function declarations and exec-with-macros
                  (variable-defs '(
+                                  "ecb-define-multicache"
+                                  "ecb-define-advice-set"
                                   "defecb-multicache"
                                   "defecb-advice-set"
                                   ))
                  (function-defs '(
+                                  "ecb-define-stealthy"
+                                  "ecb-define-tree-buffer-creator"
+                                  "ecb-define-window-dedicator-to-ecb-buffer"
+                                  "ecb-define-autocontrol-sync-function"
+                                  "ecb-define-tree-buffer-callback"
                                   "defecb-stealthy"
                                   "defecb-tree-buffer-creator"
                                   "defecb-window-dedicator-to-ecb-buffer"

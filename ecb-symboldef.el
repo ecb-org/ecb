@@ -553,7 +553,7 @@ EDIT-BUFFER is an argument."
       ;; return value
       (buffer-name tag-buf))))
 
-(defecb-autocontrol/sync-function ecb-symboldef-buffer-sync
+(ecb-define-autocontrol-sync-function ecb-symboldef-buffer-sync
     ecb-symboldef-buffer-name ecb-symboldef-buffer-sync t
   "Synchronizes the symbol-definition buffer with current source if changed.
 Can be called interactively but normally this should not be necessary because
@@ -598,7 +598,7 @@ symbol. Displays the found text in the buffer of
   (run-hooks 'ecb-symboldef-buffer-sync-hook))
 
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-symboldef-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-symboldef-buffer
     ecb-symboldef-buffer-name nil
   "Set the buffer in the current window to the tag-definition-buffer and make
 this window dedicated for this buffer."

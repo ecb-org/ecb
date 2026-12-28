@@ -89,7 +89,7 @@
 ;; should be synchronized with current buffer in the edit-area.
 
 ;; The :type of the first two options is essential and MUST NOT be defined
-;; different, because the macro `defecb-autocontrol/sync-function' and the
+;; different, because the macro `ecb-define-autocontrol-sync-function' and the
 ;; function `ecb-activate-ecb-autocontrol-function' expects exactly this
 ;; option-type!
 
@@ -202,38 +202,38 @@ performance of Emacs could slow down dramatically!"
     (insert "informations available.")))
 
 ;; IMPORTANT: The main synchronizing function must be defined with the macro
-;; `defecb-autocontrol/sync-function'!
+;; `ecb-define-autocontrol-sync-function'!
 
-(defecb-autocontrol/sync-function ecb-examples-bufferinfo-buffer-sync
+(ecb-define-autocontrol-sync-function ecb-examples-bufferinfo-buffer-sync
     ecb-examples-bufferinfo-buffer-name ecb-examples-bufferinfo-buffer-sync t
   "Synchronizes the buffer-info buffer with current source if changed.
 Can be called interactively but normally this should not be necessary because
 it will be called autom. by the internal synchronizing mechanism of ECB."
 
-  ;; The macro `defecb-autocontrol/sync-function' does a lot for our
+  ;; The macro `ecb-define-autocontrol-sync-function' does a lot for our
   ;; conveniance:
 
   ;; 1) here we can be sure that the buffer with name
   ;; `ecb-examples-bufferinfo-buffer-name' is displayed in a window of
-  ;; `ecb-frame' because the macro `defecb-autocontrol/sync-function'
+  ;; `ecb-frame' because the macro `ecb-define-autocontrol-sync-function'
   ;; encapsulates automatically the following code within
   ;; `ecb-do-if-buffer-visible-in-ecb-frame' and this macro binds locally the
   ;; variables visible-buffer and visible-window: visible-window:=
   ;; (get-buffer-window ecb-examples-bufferinfo-buffer-name) visible-buffer:=
   ;; (get-buffer ecb-examples-bufferinfo-buffer-name)
 
-  ;; 2) The macro `defecb-autocontrol/sync-function' automatically takes care of
+  ;; 2) The macro `ecb-define-autocontrol-sync-function' automatically takes care of
   ;; the setting of option `ecb-examples-bufferinfo-buffer-sync' and runs the
   ;; following code only when the related conditions are true
 
   ;; 3) The generated function has one optional argument FORCE which can be used
   ;; in the code below.
 
-  ;; 4) The macro `defecb-autocontrol/sync-function' makes this synchronizing
+  ;; 4) The macro `ecb-define-autocontrol-sync-function' makes this synchronizing
   ;; function interactive
 
   ;; For details please read the documentation of
-  ;; `defecb-autocontrol/sync-function'!
+  ;; `ecb-define-autocontrol-sync-function'!
 
   ;; synchronize only when point stays in one of the edit-window.
   (when (ecb-point-in-edit-window-number)
@@ -284,9 +284,9 @@ also if the ECB-analyse-window is not visible in current layout."
 
 
 ;; The "window-dedicator"-function for the bufferinfo-buffer. See
-;; `defecb-window-dedicator-to-ecb-buffer' for an explanation.
+;; `ecb-define-window-dedicator-to-ecb-buffer' for an explanation.
 
-(defecb-window-dedicator-to-ecb-buffer ecb-examples-set-bufferinfo-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-examples-set-bufferinfo-buffer
     ecb-examples-bufferinfo-buffer-name nil
   "Set the buffer in the current window to the bufferinfo-buffer and make this
 window dedicated for this buffer. Makes the buffer read-only."
@@ -401,9 +401,9 @@ also if the ECB-analyse-window is not visible in current layout."
 
 
 ;; The "window-dedicator"-function for the action-buffer. See
-;; `defecb-window-dedicator-to-ecb-buffer' for an explanation.
+;; `ecb-define-window-dedicator-to-ecb-buffer' for an explanation.
 
-(defecb-window-dedicator-to-ecb-buffer ecb-examples-set-action-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-examples-set-action-buffer
     ecb-examples-action-buffer-name nil
   "Set the buffer in the current window to the action-buffer and make this
 window dedicated for this buffer."

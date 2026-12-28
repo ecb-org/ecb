@@ -213,7 +213,7 @@ Return (EXIT-CODE . OUTPUT)."
       (cons code (buffer-string)))))
 
 (ert-deftest ecb-compilation-compiles-the-sync-function-in-a-fresh-process ()
-  "A fresh compile must expand `defecb-autocontrol/sync-function'.
+  "A fresh compile must expand `ecb-define-autocontrol-sync-function'.
 Emacs 31 native-compiles this file in its own process. Without the
 macro loaded, that compile evaluates
 `ecb-compilation-buffer-list-changed-p' as a variable and `require'

@@ -705,9 +705,9 @@ a valid cache then nothing is done otherwise a new cache is created."
 (defun ecb-multicache-add-empty-key (cache-var key)
   "Checks if KEY is already cached in the cache of CACHE-VAR. If yes nothing
 is done otherwise a new cache-element with empty subcaches is added to the
-cache. All subcaches defined via `defecb-multicache' are created with a
+cache. All subcaches defined via `ecb-define-multicache' are created with a
 value nil. CACHE-VAR has to be a symbol for which an assoc cache has been
-defined with `defecb-multicache'!"
+defined with `ecb-define-multicache'!"
   (ecb-multicache-init cache-var)
   (or (gethash key (symbol-value cache-var))
       ;; now we add as value an assoc-list with an element for each registered
@@ -730,7 +730,7 @@ then nil is returned."
 
 ;; public interface for the multi-cache
 
-(defmacro defecb-multicache (name size test subcache docstring)
+(defmacro ecb-define-multicache (name size test subcache docstring)
   "Defines NAME as variable and makes it an ecb-multicache.
 This means that for each cache-item of the cache NAME informations can be
 associated to different subcaches. SUBCACHE is either a symbol or a list of
@@ -776,22 +776,25 @@ essentially _independent_ of how many elements are stored in the cache."
        (put ',name 'ecb-multicache-size ,(or size 100))
        (put ',name 'ecb-multicache-test ,(or test (quote 'equal)))
        )))
+(put 'ecb-define-multicache 'lisp-indent-function 4)
+(define-obsolete-function-alias 'defecb-multicache
+  'ecb-define-multicache "2.53")
 (put 'defecb-multicache 'lisp-indent-function 4)
 
-;; (insert (pp (macroexpand '(defecb-multicache klaus nil 'equal '(A B C) "docstring"))))
+;; (insert (pp (macroexpand '(ecb-define-multicache klaus nil 'equal '(A B C) "docstring"))))
 
 
 
 (defun ecb-multicache-p (cache-var)
   "Return not nil if the value of CACHE-VAR is a cache defined with
-`defecb-multicache'."
+`ecb-define-multicache'."
   (and (hash-table-p (symbol-value cache-var))
        (get cache-var 'ecb-multicache-p)))
 
 (defun ecb-multicache-get-value (cache-var key subcache)
   "Return the currently associated value for KEY in the subcache SUBCACHE of
 the cache of CACHE-VAR. CACHE-VAR has to be a symbol for which an assoc cache
-has been defined with `defecb-multicache'!
+has been defined with `ecb-define-multicache'!
 
 Be aware that the semantic of nil is not unique because nil can have the
 following meanings:
@@ -834,7 +837,7 @@ cached-item. If optional argument ONLY-IF-KEY-EXIST is not nil then nothing
 will be done if no cached item with key KEY exists. Otherwise a new item with
 KEY will be added to the cache and APPLY-FCN will be called with nil.
 CACHE-VAR has to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!
+`ecb-define-multicache'!
 
 With this function an already cached SUBCACHE-value for KEY can be evaluated
 and then modified with only one cache-lookup because APPLY-FCN gets the
@@ -863,7 +866,7 @@ item with KEY is cached or that no value has been put for SUBCACHE."
   "Put VALUE as SUBCACHE-value of the cached item with key KEY. If there is
 already a value for this subcache and key then it will be replaced with VALUE.
 CACHE-VAR has to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!
+`ecb-define-multicache'!
 
 Return VALUE.
 
@@ -878,13 +881,13 @@ should be cleared use `ecb-multicache-clear-value'."
   "Put nil as value of the cached item with key KEY under the subcache
 SUBCACHE. This clears in fact the subcache SUBCACHE for a cached item with key
 KEY. CACHE-VAR has to be a symbol for which an assoc cache has been defined
-with `defecb-multicache'!"
+with `ecb-define-multicache'!"
   (ecb-multicache-put-value cache-var key subcache nil))
 
 (defun ecb-multicache-remove (cache-var key)
   "Remove the cache item with key KEY from the cache of CACHE-VAR. CACHE-VAR
 has to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!"
+`ecb-define-multicache'!"
   (ecb-multicache-init cache-var)
   (remhash key (symbol-value cache-var)))
 
@@ -896,7 +899,7 @@ cache-item. The SUBCACHE-value of this cache-item will be set to the
 return-value of MAPFCN. So if MAPFCN is not intended to change the
 SUBCACHE-value it should return the value of its second argument! CACHE-VAR
 has to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!"
+`ecb-define-multicache'!"
   (ecb-multicache-init cache-var)
   (maphash (function (lambda (key value)
                        (let ((cache (assoc subcache value)))
@@ -909,7 +912,7 @@ has to be a symbol for which an assoc cache has been defined with
 (defun ecb-multicache-clear-subcache (cache-var subcache)
   "Put nil as SUBCACHE-value for each cached item. This clears in fact the
 whole SUBCACHE. CACHE-VAR has to be a symbol for which an assoc cache has been
-defined with `defecb-multicache'!"
+defined with `ecb-define-multicache'!"
   (ecb-multicache-mapsubcache cache-var subcache
                               (function (lambda (_key _value)
                                           nil))))
@@ -917,7 +920,7 @@ defined with `defecb-multicache'!"
 (defun ecb-multicache-clear (cache-var)
   "Clears the whole cache of CACHE-VAR, i.e. remove all items. CACHE-VAR has
 to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!"
+`ecb-define-multicache'!"
   (ecb-multicache-init cache-var)
   (clrhash (symbol-value cache-var)))
 
@@ -925,7 +928,7 @@ to be a symbol for which an assoc cache has been defined with
   "Print the contents of SUBCACHE of the cache of CACHE-VAR in another window
 in a special buffer. This is mostly for debugging the cache-contents.
 CACHE-VAR has to be a symbol for which an assoc cache has been defined with
-`defecb-multicache'!
+`ecb-define-multicache'!
 
 The output has the following form:
 

@@ -1493,7 +1493,7 @@ ECB-methods-window is not visible in current layout."
       (ecb-maximize-window-speedbar)
     (ecb-maximize-ecb-buffer ecb-methods-buffer-name t)))
 
-(defecb-window-dedicator-to-ecb-buffer ecb-set-methods-buffer ecb-methods-buffer-name t
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-methods-buffer ecb-methods-buffer-name t
   "Display in current window the methods-buffer and make window dedicated."
   (let ((set-methods-buffer
          (not (equal ecb-use-speedbar-instead-native-tree-buffer 'method))))
@@ -3668,7 +3668,7 @@ current buffer."
 ;; This approach only expands the needed parts of the tree-buffer when
 ;; the current-tag is not visible as node and not the whole tree-buffer.
 
-(defecb-autocontrol/sync-function ecb-tag-sync ecb-methods-buffer-name nil nil
+(ecb-define-autocontrol-sync-function ecb-tag-sync ecb-methods-buffer-name nil nil
   "Synchronizing tag-display of the methods-buffer with current point."
   (if nil ;; ecb-tag-sync-do-nothing
       ;; user has selected a tag via the Methods-window so there is nothing
@@ -3934,7 +3934,7 @@ This function is fully fitting the needs of the option
 ;;     (find-file "~/klaus.cc")
 ;;     t))
 
-(defecb-tree-buffer-callback ecb-method-clicked ecb-methods-buffer-name select
+(ecb-define-tree-buffer-callback ecb-method-clicked ecb-methods-buffer-name select
                              (&optional no-post-action additional-post-action-list)
   "Does all necessary when a user clicks onto a node in the methods-buffer."
   (if shift-mode
@@ -4673,7 +4673,7 @@ moved over it."
       (ecb--semantic-tag-with-position-p (ecb-tree-node->data node))
       (ecb--semantic-tag-faux-p (ecb-tree-node->data node))))
 
-(defecb-tree-buffer-creator ecb-create-methods-tree-buffer ecb-methods-buffer-name
+(ecb-define-tree-buffer-creator ecb-create-methods-tree-buffer ecb-methods-buffer-name
   "Create the tree-buffer for methods."
   (ecb-tree-buffer-create
    ecb-methods-buffer-name
@@ -4770,7 +4770,7 @@ moved over it."
                                        source-buffer
                                        (+ 2 indent)))))
 
-(defecb-advice-set ecb-methods-browser-advices
+(ecb-define-advice-set ecb-methods-browser-advices
   "Adviced functions needed by the methods-browser of ECB.")
 
 (defun ecb-advice-make-indirect-buffer (&rest args)
