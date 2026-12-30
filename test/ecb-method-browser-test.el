@@ -62,6 +62,16 @@
   (cl-letf (((symbol-function 'ecb-read-number) (lambda (&rest _) level)))
     (ecb-expand-methods-nodes)))
 
+(defun ecb-mb-test-find-tag (name tags)
+  "Return the first tag named NAME in TAGS or in their components."
+  (catch 'found
+    (dolist (tag tags)
+      (when (equal (semantic-tag-name tag) name)
+        (throw 'found tag))
+      (let ((child (ecb-mb-test-find-tag name (semantic-tag-components tag))))
+        (when child
+          (throw 'found child))))))
+
 (defun ecb-mb-test-prefix ()
   "Current filter modeline prefix of the methods buffer (string or nil)."
   (let ((p (ecb-methods-filter-modeline-prefix ecb-methods-buffer-name nil
@@ -665,6 +675,45 @@
                 (when (buffer-live-p clone) (kill-buffer clone))))))
       (ecb-disable-advices 'ecb-methods-browser-advices t)
       (when (buffer-live-p base) (kill-buffer base)))))
+
+(ert-deftest ecb-tag-visit-smart-tag-start-stays-inside-python-tag ()
+  "Visiting a Python tag leaves point inside that tag.
+Issue #141: `async def' starts the Semantic tag at `def', and
+`beginning-of-line-text' then lands on `async', which is outside
+the tag.  ECB ignored that jump.
+https://github.com/ecb-org/ecb/issues/141"
+  (let ((semantic-was-on semantic-mode)
+        (directory default-directory))
+    (unwind-protect
+        (ecb-test-with-temp-dir dir
+          (let ((file (expand-file-name "sample.py" dir)))
+            (with-temp-file file
+              (insert "async def alpha():\n"
+                      "    return 1\n"
+                      "\n"
+                      "class C:\n"
+                      "    async def beta(self):\n"
+                      "        return 1\n"
+                      "\n"
+                      "def gamma():\n"
+                      "    return 1\n"))
+            (find-file file)
+            (python-mode)
+            (semantic-mode 1)
+            (dolist (name '("alpha" "beta" "gamma"))
+              (let ((tag (ecb-mb-test-find-tag name (semantic-fetch-tags))))
+                (should tag)
+                (goto-char (point-min))
+                (ecb-call-tag-visit-function tag 'ecb-tag-visit-smart-tag-start)
+                (should (>= (point) (semantic-tag-start tag)))
+                (should (<= (point) (semantic-tag-end tag)))
+                (should (looking-at "def "))))))
+      (unless semantic-was-on
+        (semantic-mode -1))
+      ;; `semantic-mode' turns the idle scheduler back on.  Batch tests
+      ;; keep it off so ECB reparses immediately.
+      (global-semantic-idle-scheduler-mode -1)
+      (setq default-directory directory))))
 
 (provide 'ecb-method-browser-test)
 ;;; ecb-method-browser-test.el ends here
