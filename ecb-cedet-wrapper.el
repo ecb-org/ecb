@@ -69,7 +69,7 @@
   "Maps the old library-structure of cedet to the equivalent libs
 of Emacs >= 23.2. The value is an assoc list where the car is the
 lib-symbol of an old-style cedet-library and the cdr is the
-corresponding lib-symbol of the new style library \(as with the
+corresponding lib-symbol of the new style library (as with the
 cedet-suite integrated into Emacs >= 23.2).
 
 ALL CEDET-LIBRARIES NEEDED BY ECB MUST BE REGISTERED HERE!")

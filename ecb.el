@@ -234,7 +234,7 @@ command.")
 
 (defcustom ecb-use-recursive-edit nil
   "*Tell ECB to use a recursive edit.
-If set then it can easily be deactivated by \(keyboard-escape-quit)."
+If set then it can easily be deactivated by (keyboard-escape-quit)."
   :group 'ecb-general
   :type 'boolean)
 
@@ -258,7 +258,7 @@ asks if the ECB-frame should be selected if the current-frame is not the
 (defcustom ecb-clear-caches-before-activate nil
   "*Clear all ECB internal caches before startup.
 If t then ECB clears all its internal caches before starting up. Caches are
-used for files- and subdirs \(see `ecb-cache-directory-contents' and
+used for files- and subdirs (see `ecb-cache-directory-contents' and
 `ecb-cache-directory-contents-not') for semantic-tags and for the
 history-filter.
 
@@ -304,7 +304,7 @@ also be changed during running ECB."
 
 (defcustom ecb-minor-mode-text " ECB"
   "*String to display in the mode line when ECB minor mode is active.
-\(When the string is not empty, make sure that it has a leading space.)
+(When the string is not empty, make sure that it has a leading space.)
 
 Because for ECB it is quite obvious if it is active or not when the
 ECB-windows are visible this text is only display in the modeline if the
@@ -319,7 +319,7 @@ correct type. It the type is incorrect the option is either auto. upgraded to
 the new type or reset to the default-value of current ECB if no upgrade is
 possible. This feature can also upgrade options which are renamed in current
 ECB and try to transform the old-value to the new named option. After startup
-all upgraded or reset options are displayed with their old \(before
+all upgraded or reset options are displayed with their old (before
 upgrade/reset) and new values. See also the commands `ecb-upgrade-options' and
 `ecb-display-upgraded-options'. If this option is off then the user can
 perform the check and reset manually with `ecb-upgrade-options'."
@@ -340,7 +340,7 @@ This is done for some critical situations concerning semantic-tags and their
 overlays. Normally you should not need this switched
 on! But if you get errors like \"wrong-argument-type\" concerning overlays
 then you should switch on this option and file a problem report with
-\(`ecb-submit-problem-report') after getting the error again!"
+(`ecb-submit-problem-report') after getting the error again!"
   :group 'ecb-general
   :type 'boolean)
 
@@ -349,7 +349,7 @@ then you should switch on this option and file a problem report with
 If not nil then ECB ensures that ediff runs in the same frame as ECB and ECB
 restores exactly the \"before-ediff\"-window-layout after quiting ediff. If
 nil then ediff decides in which frame it will run - depending on the current
-window-layout \(e.g. if the ecb-windows are currently hidden) this can be the
+window-layout (e.g. if the ecb-windows are currently hidden) this can be the
 ecb-frame but this can also be a newly created frame or any other frame."
   :group 'ecb-general
   :type 'boolean)
@@ -363,7 +363,7 @@ into several windows). A senseful using of this hook can be maximizing the
 Emacs-frame for example, because this should be done before the layout is
 drawn because ECB computes the size of the ECB-windows with the current frame
 size! If you need a hook-option for the real end of the activating process
-\(i.e. after the layout-drawing) look at `ecb-activate-hook'.
+(i.e. after the layout-drawing) look at `ecb-activate-hook'.
 
 IMPORTANT: The difference between this hook and
 `ecb-redraw-layout-before-hook' is that the latter one is evaluated always
@@ -452,14 +452,14 @@ Depending on the contents of current buffer this command performs different
 synchronizing tasks but only if ECB is active and point stays in an
 edit-window.
 
-- If current buffer is a file-buffer \(or an indirect-buffer with a
+- If current buffer is a file-buffer (or an indirect-buffer with a
   file-buffer as base-buffer) then all special ECB-buffers are
   synchronized with current buffer.
 
 - If current buffer is a dired-buffer then the directory- and
   the sources-tree-buffer are synchronized if visible
 
-In addition to this all the synchronizing hooks \(e.g.
+In addition to this all the synchronizing hooks (e.g.
 `ecb-basic-buffer-sync-hook') run if the related ecb-buffers are visible in an
 ecb-window."
   (interactive)
@@ -603,12 +603,12 @@ ITEM is an argument."
    "-"
    (list
     "Navigate"
-     ["Previous \(back)"
+     ["Previous (back)"
       ecb-nav-goto-previous
       :active t
       :help "Go to the previous navigation point"
       ]
-     ["Next \(forward)"
+     ["Next (forward)"
       ecb-nav-goto-next
       :active t
       :help "Go to the next navigation point"
@@ -628,7 +628,7 @@ ITEM is an argument."
      ["Edit-window 2"
       ecb-goto-window-edit2
       :active (ecb-edit-window-splitted)
-      :help "Go to the second edit-window \(if splitted\)"
+      :help "Go to the second edit-window (if splitted)"
       ]
      ["Directories"
       ecb-goto-window-directories
@@ -1043,7 +1043,7 @@ ECB-frame if called from another frame. This is the same as calling
 
 (defun ecb-activate-internal ()
   "Activates the ECB and creates all the buffers and draws the ECB-screen
-with the actually chosen layout \(see `ecb-layout-name'). This function raises
+with the actually chosen layout (see `ecb-layout-name'). This function raises
 always the ECB-frame if called from another frame."
 
   (if ecb-use-recursive-edit

@@ -143,9 +143,9 @@ compile-window. This is a list combined of `ecb-compilation-major-modes' and
   "*Predicates when a buffer should be treated as compilation-buffer.
 Every element of this list has to be a function or lambda-expression which
 gets as argument a buffer-object and which has to return not nil when this
-buffer should be treated as compilation-buffer \(even if
+buffer should be treated as compilation-buffer (even if
 `compilation-buffer-p' says nil) and therefore be displayed in the
-compile-window of ECB \(if there is any).
+compile-window of ECB (if there is any).
 
 In combination with the values of `ecb-compilation-buffer-names' and
 `ecb-compilation-major-modes' ECB decides when a buffer is displayed in the
@@ -192,12 +192,12 @@ displayed in the compile-window. This is a list combined of
 (defun ecb-compilation-buffer-p (buffer-or-name)
   "Test if the given buffer BUFFER-OR-NAME should be treated as a compilation
 buffer. Note that in this case we define \"compilation buffer\" as a buffer
-that should ideally be displayed in the compile-window of ECB \(see
+that should ideally be displayed in the compile-window of ECB (see
 `ecb-compile-window-height'). This means that in some situations this might
 not be the result of a real `compile-internal'. A good example would be the
 *Help* buffer.
 
-BUFFER-OR-NAME can be the name of a living\(!) buffer or a buffer-object.
+BUFFER-OR-NAME can be the name of a living(!) buffer or a buffer-object.
 
 This function returns the buffer-object of BUFFER-OR-NAME - i.e.
 BUFFER-OR-NAME will be treated as compilation-buffer - if:

@@ -508,7 +508,7 @@ ECB again to take effect!"
 (defcustom ecb-mouse-click-destination 'last-point
   "*Destination of a mouse-button click.
 Defines in which edit-window (if splitted) ECB does the \"right\" action
-\(opening a source, jumping to a method/variable etc.) after clicking with a
+(opening a source, jumping to a method/variable etc.) after clicking with a
 mouse-button (see `ecb-primary-secondary-mouse-buttons') onto a node. There
 are two possible choices:
 - left-top: Does the \"right\" action always in the left/topmost edit-window.
@@ -708,7 +708,7 @@ not nil.
 
 Example:
 
-\(ecb-define-advice-set ecb-always-disabled-advices
+(ecb-define-advice-set ecb-always-disabled-advices
   \"These advices are always disabled.\")
 ADVICE-SET is an argument.
 DOCSTRING is an argument."
@@ -764,7 +764,7 @@ AD-FUNC is an argument."
 (defun ecb-enable-ecb-advice (function-symbol advice-class arg)
   "If ARG is greater or equal zero then enable the adviced version of
 FUNCTION-SYMBOL. Otherwise disable the adviced version. ADVICE-CLASS is
-the cdr of an `ecb-add-to-advice-set' entry, \(:CLASS ADVICE-FUNCTION).
+the cdr of an `ecb-add-to-advice-set' entry, (:CLASS ADVICE-FUNCTION).
 
 IMPORTANT: Do not use the function directly. Always use `ecb-enable-advices',
 `ecb-disable-advices' or `ecb-with-original-adviced-function-set'!."
@@ -826,7 +826,7 @@ be disabled regardless if permanent or not."
 (defun ecb-registered-advice-spec (function-symbol advice-class advice-set)
   "Return how to enable FUNCTION-SYMBOL's ADVICE-CLASS advice in ADVICE-SET.
 ADVICE-CLASS is a bare symbol such as `around'. The return value is
-\(:around ADVICE-FUNCTION), or nil when nothing is registered."
+(:around ADVICE-FUNCTION), or nil when nothing is registered."
   (let ((keyword (intern (concat ":" (symbol-name advice-class)))))
     (catch 'found
       (dolist (elem (and (boundp advice-set) (symbol-value advice-set)))
@@ -855,7 +855,7 @@ Returns the value of BODY.
 
 Example where this macro is used for `walk-windows' within another advice:
 
-\(ecb-with-ecb-advice `walk-windows' `around'
+(ecb-with-ecb-advice `walk-windows' `around'
   (walk-windows proc))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p"))
         (advice-spec (make-symbol "advice-spec")))
@@ -910,7 +910,7 @@ Otherwise an error occurs.
 
 Example:
 
-\(ecb-with-original-adviced-function-set `ecb-layout-basic-adviced-functions'
+(ecb-with-original-adviced-function-set `ecb-layout-basic-adviced-functions'
    (do-something..))"
   (let ((outmost-caller-p (make-symbol "outmost-caller-p")))
     `(let ((,outmost-caller-p
@@ -1009,7 +1009,7 @@ Note: The buffer is just returned but not displayed."
 
 It is a cons where the cdr is a buffer-object of the current selected source
 The name of this file is the car of the cons:
-\(<filename> . <indirect-buffer-object>).
+(<filename> . <indirect-buffer-object>).
 
 This variable is only set by `ecb-path-selected-source-set' and evaluated by
 the function `ecb-path-selected-source'.
@@ -1177,7 +1177,7 @@ See `ecb-define-window-dedicator-to-ecb-buffer' for more details and an example.
 (defvar ecb-tree-buffer-callbacks '((expand . nil) (select . nil))
   "All callback-functions for the tree-buffers of ECB.
 This list contains two items of the form:
-\(<callback-type> .(<buffer-callback-alist>))
+(<callback-type> .(<buffer-callback-alist>))
 where <callback-type> is `select' and `expand' and
 <buffer-callback-alist> is an alist where each item is a cons
 like (<buffer-name-symbol> . <callback-symbol>)."
@@ -1558,7 +1558,7 @@ Do not quote FCN, BUFFER-NAME-SYMBOL and BUFFER-SYNC-OPTION-SYMBOL!
 
 Example:
 
-\(ecb-define-autocontrol-sync-function ecb-sync-a-buffer
+(ecb-define-autocontrol-sync-function ecb-sync-a-buffer
    ecb-a-special-buffer-name ecb-a-special-buffer-sync nil
   \"Synchronize the buffer of ECB-A-SPECIAL-BUFFER-NAME with...\"
   (let ((x nil))

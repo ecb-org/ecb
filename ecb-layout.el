@@ -214,7 +214,7 @@
 
 (defcustom ecb-activate-before-new-frame-created-hook nil
   "*Hook run before the new ECB-frame is created.
-This has only an effect if `ecb-new-ecb-frame' is not nil \(otherwise this
+This has only an effect if `ecb-new-ecb-frame' is not nil (otherwise this
 hook is not evaluated)."
   :group 'ecb-layout
   :type 'hook)
@@ -300,13 +300,13 @@ ARG is an argument."
 (defcustom ecb-compile-window-height nil
   "*Height of the persistent compilation-window of ECB.
 If you want a compilation window shown at the bottom of the ECB-layout
-then set here the height of it \(Default is a height of 5). If you redraw the
+then set here the height of it (Default is a height of 5). If you redraw the
 current layout with `ecb-redraw-layout' then the compilation window (if any)
 has the height you set here. If the number is less than 1.0 the height is a
 fraction of the frame height.
 
 If you do not set a persistent compilation window then doing a compilation or
-displaying temp-buffers \(e.g. *Help*-buffers) splits temporally the edit
+displaying temp-buffers (e.g. *Help*-buffers) splits temporally the edit
 window vertically if the edit window is not splitted already or uses another
 edit window temporally for compilation output if the edit window is already
 splitted. This is the recommended value for this option because this is the
@@ -316,7 +316,7 @@ Beware: If you set a persistent compilation window then ECB displays all buffers
 for which `ecb-compilation-buffer-p' returns not nil in that persistent
 compilation window. If a buffer which should being displayed there is not
 displayed there then try to modify the options `ecb-compilation-buffer-names',
-`ecb-compilation-major-modes' or `ecb-compilation-predicates' \(in this
+`ecb-compilation-major-modes' or `ecb-compilation-predicates' (in this
 sequence).
 
 See also the options `ecb-compile-window-temporally-enlarge' and
@@ -324,7 +324,7 @@ See also the options `ecb-compile-window-temporally-enlarge' and
 `ecb-toggle-compile-window-height'!
 
 ECB offers the functionality of such a persistent compile-window regardless if
-the special ECB-windows are visible or not \(see the command
+the special ECB-windows are visible or not (see the command
 `ecb-toggle-ecb-windows').
 
 Regardless of the settings you define here: If you have destroyed or
@@ -422,7 +422,7 @@ This option takes only effect if `ecb-compile-window-height' is not nil!"
 
 (defcustom ecb-change-layout-preserves-compwin-state t
   "*Changing the layout preserves the state of the compile-window.
-This is for example useful if the user toggles between several layouts \(see
+This is for example useful if the user toggles between several layouts (see
 `ecb-toggle-layout') and wants to preserve the hidden-state of the
 compile-window."
   :group 'ecb-compilation
@@ -474,30 +474,30 @@ Selecting a node in a maximized tree-window is handled very smart by ECB:
 
 If a ecb-tree-buffer-name is not contained in this option then selecting a
 node in
-this maximized tree-buffer automatically \"minimizes\" that tree-window \(i.e.
+this maximized tree-buffer automatically \"minimizes\" that tree-window (i.e.
 displays all windows of the current layout) so the user can perform the next
-logical step \(e.g. the next logical step after selecting a directory in the
+logical step (e.g. the next logical step after selecting a directory in the
 directories-buffer is to select a source-file - therefore the sources-buffer
 of current layout has to be displayed - if the current layout contains one;
 the next logical step of selecting a source-file is probably to jump to a
 certain tag via the methods-buffer).
 
 If a ecb-tree-buffer-name is contained in this option then selecting a node in
-this tree-buffer automatically maximizes the next logical tree-window \(e.g.
+this tree-buffer automatically maximizes the next logical tree-window (e.g.
 directories --> sources, sources/history --> methods). But if the current
 maximized tree-buffer is also contained in the option
-`ecb-tree-do-not-leave-window-after-select' \(see also the
+`ecb-tree-do-not-leave-window-after-select' (see also the
 ecb-tree-buffer-command
 `ecb-toggle-do-not-leave-window-after-select' which is bound to `C-t' in each
 tree-buffer) then ECB does *not* maximize the next logical tree-window but
 point stays in the currently maximized tree-buffer so for example the user can
-select more than one node \(e.g. more than one source-file from the
+select more than one node (e.g. more than one source-file from the
 sources-buffer.
 
 The ecb-tree-buffer-name can either be defined as plain string or with a symbol
 which contains the buffer-name as value. The latter one is recommended for the
 builtin ECB-tree-buffers because then simply the related option-symbol can be
-used \(e.g. `ecb-directories-buffer-name', `ecb-sources-buffer-name' or
+used (e.g. `ecb-directories-buffer-name', `ecb-sources-buffer-name' or
 `ecb-history-buffer-name').
 
 In future versions this option will probably also allow to define the next
@@ -520,7 +520,7 @@ follows:
   "*Allow the compile-window to be shrunken below its height.
 A non nil value means ECB prevents the compile-window from being shrunken
 below the threshold of `ecb-compile-window-height' by displaying temp-buffers
-\(e.g. *Help* etc.) or after running compilations or greps. But interactively
+(e.g. *Help* etc.) or after running compilations or greps. But interactively
 it is always allowed to shrink it to every height!
 
 If nil then ECB does nothing to prevent being shrunken below the value of
@@ -846,7 +846,7 @@ the compile-window or the last selected edit-window is choosen) when the
 called command is called to choose the 1. next window (always true for
 scrolling another window or true when `other-window' called without prefix-arg
 or with prefix-arg equal 1). Otherwise the window ARG steps away is choosen
-\(in case of `other-window').
+(in case of `other-window').
 
 If there is an active minibuffer but the minibuffer-window is not selected
 then `other-window' and `scroll-other-window' behave like the original
@@ -868,7 +868,7 @@ This function gets seven arguments:
    another context then for `other-window'.
 The function has to return a window-object which is then used as \"other
 window\" for the command `other-window' or for scrolling another window
-\(e.g. with `scroll-other-window').
+(e.g. with `scroll-other-window').
 
 This function has to handle all properly situations for itself.
 `ecb-get-other-window-smart' is an example for such a function."
@@ -934,7 +934,7 @@ Per default this is only enabled for `switch-to-buffer'."
 
 (defcustom ecb-layout-window-sizes nil
   "*Specifies the sizes of the ECB windows for each layout.
-The easiest way \(and also the very strongly recommended way) to set this
+The easiest way (and also the very strongly recommended way) to set this
 option is to change the window sizes by dragging the window borders using
 the mouse and then store the window sizes by calling the command
 `ecb-store-window-sizes'. Next time the layout is redrawn the values stored in
@@ -946,12 +946,12 @@ the stored values will \"work\" for other frame sizes too. But if you call
 `ecb-store-window-sizes' with a prefix-argument then the fixed values of
 current width and height are stored!
 
-If this option is set \"by hand\" \(i.e. not by `ecb-store-window-sizes') then
+If this option is set \"by hand\" (i.e. not by `ecb-store-window-sizes') then
 the following is important:
 - Use always `customize-option', never `setq'!
 - It is recommended to use fractions of frame-width and -height!.
 - It is also recommended to use buffer-name-symbols instead of plain
-  buffer-names \(e.g. ecb-history-buffer-name instead of \" *ECB History*\")
+  buffer-names (e.g. ecb-history-buffer-name instead of \" *ECB History*\")
 - There must be an entry for each special ecb-buffer of that layout for which
   the sizes are stored.
 - The order of the sequence of the inserted window sizes doesn't matter
@@ -999,8 +999,8 @@ change."
 
 (defcustom ecb-toggle-layout-sequence '("left9" "left14")
   "*Toggle sequence for layout toggling with `ecb-toggle-layout'.
-Every element of this list has to be a valid layout-name \(a string) i.e.
-either one of the predefined layouts or one of the user-defined layouts \(see
+Every element of this list has to be a valid layout-name (a string) i.e.
+either one of the predefined layouts or one of the user-defined layouts (see
 `ecb-create-new-layout').
 
 You can add here as many layouts as you want but to use this option most
@@ -1008,13 +1008,13 @@ effective you should not add more than 2 or 3 layouts so every layout can be
 accessed very fast by toggling with `ecb-toggle-layout'. It is also senseful
 to add layouts which have the same principal outline, i.e. all their
 tree-buffers are on the same side of the frame and the
-ecb-tree-buffer-\"column\" \(or -\"row\") has identical size for the layouts.
+ecb-tree-buffer-\"column\" (or -\"row\") has identical size for the layouts.
 
 Recommended values are for example:
-- \(\"left10\" \"left15\"), toggles between methods and directories/history
-- \(\"left10\" \"left13\"), toggles between methods and directories
-- \(\"left10\" \"left14\"), toggles between methods and history
-- \(\"left10\" \"left13\" \"left14\"), toggles between methods, history and
+- (\"left10\" \"left15\"), toggles between methods and directories/history
+- (\"left10\" \"left13\"), toggles between methods and directories
+- (\"left10\" \"left14\"), toggles between methods and history
+- (\"left10\" \"left13\" \"left14\"), toggles between methods, history and
   directories
 
 See also option `ecb-show-sources-in-directories-buffer'.
@@ -1125,7 +1125,7 @@ If you use the eshell-integration of ECB then the function
 (defcustom ecb-layout-debug-mode nil
   "*Write debug-information about layout-operations in the Messages-buffer.
 Normally there should be no need to set this option to true but if there are
-problems to display buffers in the compile-window of ECB \(e.g. buffers which
+problems to display buffers in the compile-window of ECB (e.g. buffers which
 should be displayed there aren't or the temporally enlarging-mechanism does
 not do what you think it should do etc...) then please do the following steps:
 1. Set `ecb-layout-debug-mode' to not nil
@@ -1170,7 +1170,7 @@ done.")
 ;; `ecb-redraw-layout-full' ==> we store and use the height drawn by this
 ;; function.
 (defvar ecb-compile-window-height-lines nil
-  "Contains always the absolute number of lines \(incl. modeline) of the
+  "Contains always the absolute number of lines (incl. modeline) of the
 compile-window direct after a full redraw. Only set by
 `ecb-redraw-layout-full' and evaluated and used by *all* mechanisms of ECB
 which shrink back the compile-window to its specified height without doing a
@@ -1182,7 +1182,7 @@ command.")
 
 (defvar ecb-layout-default-window-sizes nil
   "Contains the the sizes of the ecb-windows of the current layout exactly as
-drawn by the layout-function \(see `ecb-redraw-layout-full').")
+drawn by the layout-function (see `ecb-redraw-layout-full').")
 
 ;; TODO: Klaus Berndl <klaus.berndl@sdm.de>: remove this later - and all usages.
 (defvar ecb-windows-hidden nil
@@ -1240,7 +1240,7 @@ If HIDDEN-STATE is not nil then it must be of the same type as
 `ecb-windows-hidden-state' is used.
 
 The return value is either nil if all ecb-windows are displayed
-\(i.e. no ecb-windows are hidden) or a list which sides of the
+(i.e. no ecb-windows are hidden) or a list which sides of the
 ecb-frame are hidden. This list contains an appropriate set of
 symbols of `left-side', `right-side' or `top-side'."
   (let ((state (or hidden-state ecb-windows-hidden-state)))
@@ -1306,7 +1306,7 @@ WINLIST is an argument."
                       windows-list))))
 
 (defun ecb-canonical-edit-windows-list (&optional winlist)
-  "Return a list of all current edit-windows \(starting from the left-most
+  "Return a list of all current edit-windows (starting from the left-most
 top-most window) in the order `other-window' would walk through these windows.
 These are all windows in the `ecb-frame' which are not identical to the
 compile-window and not identical to one of the visible ECB-windows and which
@@ -1324,7 +1324,7 @@ WINLIST is an argument."
                       windows-list))))
 
 (defun ecb-canonical-residual-windows-list (&optional winlist)
-  "Return a list of all current residual windows \(starting from the left-most
+  "Return a list of all current residual windows (starting from the left-most
 top-most window) in the order `other-window' would walk through these windows.
 These are all windows in the `ecb-frame' which are not identical to the
 compile-window and not identical to one of the visible ECB-windows.
@@ -1834,7 +1834,7 @@ for current layout."
 ;; =========== intelligent window function advices ===================
 
 (defmacro ecb-with-original-basic-functions (&rest body)
-  "Evaluates BODY with all adviced basic-functions of ECB deactivated \(means
+  "Evaluates BODY with all adviced basic-functions of ECB deactivated (means
 with their original definition). Restores always the previous state of the ECB
 adviced basic-functions, means after evaluating BODY it activates the advices
 of exactly the functions in `ecb-layout-basic-adviced-functions'!"
@@ -1848,7 +1848,7 @@ This means these function will remain adviced after deactivating ecb!"
 
 (defmacro ecb-with-original-permanent-layout-functions (&rest body)
   "Evaluates BODY with all adviced permanent-functions of ECB deactivated
-\(means with their original definition). Restores always the previous state of
+(means with their original definition). Restores always the previous state of
 the ECB adviced permanent-functions, means after evaluating BODY it activates
 the advices of exactly the functions in
  `ecb-permanent-adviced-layout-functions'!"
@@ -1858,7 +1858,7 @@ the advices of exactly the functions in
 (defun ecb-where-is-point (&optional win-list)
   "Return a cons-cell with the exact location of point in the ecb-frame.
 The car is one of `ecb' (point in a special ecb-window), `edit'
-\(point in an edit-window of the edit-area), `compile' (point in
+(point in an edit-window of the edit-area), `compile' (point in
 the compile window), `minibuf' (the minibuffer is the selected
 window) or `other-dedicated' (point is in a dedicated window
 which is not one of the special ecb-windows - some packages like
@@ -1887,7 +1887,7 @@ If there are 3 edit windows and point stays in the third one, then (edit . 3)
 is returned, even in layouts of type `left'.
 
 If the compile-window or the minibuffer is the selected window then
-\('compile . 1) rsp. (minibuf . 1) is returned."
+('compile . 1) rsp. (minibuf . 1) is returned."
   (when (equal (selected-frame) ecb-frame)
     (let ((win-list (or win-list (ecb-canonical-windows-list)))
           (type (cond ((memq (selected-window)
@@ -1914,9 +1914,9 @@ If the compile-window or the minibuffer is the selected window then
 (defun ecb-point-in-ecb-window-number (&optional windows-list)
   "Return nil if point stays not in an special ecb-window otherwise return 1
 if point is in the left/topmost ecb-window or 2 if in the next ecb-window and
-so on. Return the number of the ecb-windows \(if point is in an ecb-window) in
+so on. Return the number of the ecb-windows (if point is in an ecb-window) in
 the order `walk-windows' would go through the ecb-windows. If WINDOWS-LIST
-is not nil then it must be a current list of ecb-windows \(got by
+is not nil then it must be a current list of ecb-windows (got by
 `ecb-canonical-ecb-windows-list'). If WINDOWS-LIST is nil then a new
 ecb-window-list is computed via `ecb-canonical-ecb-windows-list'."
   (when (equal (selected-frame) ecb-frame)
@@ -1927,9 +1927,9 @@ ecb-window-list is computed via `ecb-canonical-ecb-windows-list'."
 (defun ecb-point-in-edit-window-number (&optional edit-windows-list)
   "Return nil if point stays not in an edit-window otherwise return 1 if point
 is in the left/topmost edit-window or 2 if in the next edit-window and so on.
-Return the number of the edit-window \(if point is in an edit-window) in the
+Return the number of the edit-window (if point is in an edit-window) in the
 order `walk-windows' would go through the edit-windows. If EDIT-WINDOWS-LIST
-is not nil then it must be a current list of edit-windows \(got by
+is not nil then it must be a current list of edit-windows (got by
 `ecb-canonical-edit-windows-list'). If EDIT-WINDOWS-LIST is nil then a new
 edit-window-list is computed via `ecb-canonical-edit-windows-list'."
   (when (equal (selected-frame) ecb-frame)
@@ -1947,7 +1947,7 @@ edit-window-list is computed via `ecb-canonical-edit-windows-list'."
   "Display SOURCE in the correct edit-window.
 What the correct window is depends on the setting in
 `ecb-mouse-click-destination' and the value of OTHER-EDIT-WINDOW
-\(for this see `ecb-combine-ecb-button/edit-win-nr').
+(for this see `ecb-combine-ecb-button/edit-win-nr').
 
 SOURCE is either a string, then it is a filename or a cons, then the car is
 the filename and the cdr is the buffer-name, whereas the latter one can be the
@@ -1960,21 +1960,21 @@ name of an indirect-buffer."
 (defun ecb-get-edit-window-by-number (edit-win-nr &optional edit-win-list)
   "Return that edit-window with number EDIT-WIN-NR. If EDIT-WIN-LIST is set
 then get it from that list otherwise from `ecb-canonical-edit-windows-list'.
-EDIT-WIN-NR must be an integer between 1 and length of EDIT-WIN-LIST \(rsp.
+EDIT-WIN-NR must be an integer between 1 and length of EDIT-WIN-LIST (rsp.
 `ecb-canonical-edit-windows-list')."
   (nth (1- edit-win-nr) (or edit-win-list (ecb-canonical-edit-windows-list))))
 
 (defun ecb-get-window-by-number (win-nr &optional win-list)
   "Return that window with number WIN-NR. If WIN-LIST is set
 then get it from that list otherwise from `ecb-canonical-windows-list'.
-WIN-NR must be an integer between 1 and length of WIN-LIST \(rsp.
+WIN-NR must be an integer between 1 and length of WIN-LIST (rsp.
 `ecb-canonical-windows-list')."
   (nth (1- win-nr) (or win-list (ecb-canonical-windows-list))))
 
 (defun ecb-get-ecb-window-by-number (ecb-win-nr &optional ecb-win-list)
   "Return that ecb-window with number ECB-WIN-NR. If ECB-WIN-LIST is set
 then get it from that list otherwise from `ecb-canonical-ecb-windows-list'.
-ECB-WIN-NR must be an integer between 1 and length of ECB-WIN-LIST \(rsp.
+ECB-WIN-NR must be an integer between 1 and length of ECB-WIN-LIST (rsp.
 `ecb-canonical-ecb-windows-list')."
   (nth (1- ecb-win-nr) (or ecb-win-list (ecb-canonical-ecb-windows-list))))
 
@@ -1990,7 +1990,7 @@ ECB-WIN-NR must be an integer between 1 and length of ECB-WIN-LIST \(rsp.
 
 (defun ecb-get-edit-window (other-edit-window)
   "Get the correct edit-window. Which one is the correct one depends on the
-value of OTHER-EDIT-WINDOW \(which is a value returned by
+value of OTHER-EDIT-WINDOW (which is a value returned by
 `ecb-combine-ecb-button/edit-win-nr') and `ecb-mouse-click-destination'.
 - OTHER-EDIT-WINDOW is nil: Get the edit-window according to the option
   `ecb-mouse-click-destination'.
@@ -2022,7 +2022,7 @@ value of OTHER-EDIT-WINDOW \(which is a value returned by
        (equal (selected-window) ecb-compile-window)))
 
 (defun ecb-point-in-ecb-tree-buffer ()
-  "Return not nil if point is in any of the standard tree-buffers \(see
+  "Return not nil if point is in any of the standard tree-buffers (see
 function `ecb-ecb-buffer-registry-name-list') of ECB and if the
 current buffer is displayed in the currently selected window."
   (when (and (equal (selected-frame) ecb-frame)
@@ -2034,7 +2034,7 @@ current buffer is displayed in the currently selected window."
 
 (defun ecb-point-in-dedicated-special-buffer ()
   "Return not nil if point is in any of the special dedicated buffers which
-are registrated via the macro `ecb-define-window-dedicator-to-ecb-buffer' \(see
+are registrated via the macro `ecb-define-window-dedicator-to-ecb-buffer' (see
 `ecb-dedicated-special-buffers') and if the current buffer is displayed in the
 currently selected window."
   (when (equal (selected-frame) ecb-frame)
@@ -2052,7 +2052,7 @@ buffer-object or a buffer-name."
 
 (defun ecb-goto-ecb-window (ecb-buffer-name)
   "Select that ecb-window displaying the special ecb-buffer ECB-BUFFER-NAME.
-Only buffer-names defined for the current layout \(see function
+Only buffer-names defined for the current layout (see function
 `ecb-buffer-is-ecb-buffer-of-current-layout-p') or the buffer-name of the
 integrated speedbar are accepted. If such a window can not be selected then
 probably because another ecb-window of current layout is currently maximized;
@@ -2085,7 +2085,7 @@ same as if `ecb-mouse-click-destination' is set to `last-point'."
       (ecb-select-edit-window))))
 
 (defun ecb-goto-window-edit1 ()
-  "Make the \(first) edit-window window the current window."
+  "Make the (first) edit-window window the current window."
   (interactive)
   (when ecb-minor-mode
     (raise-frame ecb-frame)
@@ -2093,7 +2093,7 @@ same as if `ecb-mouse-click-destination' is set to `last-point'."
     (ecb-select-edit-window 1)))
 
 (defun ecb-goto-window-edit2 ()
-  "Make the second edit-window \(if available) window the current window."
+  "Make the second edit-window (if available) window the current window."
   (interactive)
   (when ecb-minor-mode
     (raise-frame ecb-frame)
@@ -2106,12 +2106,12 @@ The command offers a list of all edit-windows by buffer-name. Selecting the
 buffer-name will select the displaying window. Which edit-windows are offered
 depends on the currently selected window: If not an edit-window is the
 currently selected-window then all edit-windows are offered in canonical order
-\(means from top-left to button-right). If an edit-window is the currently
-selected-window then all other\(!) edit-windows are offered, beginning with
-the next edit-window to the current edit-window \(the following edit-windows
+(means from top-left to button-right). If an edit-window is the currently
+selected-window then all other(!) edit-windows are offered, beginning with
+the next edit-window to the current edit-window (the following edit-windows
 also in canonical order). If there is only one senseful
 destination-edit-window then this window is immediately selected, without
-confirmation \(e.g.: There are two edit-windows and point stays in one of
+confirmation (e.g.: There are two edit-windows and point stays in one of
 them. Or there is only one edit-window and point stays either in one of the
 special ecb-windows or in the compile-window).
 
@@ -2130,12 +2130,12 @@ The command offers a list of all special ecb-windows by buffer-name. Selecting
 the buffer-name will select the displaying window. Which special ecb-windows
 are offered depends on the currently selected window: If not a special
 ecb-window is the currently selected-window then all edit-windows are offered
-in canonical order \(means from top-left to button-right). If an ecb-window is
-the currently selected-window then all other\(!) special ecb-windows are
+in canonical order (means from top-left to button-right). If an ecb-window is
+the currently selected-window then all other(!) special ecb-windows are
 offered, beginning with the next special ecb-window to the current ecb-window
-\(the following special ecb-windows also in canonical order). If there is only
+(the following special ecb-windows also in canonical order). If there is only
 one senseful destination-ecb-window then this window is immediately selected,
-without confirmation \(e.g.: There are two special ecb-windows and point stays
+without confirmation (e.g.: There are two special ecb-windows and point stays
 in one of them. Or there is only one ecb-window and point stays either in one
 of the edit-windows or in the compile-window).
 
@@ -2155,12 +2155,12 @@ window. Selecting the buffer-name will make the displaying window the
 selected-window. Which windows are offered depends on the currently selected
 window at call-time: If not a window contained in WIN-LIST is currently the
 selected-window then all windows of WIN-LIST are offered in canonical order
-\(means from top-left to button-right). If a window contained in WIN-LIST is
-currently the selected-window then all other\(!) windows of WIN-LIST are
+(means from top-left to button-right). If a window contained in WIN-LIST is
+currently the selected-window then all other(!) windows of WIN-LIST are
 offered, beginning with the next edit-window to the currently selected window
-\(the following windows also in canonical order). If there is only one
+(the following windows also in canonical order). If there is only one
 senseful destination-window then this window is immediately selected, without
-confirmation \(e.g. if WIN-LIST is the list of all edit-windows: There are two
+confirmation (e.g. if WIN-LIST is the list of all edit-windows: There are two
 edit-windows and point stays in one of them. Or there is only one edit-window
 and point stays either in one of the special ecb-windows or in the
 compile-window).
@@ -2225,7 +2225,7 @@ possible destinations are immediately shown in a completion-buffer."
 (defun ecb-select-edit-window (&optional edit-window-number)
   "Moves point into the edit-window. If optional EDIT-WINDOW-NUMBER
 is an integer then move point into the EDIT-WINDOW-NUMBER-nth edit-window
-\(beginning from 1). If EDIT-WINDOW-NUMBER is not nil but not an integer or an
+(beginning from 1). If EDIT-WINDOW-NUMBER is not nil but not an integer or an
 integer < 0 or > number of current available edit-windows then move point to
 the second edit-window if there is more than 1. If EDIT-WINDOW-NUMBER is nil
 then select the edit-window according to the value of the option
@@ -2495,7 +2495,7 @@ is temporally hidden then it will be displayed first.
 
 If there is no compile-window (`ecb-compile-window-height' is nil) then it
 splits the edit-window if unsplitted and displays BUFFER in the other
-edit-window but only if `pop-up-windows' is not nil \(otherwise the
+edit-window but only if `pop-up-windows' is not nil (otherwise the
 edit-window will not splitted).
 
 All buffers which are not \"compilation-buffers\" in the sense of
@@ -2504,7 +2504,7 @@ All buffers which are not \"compilation-buffers\" in the sense of
 the frame.
 
 If BUFFER is contained in `display-buffer-alist' or matches
-`display-buffer-alist' then `display-buffer-alist' will be called \(if
+`display-buffer-alist' then `display-buffer-alist' will be called (if
 not nil). But this behavior depends on the value of the option
 `ecb-ignore-special-display'. The values of `same-window-buffer-names' and
 `same-window-regexps' are supported as well.
@@ -2999,21 +2999,21 @@ reported but `delete-window' will be executed correctly."
   "The ECB-version of `delete-window'. Works exactly like the original
 function with the following ECB-adjustment:
 
-If optional argument WINDOW is nil \(i.e. probably called interactively): If
+If optional argument WINDOW is nil (i.e. probably called interactively): If
 called in a splitted edit-window then it works like as if all the edit-windows
 would be the only windows in the frame. This means the current edit-window
 which contains the point will be destroyed and its place will be occupied from
 another one. If called in the compile-window of ECB then the compile-window
-will be hidden \(like with `ecb-toggle-compile-window'). If called in an
+will be hidden (like with `ecb-toggle-compile-window'). If called in an
 unsplitted edit-window then nothing is done. If called in an ecb-window of the
 current ECB-layout there are two alternatives:
 - If the function is contained in `ecb-layout-always-operate-in-edit-window'
-  the right edit-window is selected \(depends on the value of the option
+  the right edit-window is selected (depends on the value of the option
   `ecb-mouse-click-destination') and does then it's job.
 - Otherwise the behavior depends on the value of the option
   `ecb-advice-window-functions-signal-error'.
 
-If optional argument WINDOW is a living window \(i.e. called from program): If
+If optional argument WINDOW is a living window (i.e. called from program): If
 WINDOW is an edit-window then this window is deleted, if WINDOW is the
 compile-window then it will be hidden and otherwise the behavior depends on
 `ecb-advice-window-functions-signal-error'."
@@ -3106,28 +3106,28 @@ reported but `delete-window' will be executed correctly."
   "The ECB-version of `delete-other-windows'. Works exactly like the
 original function with the following ECB-adjustment:
 
-If optional argument WINDOW is nil \(i.e. probably called interactively): If
+If optional argument WINDOW is nil (i.e. probably called interactively): If
 called in a splitted edit-window then it works like as if all the edit-windows
 would be the only windows in the frame. This means all other edit-windows
 besides the current edit-window which contains the point will be destroyed and
 the current edit-window fills the whole edit-area. Neither the special
 ecb-windows nor the compile-window will be destroyed!
 - If called in an unsplitted edit-window then either the compile-window will
-  be hidden \(if there is one) or nothing is done.
+  be hidden (if there is one) or nothing is done.
 - If called in one of the ecb-windows then the current one is maximized, i.e.
-  the other ecb-windows \(not the edit-windows!) are deleted.
+  the other ecb-windows (not the edit-windows!) are deleted.
 - If called in the compile window there are two
   alternatives:
   + If the function is contained in `ecb-layout-always-operate-in-edit-window'
-    the right edit-window is selected \(depends on the value of the option
+    the right edit-window is selected (depends on the value of the option
     `ecb-mouse-click-destination') and then it does it's job.
   + Otherwise the behavior depends on the value of the option
   `ecb-advice-window-functions-signal-error'.
 
-If optional argument WINDOW is a living window \(i.e. called from program): If
-WINDOW is an edit-window then this window is maximized \(i.e. the other
+If optional argument WINDOW is a living window (i.e. called from program): If
+WINDOW is an edit-window then this window is maximized (i.e. the other
 edit-window is deleted) if there are more at least 2 edit-windows otherwise
-the compile-window is deleted \(if there is one). If WINDOW is an ecb-window
+the compile-window is deleted (if there is one). If WINDOW is an ecb-window
 then only the other ecb-windows are deleted and in all other cases the
 behavior depends on `ecb-advice-window-functions-signal-error'."
   (let ((ad-return-value nil))
@@ -3281,7 +3281,7 @@ with the following ECB-adjustment:
 
 If called for a not-edit-window in the `ecb-frame' it stops with an error if
 `split-window' is not contained in the option
-`ecb-layout-always-operate-in-edit-window'! Besides this \(e.g. called for a
+`ecb-layout-always-operate-in-edit-window'! Besides this (e.g. called for a
 window in another frame than the `ecb-frame') it behaves like the original
 version."
   (let ((ad-return-value nil))
@@ -3323,11 +3323,11 @@ original but with some adaptions for ECB so this function works in a
 \"natural\" way:
 
 If called in any special ecb-window of the current ECB-layout then it goes
-always to an edit-window \(which one depends on the setting in
+always to an edit-window (which one depends on the setting in
 `ecb-mouse-click-destination') and then goes on as if called from this
 edit-window.
 
-If a compile-window is used \(i.e. `ecb-compile-window-height' is not nil)
+If a compile-window is used (i.e. `ecb-compile-window-height' is not nil)
 then \"compilation-buffers\" in the sense of `ecb-compilation-buffer-p' are
 always displayed in the compile-window. If the compile-window is temporally
 hidden then it will be displayed first. If no compile-window is used it
@@ -3339,7 +3339,7 @@ edit-windows - if the destination-buffer is already displayed in one of the
 edit-windows then this one is used otherwise it behaves like the original.
 
 If called within an edit-window it behaves like the original function except
-for compilation-buffers \(if a compile-window is used, see above)."
+for compilation-buffers (if a compile-window is used, see above)."
   (let ((ad-return-value nil))
   (if (or (not ecb-minor-mode)
           (not (equal (selected-frame) ecb-frame)))
@@ -3364,13 +3364,13 @@ for compilation-buffers \(if a compile-window is used, see above)."
 with the following enhancements for ECB:
 
 \"compilation-buffers\" in the sense of `ecb-compilation-buffer-p' will be
-displayed always in the compile-window of ECB \(if `ecb-compile-window-height'
+displayed always in the compile-window of ECB (if `ecb-compile-window-height'
 is not nil) - if the compile-window is temporally hidden then it will be
 displayed first. If you do not want this you have to modify the options
 `ecb-compilation-buffer-names', `ecb-compilation-major-modes' or
 `ecb-compilation-predicates'.
 
-If called for non \"compilation-buffers\" \(s.a.) from outside the edit-area
+If called for non \"compilation-buffers\" (s.a.) from outside the edit-area
 of ECB it behaves as if called from an edit-window if `switch-to-buffer' is
 contained in the option `ecb-layout-always-operate-in-edit-window'. Otherwise
 an error is reported."
@@ -3420,10 +3420,10 @@ an error is reported."
 
 (defun ecb-advice-other-window-for-scrolling (ecb-layout-advice-orig &rest ecb-layout-advice-args)
   "This function determines the window which is scrolled if any of the
-\"other-window-scrolling-functions\" is called \(e.g. `scroll-other-window'):
+\"other-window-scrolling-functions\" is called (e.g. `scroll-other-window'):
 
 If the option `ecb-scroll-other-window-scrolls-compile-window' is not nil
-\(maybe set by `ecb-toggle-scroll-other-window-scrolls-compile') and a
+(maybe set by `ecb-toggle-scroll-other-window-scrolls-compile') and a
 compile-window is visible then always the current buffer in the compile-window
 is scrolled!
 
@@ -3509,7 +3509,7 @@ macro `ecb-with-ecb-advice' instead if you need this adviced version of
 (defun ecb-split-hor (amount &optional dont-switch-window use-frame)
   "Splits the current-window horizontally and returns the absolute amount in
 columns. If AMOUNT is greater than -1.0 and lower than +1.0 then the value is
-multiplied with the current window-width \(frame-width if USE-FRAME is not nil).
+multiplied with the current window-width (frame-width if USE-FRAME is not nil).
 DONT-SWITCH-WINDOW is an argument."
   (let ((abs-amout (ecb-normalize-number amount (if use-frame
                                                     (frame-width)
@@ -3525,7 +3525,7 @@ DONT-SWITCH-WINDOW is an argument."
 (defun ecb-split-ver (amount &optional dont-switch-window use-frame)
   "Splits the current-window and returns the absolute amount in lines. If
 AMOUNT is greater than -1.0 and lower than +1.0 then the value is multiplied
-with the current window-height \(frame-height if USE-FRAME is not nil).
+with the current window-height (frame-height if USE-FRAME is not nil).
 DONT-SWITCH-WINDOW is an argument."
   (let ((abs-amout (ecb-normalize-number amount (if use-frame
                                                     (1- (frame-height))
@@ -3549,7 +3549,7 @@ DONT-SWITCH-WINDOW is an argument."
   "Return a list of all registered ecb-buffers.
 
 This are all buffers which are registrated via the macro
-`ecb-define-window-dedicator-to-ecb-buffer' \(these are mainly the
+`ecb-define-window-dedicator-to-ecb-buffer' (these are mainly the
 standard tree-buffers of ECB plus the integrated speedbar-buffer
 and the symboldef-buffer, but in general it can be more if there
 are additional buffers registrated, e.g. by other applications).
@@ -3564,7 +3564,7 @@ function `ecb-get-current-visible-ecb-buffers'. "
 
 (defun ecb-get-current-visible-ecb-buffers (&optional window-list)
   "Return a list of all buffer-objects displayed in a currently visible and
-dedicated special ecb-window. The superset of all possible \(because
+dedicated special ecb-window. The superset of all possible (because
 registered) special ecb-buffers are available by
 `ecb-dedicated-special-buffers'.
 If window-list is not nil then this list is used otherwise it will be
@@ -3610,7 +3610,7 @@ BUFFER-OR-NAME ca be either a buffer-object or a buffer-name."
 (defun ecb-toggle-ecb-windows (&optional arg)
   "Toggle visibility of the ECB-windows.
 With prefix argument ARG, make visible if positive, otherwise invisible.
-This has nothing to do with \(de)activating ECB but only affects the
+This has nothing to do with (de)activating ECB but only affects the
 visibility of the ECB windows. ECB minor mode remains active!"
   (interactive "P")
   (unless (or (not ecb-minor-mode)
@@ -3651,7 +3651,7 @@ all other layout types toggling follows the intuitive way. With
 prefix argument ARG you will be asked which ecb-windows to hide
 if the current layout is of type left-right.
 
-This has nothing to do with \(de)activating ECB but only affects the
+This has nothing to do with (de)activating ECB but only affects the
 visibility of the ECB windows. ECB minor mode remains active!"
   (interactive "P")
   (unless (or (not ecb-minor-mode)
@@ -3817,7 +3817,7 @@ Afterwards ECB-BUFFER-NAME is the only visible special ECB-buffer. If optional
 arg PRESERVE-SELECTED-WINDOW is nil then after maximizing always the current
 edit-window is selected and if not nil then the currently selected window-type
 does not change which means: If any ecb-window was selected before maximizing
-then after maximizing the maximized ecb-window is selected \(regardless if its
+then after maximizing the maximized ecb-window is selected (regardless if its
 the same as before the maximizing). If the compile window was selected before
 then it will be selected also after. If an edit-window was selected before it
 will be selected also after."
@@ -3851,7 +3851,7 @@ Afterwards ECB-BUFFER-NAME is the only visible special ECB-buffer. If optional
 arg PRESERVE-SELECTED-WINDOW is nil then after maximizing always the current
 edit-window is selected and if not nil then the currently selected window-type
 does not change which means: If any ecb-window was selected before maximizing
-then after maximizing the maximized ecb-window is selected \(regardless if its
+then after maximizing the maximized ecb-window is selected (regardless if its
 the same as before the maximizing). If the compile window was selected before
 then it will be selected also after. If an edit-window was selected before it
 will be selected also after."
@@ -3928,10 +3928,10 @@ following structure:
    `window-point' and fourth subelement is the result of `ecb-get-window-size'
    for this window. This data-list has the same ordering as
    `ecb-canonical-edit-windows-list'.
-4. Data of the compile window or nil \(if there is no compile-window visible):
+4. Data of the compile window or nil (if there is no compile-window visible):
    List with first elem is the buffer of the compile-window, second elem is
    current point of the compile-buffer if the compile-window is selected
-   \(otherwise nil) and third elem is the current height of the
+   (otherwise nil) and third elem is the current height of the
    compile-window.
 5. The window sizes of the ecb-windows as returned by
    `ecb-get-ecb-window-sizes'"
@@ -3974,7 +3974,7 @@ This defines a function DEDICATOR which makes the selected window
 dedicated to that buffer-name hold in BUFFER-NAME-SYMBOL. Do not
 quote DEDICATOR and BUFFER-NAME-SYMBOL. TREE-BUFFER-P has to be
 not nil if the ecb-window displays a tree-buffer created with
-`ecb-define-tree-buffer-creator' \(in this case BUFFER-NAME-SYMBOL
+`ecb-define-tree-buffer-creator' (in this case BUFFER-NAME-SYMBOL
 muts be equal to the argument TREE-BUFFER-NAME-SYMBOL of that
 macro). DOCSTRING is the docstring for DEDICATOR. BODY is all the
 program-code of DEDICATOR which will be run encapsulated within a
@@ -3982,17 +3982,17 @@ call to `ecb-with-dedicated-window'.
 
 Example:
 
-\(ecb-define-window-dedicator-to-ecb-buffer ecb-set-history-buffer
+(ecb-define-window-dedicator-to-ecb-buffer ecb-set-history-buffer
     ecb-history-buffer-name t
   \"Display the History-buffer in current window and make window
 dedicated to the history buffer.\"
-  \(switch-to-buffer ecb-history-buffer-name))
+  (switch-to-buffer ecb-history-buffer-name))
 
 This dedicates a window to a buffer with name
 `ecb-history-buffer-name' by defining a function
 `ecb-set-history-buffer' registered as \"window-dedicator\" for
 this buffer. The buffer with name `ecb-history-buffer-name' is of
-type tree-buffer. The BODY \(in this example only a call to
+type tree-buffer. The BODY (in this example only a call to
 switch-to-buffer) will run within the macro
 `ecb-with-dedicated-window'!"
   `(eval-and-compile
@@ -4097,7 +4097,7 @@ This variable is only modified by `ecb-available-layouts-add' and
 ;; Accessors for `ecb-available-layouts':
 (defun ecb-available-layouts-of-type (type)
   "Return a list of all layout-names for given type TYPE. Type must be an
-element of `ecb-layout-types' or nil \(then return all layout-names
+element of `ecb-layout-types' or nil (then return all layout-names
 regardless of the type)."
   (if type (ecb-layout-type-p type t))
   (delete nil (mapcar (function (lambda (elem)
@@ -4160,15 +4160,15 @@ necessary to define the ECB-windows/buffers. This macro adds the layout with
 NAME and TYPE to the internal variable `ecb-available-layouts'.
 
 Preconditions for CREATE-CODE:
-1. Current frame is splitted at least in one edit-window and the column\(s)
-   (for layout types left, right and left-right) rsp. row \(for a top layout)
+1. Current frame is splitted at least in one edit-window and the column(s)
+   (for layout types left, right and left-right) rsp. row (for a top layout)
    for the special ECB-windows/buffers. Depending on the value of the option
    `ecb-compile-window-height' there is also a compile window at the bottom of
    the frame which is stored in `ecb-compile-window'.
 
 2. All windows are not dedicated.
 
-3. Neither the edit-window nor the compile-window \(if there is one) are
+3. Neither the edit-window nor the compile-window (if there is one) are
    selected for types left, right and top. For type left-right the left
    column-window is selected.
 
@@ -4176,8 +4176,8 @@ Preconditions for CREATE-CODE:
    disabled!
 
 Things CREATE-CODE has to do:
-1. Splitting the ECB-windows-column\(s)/row \(s.a.) in all the ECB-windows the
-   layout should contain \(e.g. directories, sources, methods and history).
+1. Splitting the ECB-windows-column(s)/row (s.a.) in all the ECB-windows the
+   layout should contain (e.g. directories, sources, methods and history).
    The split must not be done with other functions than `ecb-split-hor' and
    `ecb-split-ver'! It is recommended not to to use a \"hard\" number of
    split-lines or -columns but using fractions between -0.9 and +0.9! Tip: It
@@ -4209,11 +4209,11 @@ Things CREATE-CODE has to do:
    `ecb-define-window-dedicator-to-ecb-buffer' and must be used within the
    layout-definition.
 
-3. Every\(!) special ECB-window must be dedicated as described in 2.
+3. Every(!) special ECB-window must be dedicated as described in 2.
 
 4. CREATE-CODE must work correctly regardless if there is already a
-   compile-window \(stored in `ecb-compile-window') or not
-   \(`ecb-compile-window' is nil)
+   compile-window (stored in `ecb-compile-window') or not
+   (`ecb-compile-window' is nil)
 
 Things CREATE-CODE can do or can use:
 1. Using the values of `ecb-compile-window-height', `ecb-windows-width',
@@ -4222,16 +4222,16 @@ Things CREATE-CODE can do or can use:
 Things CREATE-CODE must NOT do:
 1. Splitting the edit-window
 2. Creating a compile-window
-3. Deleting the edit-window, the compile-window \(if there is any) or the
-   ECB-windows-column\(s)/row \(see Precondition 1.)
+3. Deleting the edit-window, the compile-window (if there is any) or the
+   ECB-windows-column(s)/row (see Precondition 1.)
 4. Referring to the values of `ecb-edit-window' or `ecb-compile-window'
    because these values are always nil or undefined during CREATE-CODE.
 5. Using the function `ecb-compile-window-live-p'.
 
 Postconditions for CREATE-CODE:
 1. The edit-window must be the selected window and must not be dedicated.
-2. Every window besides the edit-window \(and the compile-window) must be
-   a dedicated window \(e.g. a ECB-tree-window)."
+2. Every window besides the edit-window (and the compile-window) must be
+   a dedicated window (e.g. a ECB-tree-window)."
   `(progn
      (ecb-layout-type-p (quote ,type) t)
      (eval-and-compile
@@ -4317,7 +4317,7 @@ first element of LAYOUT-LIST is returned."
 (defun ecb-change-layout (&optional preselect-type)
   "Change to one of current available layouts.
 For this TAB-completion is offered. If optional argument PRESELECT-TYPE is not
-nil then you can preselect a layout-type \(TAB-completion is offered too) and
+nil then you can preselect a layout-type (TAB-completion is offered too) and
 then will be asked only for layouts of that preselected type.
 
 Note: Do not use this function from within elisp-programs; use
@@ -4357,7 +4357,7 @@ already full then the oldest item is dumped to make room.")
 
 (defun ecb-window-config-cache-add (ecb-window-config)
   "Add ECB-WINDOW-CONFIG to the `ecb-window-config-cache'-ring. The new config
-will be added as the newest \(last) item. If the cache is full \(see
+will be added as the newest (last) item. If the cache is full (see
 `ecb-window-config-cache-size'), dump the oldest item to make room."
   (ecb-window-config-cache-init)
   (ecb-ring-insert ecb-window-config-cache ecb-window-config))
@@ -4372,7 +4372,7 @@ If the cache does not contain such an element then nil is returned."
         (assq emacs-window-config configs))))
 
 (defun ecb-window-config-cache-get-latest ()
-  "Get the newest \(last) cache-item."
+  "Get the newest (last) cache-item."
   (if (and (ecb-ring-p ecb-window-config-cache)
            (not (ecb-ring-empty-p ecb-window-config-cache)))
       (ecb-ring-ref ecb-window-config-cache 0)))
@@ -4534,21 +4534,21 @@ Do not call this command from elisp-program but only interactively!
 
 Called without a prefix-argument the state of the ECB-frame-layout will
 preserved. This means:
-- The state of compile-window \(hidden or visible) will be preserved but if
+- The state of compile-window (hidden or visible) will be preserved but if
   visible then the height will be as specified in `ecb-compile-window-height'.
-- The state of the ECB-windows will be preserved \(hidden or visible) but if
-  visible then the sizes will be as specified in the layout \(and with the
+- The state of the ECB-windows will be preserved (hidden or visible) but if
+  visible then the sizes will be as specified in the layout (and with the
   options `ecb-windows-width' and `ecb-windows-height') or as stored with
   `ecb-store-window-sizes'.
 
-If called with ONE prefix-argument \(\[C-u]) then the layout will be drawn
-with all ECB-windows and also with a visible compile-window \(when
+If called with ONE prefix-argument (\[C-u]) then the layout will be drawn
+with all ECB-windows and also with a visible compile-window (when
 `ecb-compile-window-height' is not nil). The splitting-state of the edit-area
 will be preserved.
 
-If called with TWO prefix-arguments \(i.e. hitting \[C-u] twice: \[C-u]
+If called with TWO prefix-arguments (i.e. hitting \[C-u] twice: \[C-u]
 \[C-u]) then an emergency-redraw will be performed. This means the same as if
-called with one prefix-argument \(s.a.) but the splitting-state of the
+called with one prefix-argument (s.a.) but the splitting-state of the
 edit-area will NOT be preserved but all edit-windows besides the current one
 will be deleted. Use this only if there are some anomalies after standard
 redraws!
@@ -5114,7 +5114,7 @@ contain the buffer before the emergency-redraw."
   "Toggles between the layouts defined in `ecb-toggle-layout-sequence'.
 See also option `ecb-show-sources-in-directories-buffer'.
 
-If optional argument LAST-ONE is not nil \(e.g. called with a prefix-arg) then
+If optional argument LAST-ONE is not nil (e.g. called with a prefix-arg) then
 always the last selected layout was choosen regardless of the setting in
 `ecb-toggle-layout-sequence'. The last selected layout is always that layout
 which was current direct before the most recent layout-switch. So now a user
@@ -5145,10 +5145,10 @@ and -height of the ecb-frame, so the stored values will \"work\" for other
 frame sizes too. If a permanent compile-window is visible then ECB will tell
 you that window-sizes should be stored with hidden compile-window and ask you
 if you want proceed; if you proceed then the window-heights will be stored as
-fractions of current \(frame-height minus current visible
+fractions of current (frame-height minus current visible
 compile-window-height) so you should ensure that the current compile-window
 has its standard-height as specified in `ecb-compile-window-height'!. If FIX
-is not nil \(means called with a prefix argument) then always the fixed values
+is not nil (means called with a prefix argument) then always the fixed values
 of current width and height are stored!"
   (interactive "P")
   (when (equal (selected-frame) ecb-frame)
@@ -5190,7 +5190,7 @@ is the height. Per default both values are fractions of the frame-width (rsp.
 height) of the `ecb-frame' unless FIX is not nil. Optional third argument
 REF-SIZE is a cons where car is the referencial width and the cdr is the
 referencial height when the sizes should be computed as fractionals of the
-REF-SIZE; then the resulting sizes are floating-point-numbers) \(if FIX is
+REF-SIZE; then the resulting sizes are floating-point-numbers) (if FIX is
 nil). Default referencial width rsp. height are `frame-width' rsp.
 `frame-height' of the `ecb-frame'."
   (when window
@@ -5210,7 +5210,7 @@ nil). Default referencial width rsp. height are `frame-width' rsp.
   "Get all window-sizes of current visible ecb-windows. If FIX is not nil then
 fixed sizes are used otherwise fractions of current frame-width rsp. -height.
 If a permanent compile-window is visible then window-heights will be computed
-as fractions of current \(frame-height minus current visible
+as fractions of current (frame-height minus current visible
 compile-window-height)!
 Uses ECB-WIN-LIST or - if nil - computes it with the function
 `ecb-canonical-ecb-windows-list'.
@@ -5270,13 +5270,13 @@ floating-point-numbers. Default referencial width rsp. height are
   "Set the sizes of visible ecb-windows to WINDOW-SIZES.
 WINDOW-SIZES is a list where each element is a cons where the car
 is either the buffer-name of an ecb-buffer or the variable-symbol
-which holds the buffer-name of an ecb-buffer \(e.g. the symbol
+which holds the buffer-name of an ecb-buffer (e.g. the symbol
 `ecb-history-buffer-name'). The cdr is a cons where car is the
 width and the cdr is the height of the window. Width and height can either be
 fractions of current frame sizes or fixed values.
 
 The sizes are even changed if the windows-sizes are fixed, see the
-option `window-size-fixed' \(only available for GNU Emacs)."
+option `window-size-fixed' (only available for GNU Emacs)."
   (unless (ecb-windows-all-hidden)
     (ecb-do-with-unfixed-ecb-buffers
      (let ((sizes (or window-sizes ecb-layout-default-window-sizes))
@@ -5521,7 +5521,7 @@ With prefix argument ARG, make visible if positive, otherwise invisible. The
 height of the compile-window is always the current value of
 `ecb-compile-window-height'! If called and `ecb-compile-window-height' is nil
 then ECB asks for the height of the compile-window, sets this height as new
-value of `ecb-compile-window-height' and displays the compile-window \(so if
+value of `ecb-compile-window-height' and displays the compile-window (so if
 you have called this command by mistake and you do not want a compile-window
 you have to quit with `C-g')."
   (interactive "P")

@@ -116,11 +116,11 @@ windows are numbered with increasing numbers in the sequence, functions like
 
 This can be used to jump to windows by number with commands like:
 
-  \(defun my-switch-to-window-number \(number)
+  (defun my-switch-to-window-number (number)
     \"Switch to the nth window\"
-    \(interactive \"P\")
-    \(if \(integerp number)
-        \(select-window \(nth number \(window-list)))))
+    (interactive \"P\")
+    (if (integerp number)
+        (select-window (nth number (window-list)))))
 "
   :group 'ecb-mode-line
   :set (function (lambda (symbol value)

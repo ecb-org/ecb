@@ -80,7 +80,7 @@ key-bindings only for the analyse-buffer of ECB."
 (defcustom ecb-analyse-show-node-info '(if-too-long . name)
   "*When to display which node-info in the analyse-buffer.
 Define which node info should displayed after moving the mouse over a node
-\(or after a shift click onto the node) in the analyse-buffer.
+(or after a shift click onto the node) in the analyse-buffer.
 
 You can define \"when\" a node-info should be displayed:
 See `ecb-directories-show-node-info' for the possible choices.

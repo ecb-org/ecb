@@ -99,10 +99,10 @@ alias is set, the path is used as display name.
 
 Lisp-type of this option: The value must be a list L whereas each element of L
 is either
-- a simple string which has to be the full path of a directory \(this string
+- a simple string which has to be the full path of a directory (this string
   is displayed in the directory-browser of ECB) or
 - a 2-element list whereas the first element is the full path of a directory
-  \(string) and the second element is an arbitrary alias \(string) for this
+  (string) and the second element is an arbitrary alias (string) for this
   directory which is then displayed instead of the underlying directory."
   :group 'ecb-directories
   :group 'ecb-most-important
@@ -126,11 +126,11 @@ This is done during the auto. windows synchronization which happens if a file
 is opened not via the file/directory-browser of ECB. In such a situation ECB
 adds the path of the new file auto. to `ecb-source-path' at least temporally
 for the current Emacs session. This option defines two things:
-1. Should only the root-part \(which means for Unix-like systems always '/'
+1. Should only the root-part (which means for Unix-like systems always '/'
    and for windows-like systems the drive) of the new file be added as
    source-path to `ecb-source-path' or the whole directory-part? For
-   remote-files \(e.g. tramp, ange-ftp- or efs-files) the root-part is the
-   complete host-part + the root-dir at that host \(example:
+   remote-files (e.g. tramp, ange-ftp- or efs-files) the root-part is the
+   complete host-part + the root-dir at that host (example:
    /berndl@ecb.sourceforge.net:/ would be the root-part of
    /berndl@ecb.sourceforge.net:/tmp/test.txt).
 2. Should this path be added for future sessions too?
@@ -138,10 +138,10 @@ for the current Emacs session. This option defines two things:
 The value of this option is a cons-cell where the car is a boolean for 1. and
 the cdr is a boolean for 2.
 
-A value of not nil for the car \(1.) is reasonably if a user often opens files
+A value of not nil for the car (1.) is reasonably if a user often opens files
 not via the ECB-browser which are not located in any of the paths of
-`ecb-source-path' because then only one path for each drive \(windows) or the
-root-path \(unix) is added to the directory buffer of ECB."
+`ecb-source-path' because then only one path for each drive (windows) or the
+root-path (unix) is added to the directory buffer of ECB."
   :group 'ecb-directories
   :type '(cons (boolean :tag "Add only root path")
                (boolean :tag "Ask for saving for future sessions")))
@@ -195,7 +195,7 @@ layouts sources should be displayed in the directories window."
 (defcustom ecb-directories-show-node-info '(if-too-long . path)
   "*When to display which node-info in the directories-buffer.
 Define which node info should be displayed after moving the mouse
-over a node \(or after a shift click onto the node) in the
+over a node (or after a shift click onto the node) in the
 directories-buffer.
 
 You can define \"when\" a node-info should be displayed:
@@ -203,7 +203,7 @@ You can define \"when\" a node-info should be displayed:
 - if-too-long: Node info is only displayed by moving with the mouse over a
   node does not fit into the window-width of the tree-buffer window.
   In the ECB directories buffer this means also if a node is shortend or if
-  the node has an alias \(see `ecb-source-path').
+  the node has an alias (see `ecb-source-path').
 - shift-click: Node info is only displayed after a shift click with the
   primary mouse button onto the node.
 - never: Node info is never displayed.
@@ -282,16 +282,16 @@ directories-buffer."
                                           (".*" . 50))
   "*Cache contents of certain directories.
 This can be useful if `ecb-source-path' contains directories with many files
-and subdirs, especially if these directories are mounted net-drives \(\"many\"
+and subdirs, especially if these directories are mounted net-drives (\"many\"
 means here something > 1000, dependent of the speed of the net-connection and
 the machine). Or if it contains remote-source-paths which means paths in the
 sense of tramp, ange-ftp or efs. For these directories actualizing the
-sources- and/or directories- buffer of ECB \(if displayed in current layout!)
+sources- and/or directories- buffer of ECB (if displayed in current layout!)
 can slow down dramatically so a caching increases speed a lot.
 
 The value of this option is a list where the each element is a cons-cell and
 looks like:
-  \(<dir-regexp> . <filenumber threshold>)
+  (<dir-regexp> . <filenumber threshold>)
 <dir-regexp>: Regular expression a directory must match to be cached.
 <filenumber threshold>: Number of directory contents must exceed this number.
 
@@ -301,7 +301,7 @@ threshold AND the directory-name does not match and regexp of
 `ecb-cache-directory-contents-not'!
 
 The cache entry for a certain directory will be refreshed and actualized only
-by using the POWER-click \(see `ecb-primary-secondary-mouse-buttons') in the
+by using the POWER-click (see `ecb-primary-secondary-mouse-buttons') in the
 directories-buffer of ECB.
 
 Default-value: ECB caches the contents of all remote directories regardless of
@@ -309,15 +309,15 @@ the size and all other directories if more than 50 entries are contained.
 
 Examples:
 
-An entry \(\"/usr/home/john_smith/bigdir*\" . 1000) means the contents of
+An entry (\"/usr/home/john_smith/bigdir*\" . 1000) means the contents of
 every subdirectory of the home-directory of John Smith will be cached if the
 directory contains more than 1000 entries and its name begins with \"bigdir\".
 
-An entry \(\".*\" . 1000) caches every directory which has more than 1000
+An entry (\".*\" . 1000) caches every directory which has more than 1000
 entries.
 
-An entry \(\"^/\\\\\(\[^:/]*@\\\\)?\\\\\(\[^@:/]*\\\\):.*\" . 0) caches every
-remote \(in the sense of tramp, ange-ftp or efs) directory regardless of the
+An entry (\"^/\\\\\(\[^:/]*@\\\\)?\\\\\(\[^@:/]*\\\\):.*\" . 0) caches every
+remote (in the sense of tramp, ange-ftp or efs) directory regardless of the
 number of entries.
 
 Please note: If you want your home-dir being cached then you MUST NOT use
@@ -338,12 +338,12 @@ directory-contents will never being cached. See `ecb-cache-directory-contents'
 to see when a directory will be cached.
 
 This option can be useful when normally all directories with a certain amount
-of content \(files and subdirs) should be cached but some special directories
+of content (files and subdirs) should be cached but some special directories
 not. This can be achieved by:
-- setting `ecb-cache-directory-contents' to \(\".*\" . 500): Caches all
+- setting `ecb-cache-directory-contents' to (\".*\" . 500): Caches all
   directories with more then 500 entries
 - setting `ecb-cache-directory-contents-not' to a value which matches these
-  directories which should not being cached \(e.g. \(\"/usr/home/john_smith\")
+  directories which should not being cached (e.g. (\"/usr/home/john_smith\")
   excludes the HOME-directory of John Smith from being cached).
 
 Please note: If you want your home-dir exclude from being cached then you MUST
@@ -354,7 +354,7 @@ NOT use \"~\" because ECB tries always to match full path-names!"
 (defcustom ecb-ping-program "ping"
   "Program to send network test packets to a host.
 The set ping-program is used to test if a remote host of a remote
-path \(e.g. a tramp-, ange-ftp- or efs-path) is accessible. See
+path (e.g. a tramp-, ange-ftp- or efs-path) is accessible. See
 also `ecb-ping-options'."
   :group 'ecb-directories
   :type  'string)
@@ -389,19 +389,19 @@ See also `ecb-ping-program'."
 (defcustom ecb-host-accessible-check-valid-time nil
   "Time in seconds a cached accessible-state of a remote host is valid.
 This option is a list where each element specifies how long for a certain
-remote host the cached ping-state \(i.e. if the host is accessible or not)
+remote host the cached ping-state (i.e. if the host is accessible or not)
 should be valid. During this time-intervall ECB pings such a remote host only
 once, all other checks use the cached value of that real check. But it the
 cached value is older than the value of this option ECB will ping again.
 
 Per default ECB discards after 1 minute the cached ping-state of each remote
 host. But if you are sure that a certain remote host is always accessible
-\(i.e. means in consequence that you are always online when working with ECB
+(i.e. means in consequence that you are always online when working with ECB
 and remote-paths) then add an entry to this option with a high valid-interval.
 
-Examples: An entry \(\".*sourceforge.*\" . 3600) ensures that all remote hosts
+Examples: An entry (\".*sourceforge.*\" . 3600) ensures that all remote hosts
 machting the string \"sourceforge\" will only once pinged during one hour. Or
-\(\".*\" . 300) would ensure that every remote host would be pinged only once
+(\".*\" . 300) would ensure that every remote host would be pinged only once
 during 5 minutes."
   :group 'ecb-directories
   :type '(repeat (cons (regexp :tag "Remote host regexp")
@@ -486,7 +486,7 @@ Conditions for such a function:
   displaying the results.
 
 Normally one of the standard-grepping functions like `lgrep',
-`grep' or `igrep' \(or some wrappers around it) should be used!"
+`grep' or `igrep' (or some wrappers around it) should be used!"
   :group 'ecb-directories
   :group 'ecb-sources
   :type 'function)
@@ -501,7 +501,7 @@ For more Details see option `ecb-grep-function' and replace \"grep\" with
 \"recursive grep\".
 
 Normally one of the standard-grepping functions like `rgrep',
-`grep-find' or `igrep-find' \(or some wrappers around it) should
+`grep-find' or `igrep-find' (or some wrappers around it) should
 be used!"
   :group 'ecb-directories
   :group 'ecb-sources
@@ -520,7 +520,7 @@ associated files reside in the same directory.
 
 Each function added to this hook will be called with two arguments: The
 directory which was current _before_ the directory-change-trigger and the
-directory which was now the current \(i.e. after the trigger).
+directory which was now the current (i.e. after the trigger).
 
 Example: If you switch from a filebuffer \"~/.emacs\" to a filebuffer
 \"/tmp/test.txt\" then the functions of this hook will be called with the
@@ -623,7 +623,7 @@ then activating ECB again!"
 (defcustom ecb-sources-show-node-info '(if-too-long . name)
   "*When to display which node-info in the sources-buffer.
 Define which node info should be displayed after moving the mouse
-over a node \(or after a shift click onto the node) in the
+over a node (or after a shift click onto the node) in the
 sources-buffer.
 
 You can define \"when\" a node-info should be displayed:
@@ -644,7 +644,7 @@ Do NOT set this option directly via setq but use always customize!"
                (choice :tag "What"
                        (const :tag "Node-name" :value name)
                        (const :tag "File info" :value file-info)
-                       (const :tag "File info \(full path)"
+                       (const :tag "File info (full path)"
                               :value file-info-full))))
 
 (defcustom ecb-sources-exclude-cvsignore nil
@@ -668,12 +668,12 @@ option to nil. This is the default."
   "*Specifies which files are shown as source files.
 This is done on directory-base, which means for each directory-regexp the
 files to display can be specified. If more than one directory-regexp matches
-the current selected directory then always the first one \(and its related
+the current selected directory then always the first one (and its related
 file-exclude/include-regexps) is used! If no directory-regexp matches then all
 files are displayed for the currently selected directory.
 
 Important note: It is recommended that the *LAST* element of this list should
-contain an always matching directory-regexp \(\".*\")!
+contain an always matching directory-regexp (\".*\")!
 
 So the value of this option is a list of cons-cells where the car is a
 directory regexp and the cdr is a 2 element list where the first element is a
@@ -689,7 +689,7 @@ and the directory contains a file .cvsignore which contains F as an entry!
 There are three predefined and useful combinations of an exclude and include
 regexp:
 - All files
-- All, but no backup, object, lib or ini-files \(except .emacs and .gnus). This
+- All, but no backup, object, lib or ini-files (except .emacs and .gnus). This
   means all files except those starting with \".\", \"#\" or ending with
   \"~\", \".elc\", \".obj\", \".o\", \".lib\", \".dll\", \".a\", \".so\".
   (but including .emacs and .gnus)
@@ -760,7 +760,7 @@ then activating ECB again!"
 
 (defcustom ecb-history-exclude-file-regexps '("TAGS$" "semantic\\.cache$")
   "*List of regexps which exclude source-files from being historized. Be aware
-that each always full filenames \(ie. incl. full path) are matched against
+that each always full filenames (ie. incl. full path) are matched against
 these regexps! Therefore be carefore with regexps beginning with ^!"
   :group 'ecb-history
   :type '(repeat (regexp :tag "Source-regexp")))
@@ -771,7 +771,7 @@ these regexps! Therefore be carefore with regexps beginning with ^!"
 (defcustom ecb-history-show-node-info '(always . name-path)
   "*When to display which node-info in the history-buffer.
 Define which node info should be displayed after moving the mouse
-over a node \(or after a shift click onto the node) in the
+over a node (or after a shift click onto the node) in the
 history-buffer.
 
 You can define \"when\" a node-info should be displayed:
@@ -792,7 +792,7 @@ Do NOT set this option directly via setq but use always customize!"
                (choice :tag "What"
                        (const :tag "Node-name" :value name)
                        (const :tag "Full path" :value path)
-                       (const :tag "Node-name \(Full path)" :value name-path))))
+                       (const :tag "Node-name (Full path)" :value name-path))))
 
 (defcustom ecb-history-make-buckets 'directory-with-source-path
   "*Bucketize the entries of the history-buffer.
@@ -902,7 +902,7 @@ There are three options:
 - auto: Removes automatically the corresponding history-entry after the buffer
   has been killed.
 - ask: Asks, if the history-entry should be removed after the kill.
-- nil: `kill-buffer' does not affect the history \(this is the default)."
+- nil: `kill-buffer' does not affect the history (this is the default)."
   :group 'ecb-history
   :type '(radio (const :tag "Remove history entry automatically"
                        :value auto)
@@ -943,7 +943,7 @@ details.
 
 Example for the definition of such a popupmenu-command:
 
-\(ecb-tree-buffer-defpopup-command ecb-my-special-dir-popup-function
+(ecb-tree-buffer-defpopup-command ecb-my-special-dir-popup-function
   \"Prints the name of the directory of the node under point.\"
   (let ((node-data=dir (ecb-tree-node->data node)))
      (message \"Dir under node: %s\" node-data=dir)))
@@ -1349,7 +1349,7 @@ backend which can be slow especialy for remote root-repositories!)
 Example: If `ecb-vc-recompute-state' (to get real state-values not
 only heuristic ones) should be used to check the state for CVS-managed files
 and `ecb-vc-state' for all other backends then an element
-\(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
+(ecb-vc-dir-managed-by-CVS . ecb-vc-recompute-state) should be added at the
 beginning of this option."
   :group 'ecb-version-control
   :group 'ecb-sources
@@ -1512,14 +1512,14 @@ has to be a list as returned by `ecb-sources-cache-get-filtered'."
 
 (defun ecb-sources-cache-get-full (dir)
   "Return the full value of a cached-directory DIR, means the 3-element-list
-\(ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
+(ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
 sources-buffer-string). If no
 cache-entry for DIR is available then nil is returned."
   (car (ecb-multicache-get-value 'ecb-filename-cache dir 'SOURCES)))
 
 (defun ecb-sources-cache-get-filtered (dir)
   "Return the filtered value of a cached-directory DIR, means the
-4-element-list \(ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
+4-element-list (ecb-tree-buffer-root, ecb-tree-buffer-displayed-nodes,
 sources-buffer-string, filter-regexp). If no cache-entry for DIR is available
 then nil is returned."
   (cdr (ecb-multicache-get-value 'ecb-filename-cache dir 'SOURCES)))
@@ -1618,7 +1618,7 @@ ECB."
 
 (defun ecb-host-accessible-cache-get (host valid-time)
   "Get the accessible-p value from the HOST-ACCESSIBLE-cache. If the cache
-entry is older then VALID-TIME \(in seconds) then it is discarded.
+entry is older then VALID-TIME (in seconds) then it is discarded.
 HOST is an argument."
   (let ((value (ecb-multicache-get-value 'ecb-filename-cache host
                                          'HOST-ACCESSIBLE)))
@@ -1678,7 +1678,7 @@ speedbar-window."
 (defun ecb-maximize-window-directories ()
   "Maximize the ECB-directories-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works also if the
+edit-window(s) are visible (and maybe a compile-window). Works also if the
 ECB-directories-window is not visible in current layout."
   (interactive)
   (if (equal ecb-use-speedbar-instead-native-tree-buffer 'dir)
@@ -1688,7 +1688,7 @@ ECB-directories-window is not visible in current layout."
 (defun ecb-maximize-window-sources ()
   "Maximize the ECB-sources-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works also if the
+edit-window(s) are visible (and maybe a compile-window). Works also if the
 ECB-sources-window is not visible in current layout."
   (interactive)
   (if (equal ecb-use-speedbar-instead-native-tree-buffer 'source)
@@ -1698,7 +1698,7 @@ ECB-sources-window is not visible in current layout."
 (defun ecb-maximize-window-history ()
   "Maximize the ECB-history-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works also if the
+edit-window(s) are visible (and maybe a compile-window). Works also if the
 ECB-history-window is not visible in current layout."
   (interactive)
   (ecb-maximize-ecb-buffer ecb-history-buffer-name t))
@@ -1763,7 +1763,7 @@ Under the following additional conditions some tasks are performed:
   is different from the source-file currently displayed in the
   ECB-tree-buffers:
 
-  Synchronizing all basic tree-buffers \(directories, sources, history,
+  Synchronizing all basic tree-buffers (directories, sources, history,
   methods) with the current buffer
 
 - Current buffer is a dired-buffer:
@@ -1862,7 +1862,7 @@ At the end the hooks in `ecb-basic-buffer-sync-hook' run."
 (defun ecb-expand-directory-tree (path node)
   "Expands the directory part so the node representing PATH is visible.
 Start with the childrens of NODE. Return not nil when an expansion has been
-done \(so normally the tree-buffer must be rebuild). Return nil if the
+done (so normally the tree-buffer must be rebuild). Return nil if the
 expansion-state of the tree can show without any further expansion the node
 representing PATH."
   (catch 'exit
@@ -2098,7 +2098,7 @@ So you get a better overlooking. There are three choices:
   being filtered. Insert the extension without leading dot!
 - Filter by regexp: Insert the filter as regular expression.
 - No filter: This means to display an entry for every file in the current
-  selected directory \(all except these filter already filtered out by
+  selected directory (all except these filter already filtered out by
   `ecb-source-file-regexps' and `ecb-sources-exclude-cvsignore').
 Such a filter is only applied to the current selected directory, i.e. each
 directory has its own filtered sources-buffer."
@@ -2206,13 +2206,13 @@ FILTER-DISPLAY is an argument."
 This is a list created from all elements of `ecb-source-path' and all
 source-paths created by `ecb-source-path-functions'.
 
-Each element is a cons whereas car is the normed and expanded pathname \(done by
-`ecb-fix-filename') and cdr is either the alias defined for this path \(see
-`ecb-source-path') or - if there is no alias defined - the path itself \(in
+Each element is a cons whereas car is the normed and expanded pathname (done by
+`ecb-fix-filename') and cdr is either the alias defined for this path (see
+`ecb-source-path') or - if there is no alias defined - the path itself (in
 this case car and cdr are equal).
 
 If NO-DUPLICATES is not nil then all duplicates in the paths-list are removed.
-An element is a duplicate if the car \(i.e. the normed and expaneded path)
+An element is a duplicate if the car (i.e. the normed and expaneded path)
 matches exactly the car of another element."
   (let ((res (mapcar (function (lambda (elem)
                                  (let* ((path (ecb-fix-filename (if (listp elem) (nth 0 elem) elem)))
@@ -2234,7 +2234,7 @@ matches exactly the car of another element."
 (defun ecb-matching-source-paths (path-to-match &optional sorted)
   "Return all source-paths of `ecb-source-path' which match PATH-TO-MATCH. If
 SORTED is not nil then the paths are sorted by descending length, means the
-longest path \(which is the best matching) is the first elem and the shortest
+longest path (which is the best matching) is the first elem and the shortest
 path the last elem. Otherwise the matching paths are returned in that sequence
 they occur in `ecb-source-path'.
 Each matching path is a cons in the sense of `ecb-normed-source-paths'."
@@ -2447,11 +2447,11 @@ added.")
   "Add all current file-buffers to the history-buffer of ECB.
 Dependend on the values of `ecb-history-make-buckets' and
 `ecb-history-sort-method' afterwards the history is bucketized or
-not and sorted either by name or by extension \(if bucketized
+not and sorted either by name or by extension (if bucketized
 then the sorting is only within each bucket). If
 `ecb-history-sort-method' is nil the most recently used buffers
 are on the top of the history and the seldom used buffers at the
-bottom \(again: when bucketized then this holds only within each
+bottom (again: when bucketized then this holds only within each
 bucket)."
   (interactive)
   (ecb-reset-history-filter)
@@ -2460,7 +2460,7 @@ bucket)."
 (defalias 'ecb-clear-history 'ecb-add-all-buffers-to-history)
 
 (defun ecb-history-content-all-dead-buffers-alist ()
-  "Return alist with items \(<buffer-name> . <file-name>) for dead buffers
+  "Return alist with items (<buffer-name> . <file-name>) for dead buffers
 entries of the history-buffer."
   (with-current-buffer ecb-history-buffer-name
     (delq nil (ecb-tree-node-map-subtree
@@ -2476,7 +2476,7 @@ entries of the history-buffer."
 (defun ecb-add-buffers-to-history-new (&optional no-dead-buffers ignore-buffername-list)
   "Update contents of the history-buffer.
 This means a history-item is added to the history-buffer if an existing buffer:
-- is a file-buffer or is based on a file-buffer \(e.g. indirect-file-buffers)
+- is a file-buffer or is based on a file-buffer (e.g. indirect-file-buffers)
 - is not excluded by `ecb-check-filename-for-history-exclude'
 - is not filtered out by the current history-filter
 In addition dead-buffer items of the history-content before are added again
@@ -3763,7 +3763,7 @@ display an appropriate icon in front of the file."
 
 (defvar ecb-checkedin-file nil
   "Stored the filename of the most recent checked-in file. Is only set by the
-after-advice of `vc-checkin' and `ecb-vc-checkin-hook' \(resets it to nil).
+after-advice of `vc-checkin' and `ecb-vc-checkin-hook' (resets it to nil).
 Evaluated only by `ecb-vc-checkin-hook'.
 
 This is the communication-channel between `vc-checkin' and
@@ -4289,17 +4289,17 @@ the help-text should be printed here."
 
 
 (ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-status
-  "Check status of directory \(and below) in pcl-cvs mode."
+  "Check status of directory (and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-status '("-v")))
 
 
 (ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-examine
-  "Examine directory \(and below) in pcl-cvs mode."
+  "Examine directory (and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-examine '("-d" "-P")))
 
 
 (ecb-tree-buffer-defpopup-command ecb-dir-popup-cvs-update
-  "Update directory \(and below) in pcl-cvs mode."
+  "Update directory (and below) in pcl-cvs mode."
   (ecb-dir-run-cvs-op node 'cvs-update '("-d" "-P")))
 
 

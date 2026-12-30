@@ -130,7 +130,7 @@ eshell-command."
 
 (defcustom ecb-eshell-auto-activate nil
   "*Startup the eshell and display it in the compile-window.
-If current layout does not display a compile-window \(see
+If current layout does not display a compile-window (see
 `ecb-compile-window-height') then nothing is done."
   :group 'ecb-eshell
   :type 'boolean)

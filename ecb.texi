@@ -2073,8 +2073,8 @@ are bound to scrolling left rsp. right with scroll-step S.
 
 @item
 Clicking with mouse-1 or mouse-2 onto the edge of the modeline has the
-same effect, i.e. if you click with mouse-1 onto the left \(resp
-right) edge of the modeline you will scroll left \(resp. right) with
+same effect, i.e. if you click with mouse-1 onto the left (resp
+right) edge of the modeline you will scroll left (resp. right) with
 scroll-step S.
 
 @item
@@ -5220,7 +5220,7 @@ means in fact display the current analysis for current point.
 Select a layout-name from all current available layouts
 (TAB-completion is offered) and change the layout to the selected
 layout-name. If optional argument PRESELECT-TYPE is not nil then you
-can preselect a layout-type \(TAB-completion is offered too) and then
+can preselect a layout-type (TAB-completion is offered too) and then
 you will be asked only for layouts of that preselected type. Note:
 This function works by changing the option @code{ecb-layout-name} but
 only for current Emacs-session.
@@ -6057,8 +6057,8 @@ future sessions until now)
 @group
 (defun customize-option-get-value (option type)
   "Return the value of a customizable option OPTION with TYPE, where TYPE
-can either be 'standard-value \(the default-value of the defcustom) or
-'saved-value \(the value stored persistent by the user via customize)."
+can either be 'standard-value (the default-value of the defcustom) or
+'saved-value (the value stored persistent by the user via customize)."
   (let ((val (car (get option type))))
     (cond ((not (listp val)) val)
           ((equal 'quote (car val)) (car (cdr val)))
@@ -6145,13 +6145,13 @@ First two helper-macros are needed:
 @group
 (defmacro custom-saved-p (option)
   "Return only not nil if OPTION is a defcustom-option and has a
-saved value. Option is a variable and is literal \(not evaluated)."
+saved value. Option is a variable and is literal (not evaluated)."
   `(and (get (quote ,option) 'custom-type)
         (get (quote ,option) 'saved-value)))
 
 (defmacro setq-save (option value)
   "Sets OPTION to VALUE if and only if OPTION is not already saved
-by customize. Option is a variable and is literal \(not evaluated)."
+by customize. Option is a variable and is literal (not evaluated)."
   `(and (not (custom-saved-p ,option))
         (set (quote ,option) ,value)))
 @end group
@@ -6298,7 +6298,7 @@ is only evaluated exactly once during the activation-process of ECB.
 So during the activation process there is the following sequence of
 hooks:
 @enumerate
-@item @code{ecb-activate-before-layout-draw-hook} \(this one)
+@item @code{ecb-activate-before-layout-draw-hook} (this one)
 @item @code{ecb-redraw-layout-before-hook}
 @item <Drawing the layout>
 @item @code{ecb-redraw-layout-after-hook}
@@ -6800,7 +6800,7 @@ Image-style (value @code{image}): Very nice and modern - just try it. For this
 style the options @code{ecb-tree-indent} and
 @code{ecb-tree-expand-symbol-before} have no effect! The value 'image means
 use image-style if images can be displayed with current Emacs-setup
-\(otherwise auto. 'ascii-style is used). Note: GNU Emacs <= 21.3.X for Windows
+(otherwise auto. 'ascii-style is used). Note: GNU Emacs <= 21.3.X for Windows
 does not support image-display so ECB uses always 'ascii-guides even when here
 'image is set!
 
@@ -8350,7 +8350,7 @@ formatters) the pendant is @code{ecb-format-tag-name}.
 @end itemize
 
 This functionality also allows the user to display tags as UML. To
-enable this functionality set the function for a major-mode \(e.g.
+enable this functionality set the function for a major-mode (e.g.
 @code{jde-mode}) to
 @code{ecb--semantic-format-tag-uml-concise-prototype},
 @code{ecb--semantic-format-tag-uml-prototype}, or
@@ -11814,7 +11814,7 @@ point.
 @group
 (defvar ecb-checkedin-file nil
   "Stored the filename of the most recent checked-in file. Is only set by the
-after-advice of `vc-checkin' and `ecb-vc-checkin-hook' \(resets it to nil).
+after-advice of `vc-checkin' and `ecb-vc-checkin-hook' (resets it to nil).
 Evaluated only by `ecb-vc-checkin-hook'.
 
 This is the communication-channel between `vc-checkin' and
@@ -14219,7 +14219,7 @@ Two conveniance commands for the user:
 (defun ecb-maximize-bufferinfo-window ()
   "Maximize the bufferinfo-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works
+edit-window(s) are visible (and maybe a compile-window). Works
 also if the ECB-analyse-window is not visible in current layout."
   (interactive)
   (ecb-display-one-ecb-buffer ecb-examples-bufferinfo-buffer-name))
@@ -14355,7 +14355,7 @@ Two conveniance-commands for the user:
 (defun ecb-maximize-action-window ()
   "Maximize the action-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works
+edit-window(s) are visible (and maybe a compile-window). Works
 also if the ECB-analyse-window is not visible in current layout."
   (interactive)
   (ecb-display-one-ecb-buffer ecb-examples-action-buffer-name))

@@ -61,7 +61,7 @@ with a file, then the cdr of the result-cons is nil."
   "Search for the definitions of the tag with TAG-NAME and TAG-CLASS.
 The search is performed via semanticdb.
 `semanticdb-search-system-databases' is taken into account.
-Return-value is either nil \(if no positioned tag can be found
+Return-value is either nil (if no positioned tag can be found
 for TAG-NAME and TAG-CLASS) or a positioned semantic-tag for the
 type-definition of TAG-NAME.
 
@@ -139,7 +139,7 @@ Return either a positioned semantic-tag for the found
 tag-definition or nil if nothing is found. This mechanism uses
 the semantic-analyzer. Therefore it will work at its best if all
 needed customizations for the semantic analyzer have been done.
-\(See the manual of the semantic analyzer for how to customizing
+(See the manual of the semantic analyzer for how to customizing
 it)."
   (let* ((scope (ecb--semantic-calculate-scope)))
     (when scope

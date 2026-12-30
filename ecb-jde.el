@@ -78,15 +78,15 @@
 
 (defun ecb-jde-display-class-at-point ()
   "Displays in the ECB-methods-buffer contents of class under point.
-This means displays the contents \(methods, attributes etc...) of the class
-which contains the definition of the \"thing\" under point \(this can be a
+This means displays the contents (methods, attributes etc...) of the class
+which contains the definition of the \"thing\" under point (this can be a
 variablename, classname, methodname, attributename). This function needs the
-same requirements to work as the method-completion feature of JDE \(see
+same requirements to work as the method-completion feature of JDE (see
 `jde-complete-at-point')!. The source-file is searched first in
 `jde-sourcepath', then in `jde-global-classpath', then in $CLASSPATH, then in
 current-directory.
 
-Works only for classes where the source-code \(i.e. the *.java-file) is
+Works only for classes where the source-code (i.e. the *.java-file) is
 available."
   (interactive)
   (when (and ecb-minor-mode

@@ -478,7 +478,7 @@
 
 (ert-deftest ecb-default-tag-filter-applied-on-visit ()
   "`ecb-find-file-hook' defers the default filter to `post-command-hook'
-\(which never runs in batch), so it is invoked explicitly here."
+(which never runs in batch), so it is invoked explicitly here."
   (ecb-test-with-ecb proj
     (let ((ecb-default-tag-filter '(((emacs-lisp-mode . "alpha") (regexp "one" nil)))))
       (should (memq 'ecb-find-file-hook find-file-hook))

@@ -238,7 +238,7 @@
                "Commands using `Electric-pop-up-window' now work correctly with ECB."
                "Fixed some annoying bugs and one fatal bug."))
     ("2.20" . ("Fixed a bug preventing tree-buffers with expand-symbol \'before\' to work"
-               "'ecb-major-modes-\(de)activate' replaced by `ecb-major-modes-show-or-hide'"
+               "'ecb-major-modes-(de)activate' replaced by `ecb-major-modes-show-or-hide'"
                "New keybinding for the online-help: [C-c . h]"
                "The edit-area can be splitted in more than 2 windows."
                "`ecb-other-window-jump-behavior' renamed in `ecb-other-window-behavior'"
@@ -747,7 +747,7 @@ Return nil if no upgrade is necessary because at least one of the conditions
 above is not true. Returns the transformed value of OLD-OPTION or
 `ecb-no-upgrade-conversion' in form of a list, to distinguish a transformed
 value nil from the nil-result which indicates that no upgrade was necessary
-\(see above). This means the \"real\" new value is the car of this
+(see above). This means the \"real\" new value is the car of this
 result-list!"
   (let ((upgrade-elem (cdr (assoc old-option ecb-upgradable-option-alist)))
         new-value)
@@ -858,11 +858,11 @@ done then the option is reset to the default-value of current ECB-version."
 
 (defun ecb-upgrade-renamed-options ()
   "Upgrade all renamed options of `ecb-upgradable-option-alist' and store
-every option in `ecb-renamed-options' if at least an upgrade was tried \(see
+every option in `ecb-renamed-options' if at least an upgrade was tried (see
 `ecb-option-upgrade').
 
 Note: This function upgrades only the renamed but not the incompatible options
-\(i.e. only the type but not the name of the option has changed) of
+(i.e. only the type but not the name of the option has changed) of
 `ecb-upgradable-option-alist' because the latter ones will be upgraded by
 `ecb-upgrade-not-compatible-options'!"
   (setq ecb-renamed-options nil)
@@ -926,7 +926,7 @@ killed.
 
 If saving is possible this command display where the options would be saved.
 It is that file Emacs uses to save customize-settings. This file is
-\"computed\" from the settings in `custom-file' and `user-init-file' \(see the
+\"computed\" from the settings in `custom-file' and `user-init-file' (see the
 documentation of these variables).
 
 ECB automatically makes a backup-file of that file which will be modified by
@@ -1171,7 +1171,7 @@ options with their old (before the upgrade/reset) and new values."
 the following elements of the version-list:
 1. Major-version
 2. Minor-version
-3. 0 = alpha, 1 = beta, 2 = pre, 3 = nothing (e.g. \"1.4\"), 4 = . \(e.g. \"1.4.3\"
+3. 0 = alpha, 1 = beta, 2 = pre, 3 = nothing (e.g. \"1.4\"), 4 = . (e.g. \"1.4.3\"
 4. Subversion after the alpha, beta, pre or .
 
 Return nil if ver-str has not the required syntax:

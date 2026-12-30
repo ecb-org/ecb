@@ -116,7 +116,7 @@
         \"other\" (i.e. you can specify any fraction
         between 0.1 and 0.9)
       - Which type the current window should be
-        \(see description of C-t below).
+        (see description of C-t below).
  C-u: Unsplit, ie. delete current window
  C-t: Give the current window a built-in type
       (\"directories\", \"sources\", \"methods\",
@@ -149,7 +149,7 @@
       - If \"vertical\" or \"horizontal\" split
       - How to split: \"at-point\", \"half\" or \"other\" (i.e. you can specify any
         fraction between 0.1 and 0.9)
-      - Which type the current window should be \(see description of C-t below).
+      - Which type the current window should be (see description of C-t below).
  C-u: Unsplit, ie. delete current window
  C-t: Give the current window a built-in type (\"directories\", \"sources\", \"methods\",
       \"history\" etc.) or any arbitrary user-defined type (\"other\").

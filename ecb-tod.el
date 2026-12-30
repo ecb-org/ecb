@@ -75,7 +75,7 @@
     "Customize the contents of the methods-buffer with `ecb-tag-display-function', `ecb-type-tag-display', `ecb-show-tags'."
     "Customize the main mouse-buttons of the tree-buffers with `ecb-primary-secondary-mouse-buttons'."
     "Customize with `ecb-tree-do-not-leave-window-after-select' for which tree-buffers a selection doesn't leave the window."
-    "Grep a directory \(recursive) by using the popup-menu \(the right mouse-button) in the directories buffer."
+    "Grep a directory (recursive) by using the popup-menu (the right mouse-button) in the directories buffer."
     "Customize the sorting of the sources with the option `ecb-sources-sort-method'."
     "Narrow the source-buffer to the selected tag in the methods-buffer with `ecb-tag-visit-post-actions'."
     "Enable autom. enlarging of the compile-window by select with the option `ecb-compile-window-temporally-enlarge'."

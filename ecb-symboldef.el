@@ -197,7 +197,7 @@ Preconditions for such a hook:
 - Current buffer is the buffer of the currently selected
   edit-window.
 - The symboldef-buffer is displayed in a visible window of the
-  ecb-frame \(so no check for visibilty of the symboldef-buffer in
+  ecb-frame (so no check for visibilty of the symboldef-buffer in
   the ecb-frame is necessary in a hook function)
 
 Postcondition for such a hook:
@@ -205,9 +205,9 @@ Point must stay in the same edit-window as before evaluating the hook.
 
 Important note: If the option `ecb-symboldef-buffer-sync' is not
 nil the function `ecb-symboldef-buffer-sync' is running either
-every time Emacs is idle or even after every command \(see
+every time Emacs is idle or even after every command (see
 `ecb-symboldef-buffer-sync-delay'). So if the symboldef-buffer is
-displayed in a window of the ecb-frame \(see preconditions above)
+displayed in a window of the ecb-frame (see preconditions above)
 these hooks can be really called very often! Therefore each
 function of this hook should/must check in an efficient way at
 beginning if its task have to be really performed and then do
@@ -482,7 +482,7 @@ EDIT-BUFFER is an argument."
 
 (defun ecb-symboldef-find-tag-by-semanticdb (symbol-name edit-buffer)
   "Function to find a semantic-tag by SYMBOL-NAME.
-Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)
+Returns nil if not found otherwise a list (tag-buffer tag-begin tag-end)
 EDIT-BUFFER is an argument."
   (with-current-buffer edit-buffer
     (let* ((mytag-list (ecb--semanticdb-brute-deep-find-tags-by-name symbol-name
@@ -500,7 +500,7 @@ EDIT-BUFFER is an argument."
 
 (defun ecb-symboldef-find-tag-by-etags (symbol-name edit-buffer)
   "Try to find the definition of SYMBOL-NAME via etags.
-Returns nil if not found otherwise a list \(tag-buffer tag-begin tag-end)
+Returns nil if not found otherwise a list (tag-buffer tag-begin tag-end)
 whereas tag-end is currently always nil.
 EDIT-BUFFER is an argument."
   (ignore edit-buffer)
@@ -609,7 +609,7 @@ this window dedicated for this buffer."
 (defun ecb-maximize-window-symboldef ()
   "Maximize the ECB-symbol-defnition window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works also if the
+edit-window(s) are visible (and maybe a compile-window). Works also if the
 ECB-symboldefinition-window is not visible in current layout."
   (interactive)
   (ecb-maximize-ecb-buffer ecb-symboldef-buffer-name t))

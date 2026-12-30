@@ -358,6 +358,30 @@ notice first. The runtime `ecb-version' stays 2.52 until the release tag."
       (emacs-lisp-mode)
       (should (lm-summary)))))
 
+(ert-deftest ecb-sources-do-not-escape-plain-parentheses ()
+  "Docstrings and the manual write parentheses without a backslash.
+Emacs 29 does not need `\\(' at the start of a docstring line.
+Regexp strings still use `\\\\(', and `?\\(' stays a character literal."
+  (let ((files (append (directory-files ecb-test-root-dir t "\\`ecb.*\\.el\\'")
+                       (list (expand-file-name "ecb.texi" ecb-test-root-dir)))))
+    (dolist (file files)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (goto-char (point-min))
+        (while (re-search-forward "\\\\[()]" nil t)
+          (let ((before (char-before (match-beginning 0))))
+            (unless (memq before '(?\\ ??))
+              (ert-fail (format "%s:%d still escapes a parenthesis"
+                                (file-name-nondirectory file)
+                                (line-number-at-pos)))))))))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb-file-browser.el" ecb-test-root-dir))
+    (should (search-forward "\"^\\\\(CVS" nil t)))
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "ecb-tree-buffer.el" ecb-test-root-dir))
+    (should (search-forward "?\\(" nil t))
+    (should (search-forward "?\\)" nil t))))
+
 (ert-deftest ecb-activation-resets-selected-source-between-sessions ()
   "State selected in one session must not leak into the next activation."
   (ecb-test-with-ecb proj

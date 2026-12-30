@@ -298,7 +298,7 @@ optimization."
 Comparison is done with `equal' unless CL-TEST-FCN is not nil: In
 this case TEST-FCN will be used to compare CL-ITEM with the
 elements of CL-SEQ. Specifically, if two elements from the
-sequence match according to the test-function \(s.a.) only the
+sequence match according to the test-function (s.a.) only the
 rightmost one is retained. If CL-FROM-END is true, the leftmost
 one is retained instead. If CL-START or CL-END is specified, only
 elements within that subsequence are examined or removed. If
@@ -570,13 +570,13 @@ Please note: SAME-PREDICATE gets the car of an item as argument, whereas
 SORT-PREDICATE gets two complete items as arguments!
 
 Example:
-\(ecb-aggregate-alist
+(ecb-aggregate-alist
  \\='((a . a1) (a . a2) (b . b1) (c . c3) (a . a4) (a . a3) (b . b3) (b . b2))
  (function string=)
  (lambda (item1 item2)
    (string< (symbol-name (car item1)) (symbol-name (car item2)))))
 results in
-\((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
+((a a1 a2 a4 a3) (b b1 b3 b2) (c c3))"
   (when (not (null alist))
     (let (same
 	  tmp-old-car
@@ -801,7 +801,7 @@ following meanings:
 - There is no cached item with KEY at all
 - There is an item with KEY in the cache but there is no assigned value for
   SUBCACHE.
-- nil has been set as value for KEY and SUBCACHE \(via
+- nil has been set as value for KEY and SUBCACHE (via
   `ecb-multicache-put-value' or `ecb-multicache-apply-to-value') - but this
   is not recommended, see `ecb-multicache-apply-to-value'."
   (cdr (ecb-multicache-get-subcache cache-var key subcache)))
@@ -843,10 +843,10 @@ With this function an already cached SUBCACHE-value for KEY can be evaluated
 and then modified with only one cache-lookup because APPLY-FCN gets the
 old-value as argument and has to return the new value which is then set as new
 SUBCACHE-value of the cached item. This is more efficient than a call-sequence
-of `ecb-multicache-get-value' \(to get the old-value) and then
+of `ecb-multicache-get-value' (to get the old-value) and then
 `ecb-multicache-put-value' to set a new value.
 
-It is recommended that APPLY-FCN doesn't return nil \(unless the SUBCACHE for
+It is recommended that APPLY-FCN doesn't return nil (unless the SUBCACHE for
 KEY should be cleared within APPLY-FCN) because then this will be set as new
 value and then the returned value of next call to `ecb-multicache-get-value'
 can have an ambiguous semantic - see documentation of
@@ -994,7 +994,7 @@ excluded from the output."
 (defun ecb-query-string (prompt choices &optional other-prompt)
   "Prints PROMPT and returns a string which must be one of CHOICES.
 CHOICES is either a list of strings whereas the first choice is the default
-\(which is returned if the user simply types RET) or nil \(then only a simple
+(which is returned if the user simply types RET) or nil (then only a simple
 RET quits the query and returns nil). If OTHER-PROMPT is not nil and a string
 then the choice \"other\" is added to CHOICES and after selecting this choice
 the user is prompted with OTHER-PROMPT to insert any arbitrary string."
@@ -1169,7 +1169,7 @@ faced. The FACE is merged, i.e. the values of all face-attributes
 of FACE take effect and the values of all face-attributes of the
 buffer-part or TEXT which are not set by FACE are preserved.
 
-If always returns TEXT \(if not nil then modified with FACE)."
+If always returns TEXT (if not nil then modified with FACE)."
   (unless (null face)
     ;; Put FACE in front of any face already on the text. A later face
     ;; attribute still shows through where FACE does not set it.
@@ -1448,7 +1448,7 @@ This function doesn't set the mark."
 
 (defmacro ecb-with-readonly-buffer (buffer &rest body)
   "Make buffer BUFFER current but do not display it. Evaluate BODY in buffer
-BUFFER \(not read-only an evaluation-time of BODY) and make afterwards BUFFER
+BUFFER (not read-only an evaluation-time of BODY) and make afterwards BUFFER
 read-only. Note: All this is done with `save-excursion' so after BODY that
 buffer is current which was it before calling this macro."
   `(if (buffer-live-p ,buffer)
@@ -1583,7 +1583,7 @@ nil whereas in the latter case the current-buffer is assumed."
 ;;; ----- Windows ------------------------------------------
 
 (defun ecb-canonical-windows-list ()
-  "Return a list of all current visible windows in the `ecb-frame' \(starting
+  "Return a list of all current visible windows in the `ecb-frame' (starting
 from the left-most top-most window) in the order `next-window' would walk
 through these windows."
   (window-list ecb-frame 0 (frame-first-window ecb-frame)))
@@ -1626,7 +1626,7 @@ If the optional argument MIN-HEIGHT is supplied, it is the minimum
   height the window is allowed to be, defaulting to `window-min-height'.
 
 MAX-HEIGHT and MIN-HEIGHT can be also afraction between 0 and 1: then this is
-interpreted as that fraction of the frame-height of WINDOW \(or the selected
+interpreted as that fraction of the frame-height of WINDOW (or the selected
 window if WINDOW is nil).
 
 The heights in MAX-HEIGHT and MIN-HEIGHT include the mode-line and/or
@@ -1822,7 +1822,7 @@ T2 is an argument."
 	  (- (+ (if borrow 65536 0) (cadr t1)) (cadr t2)))))
 
 (defun ecb-time-diff (t1 t2 &optional rounded)
-  "Return the difference between time T1 and T2 in seconds \(can be a
+  "Return the difference between time T1 and T2 in seconds (can be a
 floating-point number). If optional arg ROUNDED is not nil the result is a
 rounded integer."
   (funcall (if rounded 'round 'identity)

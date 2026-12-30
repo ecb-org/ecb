@@ -147,7 +147,7 @@ Preconditions for such a hook:
 - Current buffer is the buffer of the currently selected
   edit-window.
 - The bufferinfo-buffer is displayed in a visible window of the
-  ecb-frame \(so no check for visibilty of the bufferinfo-buffer in
+  ecb-frame (so no check for visibilty of the bufferinfo-buffer in
   the ecb-frame is necessary in a hook function)
 
 Postcondition for such a hook:
@@ -156,9 +156,9 @@ Point must stay in the same edit-window as before evaluating the hook.
 Important note: If the option
 `ecb-examples-bufferinfo-buffer-sync' is not nil the function
 `ecb-examples-bufferinfo-buffer-sync' is running either every
-time Emacs is idle or even after every command \(see
+time Emacs is idle or even after every command (see
 `ecb-examples-bufferinfo-buffer-sync-delay'). So if the
-bufferinfo-buffer is displayed in a window of the ecb-frame \(see
+bufferinfo-buffer is displayed in a window of the ecb-frame (see
 preconditions above) these hooks can be really called very often!
 Therefore each function of this hook should/must check in an
 efficient way at beginning if its task have to be really
@@ -272,7 +272,7 @@ it will be called autom. by the internal synchronizing mechanism of ECB."
 (defun ecb-maximize-bufferinfo-window ()
   "Maximize the bufferinfo-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works
+edit-window(s) are visible (and maybe a compile-window). Works
 also if the ECB-analyse-window is not visible in current layout."
   (interactive)
   (ecb-maximize-ecb-buffer ecb-examples-bufferinfo-buffer-name t))
@@ -389,7 +389,7 @@ E is an argument."
 (defun ecb-maximize-action-window ()
   "Maximize the action-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works
+edit-window(s) are visible (and maybe a compile-window). Works
 also if the ECB-analyse-window is not visible in current layout."
   (interactive)
   (ecb-maximize-ecb-buffer ecb-examples-action-buffer-name t))

@@ -526,7 +526,7 @@ symbol or font-lock-variable-name-face for a variable symbol)."
   "*Which face should be used for the symbol prototype in the symboldef-buffer.
 
 The prototype can be the function prototype in case of a function or method or
-- in case of a variable - the type of the variable \(in case of a typed
+- in case of a variable - the type of the variable (in case of a typed
 language)."
   :group 'ecb-face-options
   :group 'ecb-symboldef

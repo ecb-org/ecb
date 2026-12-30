@@ -140,7 +140,7 @@ error is reported."
   "Shows the online help of ECB in Info or HTML-format.
 The format depends on the setting in `ecb-show-help-format'. If called with
 prefix argument, i.e. if FORMAT is not nil then the user is prompted to choose
-the format of the help \(Info or Html).
+the format of the help (Info or Html).
 
 If an error about not finding the needed help-file occurs please take a look
 at the options `ecb-help-info-start-file' and `ecb-help-html-start-file'!"

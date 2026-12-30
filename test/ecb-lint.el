@@ -33,6 +33,9 @@
 ;; an undeclared name makes `checkdoc''s own `defvar' signal.
 (defvar checkdoc-autofix-flag)
 (defvar checkdoc-diagnostic-buffer)
+;; Emacs 27.1 and later do not treat a docstring "(" in column 0 as a
+;; defun start. ECB requires Emacs 29.1, so the old backslash is omitted.
+(defvar checkdoc-column-zero-backslash-before-paren)
 
 (defun ecb-lint-files ()
   "Return absolute paths of the files named after \"--\"."
@@ -76,6 +79,7 @@ Skip the tool, and say so, when it is not installed."
   (condition-case err
       (let ((checkdoc-autofix-flag 'never)
             (checkdoc-diagnostic-buffer " *ecb-checkdoc*")
+            (checkdoc-column-zero-backslash-before-paren nil)
             (buf (generate-new-buffer " ecb-checkdoc-src")))
         (unwind-protect
             (with-current-buffer buf

@@ -163,7 +163,7 @@ There are several choices:
   necessary to make the highlighted node visible. But do this only if point
   stays onto a tag in the selected edit-window.
 - Always: Same as before but collapse also when point doesn't stays on a tag
-  \(e.g. between two defuns in elisp) in the selected edit-window. This means
+  (e.g. between two defuns in elisp) in the selected edit-window. This means
   in such a situation a full collapsing of the methods-buffer.
 - Never: Do not automatically collapse the methods-buffer."
   :group 'ecb-methods
@@ -195,8 +195,8 @@ node immediately visible and destroys the explicitly set expand-level."
 
 
 (defcustom ecb-font-lock-tags t
-  "*Adds font-locking \(means highlighting) to the ECB-method buffer.
-This options takes only effect for semantic-sources \(ie. sources supported
+  "*Adds font-locking (means highlighting) to the ECB-method buffer.
+This options takes only effect for semantic-sources (ie. sources supported
 by semantic!) and if the font-lock-feature is loaded."
   :group 'ecb-methods
   :set (function (lambda (symbol value)
@@ -681,7 +681,7 @@ functions are called with the result-taglist of its preceding function and
 have to return a new taglist again.
 
 For oo-programming languages where the methods of a class can be defined
-outside the class-definition \(e.g. C++, Eieio) the function
+outside the class-definition (e.g. C++, Eieio) the function
 `ecb-group-function-tags-with-parents' can be used to get a much better
 method-display in the methods-window of ECB, because all method
 implementations of a class are grouped together.
@@ -701,12 +701,12 @@ This option allow to define default tag-filters for certain files which are
 applied automatically after loading such a file into a buffer. The possible
 filters are the same as offered by the command `ecb-methods-filter' and they
 are applied in the same manner - the only difference is they are applied
-automatically. Please be aware that symbol-filters \(e.g. protection-symbols
+automatically. Please be aware that symbol-filters (e.g. protection-symbols
 like public or private) must not be inserted with quotes whereas a
 filter-regexp has to be inserted with surrounding double-quotes! In addition
 backslashes in a regexp have to be doubled!
 
-For each file-spec \(a major-mode plus a file-regexp which both specify a
+For each file-spec (a major-mode plus a file-regexp which both specify a
 file for which filters should be applied) there can be as much filters as
 needed - they are layered like with `ecb-methods-filter' too.
 
@@ -751,20 +751,20 @@ Generally ECB calls semantic to get the list of tags for current source-file
 of current edit-window. Per default ECB does never automatically force a
 reparse of the source-file - this is only done on demand by calling
 `ecb-rebuild-methods-buffer'. So per default the idle-scheduler of semantic is
-responsible for reparsing the source-file and when this is necessary \(see
+responsible for reparsing the source-file and when this is necessary (see
 `semantic-idle-scheduler-mode' for further details). This is the most
 user-resonsible and therefore the recommended approach. So it's strongly
 recommended to enable `semantic-idle-scheduler-mode' because then reparsing is
 always done during idle-time of Emacs and is also interruptable.
 
 But if this idle-scheduler is switched off then ECB offers two possibilities
-\(with this option):
+(with this option):
 - Not forcing itself a reparse when tags are needed by ECB: then a user
   declines knowingly Emacs/semantic-driven parsing of code when he/she
   switches off the idle-mode of semantic. This is the default behavior of ECB
   and the default value of this option. But this has also the consequence that
   the methods-buffer is only filed on demand via `ecb-rebuild-methods-buffer'
-  \(bound to \[C-c . r])!
+  (bound to \[C-c . r])!
 - Forcing a reparse when tags are needed: Then ECB forces semantic to parse
   the source-file when ECB needs tags to display. For this behavior this
   option has to be set to not nil.
@@ -776,7 +776,7 @@ Note 2: The term \"forcing a reparse by semantic\" is a simplification:
 It uses the function `semantic-fetch-tags' which can decide that the cached
 tags are up-to-date so no real reparsing is necessary - but it can also run a
 full reparse and this reparse is not being done when Emacs is idle but
-immediatelly and not interruptable \(as with the idle-scheduler of semantic)!"
+immediatelly and not interruptable (as with the idle-scheduler of semantic)!"
   :group 'ecb-methods
   :type 'boolean)
 
@@ -829,7 +829,7 @@ default-setting!
 
 The cdr is a list where each element represents a type of tags:
 
-\(<tag type> <display type> <sort method>)
+(<tag type> <display type> <sort method>)
 
 There can be more than 1 element for a certain <tag type>. This is for example
 useful for C++ and C because these languages distinct between a
@@ -915,7 +915,7 @@ by semantic!"
   "*Separate function-prototypes from the real functions.
 This is for example useful for C++ and C because these languages distinct
 between a method-prototype (rsp. function-prototype for C) and the method
-\(rsp. function for C) itself. If this option is not nil then ECB separates
+(rsp. function for C) itself. If this option is not nil then ECB separates
 the prototypes from the real function/methods. Then with `ecb-show-tags' the
 user can define different display-settings for each of them. If this option is
 nil then the prototypes and the real functions are filled in the same bucket
@@ -985,14 +985,14 @@ by semantic!"
 (defcustom ecb-methods-show-node-info '(if-too-long . name+type)
   "*When to display which node-info in the methods-buffer.
 Define which node info should displayed after moving the mouse over a node
-\(or after a shift click onto the node) in the methods-buffer.
+(or after a shift click onto the node) in the methods-buffer.
 
 You can define \"when\" a node-info should be displayed:
 See `ecb-directories-show-node-info' for the possible choices.
 
 You can define what info should be displayed:
 - name: Only the full node name is displayed.
-- name+type: The full name + the type of the node \(function, class,
+- name+type: The full name + the type of the node (function, class,
   variable) is displayed.
 
 Do NOT set this option directly via setq but use always customize!"
@@ -1193,14 +1193,14 @@ For the guidelines for such a sorter-function see
 
 ;; Example:
 
-;;   \(\(default . 1000000)
-;;     \(c-mode . 200000))
+;;   ((default . 1000000)
+;;     (c-mode . 200000))
 
 ;; This example whould not parse c-mode buffers exceeding a buffer-size of
 ;; 200000. And buffers of all other modes would be only parsed if smaller than
 ;; 1000000.
 
-;; A setting of \(\(c-mode . 200000)) would only restrict c-mode buffers to a
+;; A setting of ((c-mode . 200000)) would only restrict c-mode buffers to a
 ;; size of 200000 but would parse all other buffer regardless their size."
 ;;   :group 'ecb-methods
 ;;   :type '(repeat (cons (symbol :tag "Major-Mode")
@@ -1290,7 +1290,7 @@ expanded - otherwise not."
 (defcustom ecb-auto-save-before-etags-methods-rebuild t
   "*Automatic saving of current buffer before rebuilding its methods.
 This option is only relevant for sources which are supported and parsed by
-etags \(see `ecb-process-non-semantic-files'). Because etags is an external
+etags (see `ecb-process-non-semantic-files'). Because etags is an external
 tool a source-buffer can only be reparsed if the buffer is saved to disk. So
 the command `ecb-rebuild-methods-buffer' checks for sources which are not
 supported by semantic or imenu if either this option is t or if the major-mode
@@ -1309,7 +1309,7 @@ For all source supported by semantic or by imenu this option takes no effect."
 (defcustom ecb-non-semantic-exclude-modes '(sh-mode fundamental-mode text-mode)
   "*Exclude modes from parsing with imenu or etags.
 Per default, ECB tries to parse all file-types not supported by semantic with
-imenu or etags or some other method \(for details see the option
+imenu or etags or some other method (for details see the option
 `ecb-non-semantic-parsing-function'). If a file-type can not be parsed by
 semantic, imenu or etags than this simply results in an empty method-buffer
 for this file. But nevertheless you will get a message \"Sorry, no support for
@@ -1330,7 +1330,7 @@ for not semantic supported source-types.
 Every function of this hook gets one argument: The complete filename of the
 current source-buffer in the edit-window. The Method-buffer is only rebuild by
 `ecb-rebuild-methods-buffer-for-non-semantic' if either the hook contains no
-function \(the default) or if no function of this hook returns nil! See
+function (the default) or if no function of this hook returns nil! See
 `run-hook-with-args-until-failure' for description how these function are
 processed."
   :group 'ecb-methods
@@ -1486,7 +1486,7 @@ speedbar-window."
 (defun ecb-maximize-window-methods ()
   "Maximize the ECB-methods-window.
 I.e. delete all other ECB-windows, so only one ECB-window and the
-edit-window\(s) are visible \(and maybe a compile-window). Works also if the
+edit-window(s) are visible (and maybe a compile-window). Works also if the
 ECB-methods-window is not visible in current layout."
   (interactive)
   (if (equal ecb-use-speedbar-instead-native-tree-buffer 'method)
@@ -2038,7 +2038,7 @@ be defined outside the class-definition, e.g. C++, Eieio."
 (defun ecb-filter-c-prototype-tags (taglist)
   "Filter out all prototypes.
 Beginning with version 2.24 of ECB this function does nothing when
-`ecb-methods-separate-prototypes' is set to not nil \(default).
+`ecb-methods-separate-prototypes' is set to not nil (default).
 
 For example this is useful for editing C files which have the function
 prototypes defined at the top of the file and the implementations at the
@@ -2200,7 +2200,7 @@ element is the name of the type the current node belongs to, the third element
 is the name of the parent-type of that type and so on. The last element in
 this list is the topmost type-parent of the tag of the current node. If the
 current node has no tag as data then nil is returned. If the tag of the
-current node does not belong to a type-tag \(e.g. a toplevel function) then
+current node does not belong to a type-tag (e.g. a toplevel function) then
 the returned list contains just the name of the tag of the current node."
   (let ((type-hierarchy nil)
         (curr-node (ecb-tree-buffer-get-node-at-point)))
@@ -2271,7 +2271,7 @@ TABLE is used."
 first element is the name of the TAG itself, the second element is the name of
 the type the TAG belongs to, the third element is the name of the parent-type
 of that type and so on. The last element in this list is the topmost
-type-parent of the TAG. If the TAG does not belong to a type-tag \(e.g. a
+type-parent of the TAG. If the TAG does not belong to a type-tag (e.g. a
 toplevel function) then the returned list contains just the name of the
 TAG. If TAG is nil then the current tag returned by `ecb-get-real-curr-tag' is
 used; if point does not stay on a tag then nil is returned."
@@ -2344,14 +2344,14 @@ TAG is an argument."
   (ecb-methods-filter-internal t))
 
 (defun ecb-methods-filter-protection (&optional inverse)
-  "Filter the methods-buffer by protection. If INVERSE is not nil \(called
+  "Filter the methods-buffer by protection. If INVERSE is not nil (called
 with a prefix arg) then an inverse filter is applied. For further details see
 `ecb-methods-filter'."
   (interactive "P")
   (ecb-methods-filter-internal inverse 'protection))
 
 (defun ecb-methods-filter-tagclass (&optional inverse)
-  "Filter the methods-buffer by tag-class. If INVERSE is not nil \(called
+  "Filter the methods-buffer by tag-class. If INVERSE is not nil (called
 with a prefix arg) then an inverse filter is applied. For further details see
 `ecb-methods-filter'."
   (interactive "P")
@@ -2364,14 +2364,14 @@ further details see `ecb-methods-filter'."
   (ecb-methods-filter-internal nil 'curr-type))
 
 (defun ecb-methods-filter-regexp (&optional inverse)
-  "Filter the methods-buffer by a regexp. If INVERSE is not nil \(called
+  "Filter the methods-buffer by a regexp. If INVERSE is not nil (called
 with a prefix arg) then an inverse filter is applied. For further details see
 `ecb-methods-filter'."
   (interactive "P")
   (ecb-methods-filter-internal inverse 'regexp))
 
 (defun ecb-methods-filter-function (&optional inverse)
-  "Filter the methods-buffer by a function. If INVERSE is not nil \(called
+  "Filter the methods-buffer by a function. If INVERSE is not nil (called
 with a prefix arg) then an inverse filter is applied. For further details see
 `ecb-methods-filter'."
   (interactive "P")
@@ -2400,11 +2400,11 @@ So you get a better overlooking. There are six choices:
   `semantic--symbol->name-assoc-list'. The are normally methods, variables
   etc.
 - Filter by current type: In languages which have types like Java or C++ this
-  filter displays only the current type and all its members \(e.g. attributes
+  filter displays only the current type and all its members (e.g. attributes
   and methods). If ECB can not identify the current type in the source-buffer
   or in the methods-window then nothing will be done.
 - Filter by a filter-function: Such a function gets two arguments: a tag and
-  the source-buffer of this tag. If the tag should be displayed \(i.e. not
+  the source-buffer of this tag. If the tag should be displayed (i.e. not
   being filtered out) then the function has to return not nil otherwise nil.
 - No special filter: This means to display all tags specified with the option
   `ecb-show-tokens'. If currently some of the above filters are applied they
@@ -2419,7 +2419,7 @@ Be aware that the tag-list specified by the option `ecb-show-tags' is the
 basis of all filters, i.e. tags which are excluded by that option will never
 be shown regardless of the filter type here!
 
-All tags which match the applied filter\(s) will be displayed in the
+All tags which match the applied filter(s) will be displayed in the
 Methods-buffer.
 
 If called with a prefix-argument or when optional arg INVERSE is not nil then
@@ -2439,7 +2439,7 @@ Such a filter is only applied to the current source-buffer, i.e. each
 source-buffer can have its own tag-filters.
 
 The current active filter will be displayed in the modeline of the
-Methods-buffer \[regexp, prot \(= protection), tag-class, function \(=
+Methods-buffer \[regexp, prot (= protection), tag-class, function (=
 filter-function)]. If an inverse filter has been applied then this is
 signalized by a preceding caret ^. If currently more than 1 filter is applied
 then always the top-most filter is displayed in the modeline but the fact of
@@ -3133,7 +3133,7 @@ for a certain source.")
 (setq ecb-tag-tree-cache nil)
 
 (defun ecb-clear-tag-tree-cache (&optional source-name)
-  "Clears either the whole tag-tree-cache \(SOURCE-NAME is nil) or
+  "Clears either the whole tag-tree-cache (SOURCE-NAME is nil) or
 removes only the tag-tree for SOURCE-NAME from the cache."
   (if (not source-name)
       (setq ecb-tag-tree-cache nil)
@@ -3180,7 +3180,7 @@ semantic-parsed sources!
 If FORCE-NIL-CACHE is not nil then the method-buffer is even rebuild if
 UPDATED-CACHE is nil. Normally a nil cache is ignored if it belongs to a
 buffer witch is setup for semantic-parsing; only nil caches for non-semantic
-buffers \(like plain text-buffers) are used for updating the method-buffers.
+buffers (like plain text-buffers) are used for updating the method-buffers.
 With FORCE-NIL-CACHE the method-buffer is updated with a nil cache too, i.e.
 it is cleared.
 
@@ -3397,7 +3397,7 @@ ECB-frame or if current source-file is supported by semantic!
 
 Before rebuilding the Methods-buffer the hook
 `ecb-rebuild-non-semantic-methods-before-hook' is called. The Method-buffer is
-only rebuild if either the hook contains no function \(the default) or if no
+only rebuild if either the hook contains no function (the default) or if no
 function of this hook returns nil! See `run-hook-with-args-until-failure' for
 description how these function are pressed.
 
@@ -3446,14 +3446,14 @@ reparsing."
   "Updates the methods buffer with the current source-buffer.
 This means ECB asks the parsing-engine for tags for the current
 source-buffer and rebuilds its methods-buffer with the tag-set
-returned by the parsing-engine \(semantic for semantic-sources
+returned by the parsing-engine (semantic for semantic-sources
 and imenu rsp. etags for non-semantic-sources). For
 semantic-sources this command ignores the
 `semantic-idle-scheduler-mode' and therefore also all settings in
 `semantic-idle-scheduler-max-buffer-size' so be aware that this
 command will also parse huge files!
 
-If called with a prefix-arg \(ie. if optional arg CLEAR-CACHE is not nil) the
+If called with a prefix-arg (ie. if optional arg CLEAR-CACHE is not nil) the
 complete previous parser-information is deleted before, means no
 semantic-cache is used! This argument takes only effect for semantic-sources.
 
@@ -3470,7 +3470,7 @@ merely needed in the following situations:
   elisp-file and rebuild the ECB method buffer!
 
 + For not semantic supported buffers which can be parsed by imenu or etags
-  \(see `ecb-process-non-semantic-files') because for these buffers there is
+  (see `ecb-process-non-semantic-files') because for these buffers there is
   no built-in auto-rebuild mechanism. For these buffers this command calls
   `ecb-rebuild-methods-buffer-for-non-semantic'.
 
@@ -3493,7 +3493,7 @@ last selected edit-window."
 This can cause a full reparse! No idle-parsing but immediate parsing because
 the tags are fetched by `ecb--semantic-fetch-tags' for semantic-sources!
 
-If called with a prefix-arg \(ie. if optional arg CLEAR-CACHE is not nil) the
+If called with a prefix-arg (ie. if optional arg CLEAR-CACHE is not nil) the
 complete previous parser-information is deleted before parsing, means no
 semantic-cache is used! This argument takes only effect for semantic-sources.
 
@@ -3529,7 +3529,7 @@ by this command."
                         (or ecb-auto-expand-tag-tree
                             ecb-auto-expand-tag-tree-old)))))
     (setq ecb-auto-expand-tag-tree new-value)
-    (message "Auto. expanding of the methods-buffer is switched %s \(Value: %s\)."
+    (message "Auto. expanding of the methods-buffer is switched %s (Value: %s)."
              (if new-value "on" "off")
              new-value)))
 
@@ -3543,7 +3543,7 @@ by `ecb--semantic-current-tag' but there are exceptions:
   interested in this argument-tag but in its parent-tag which is the
   function-tag the argument belongs.
 - If the current-tag is a label-tag then we are interested in the type-tag
-  which contains this label \(e.g. usefull in c++ and the labels public,
+  which contains this label (e.g. usefull in c++ and the labels public,
   protected and private)."
   (let* ((tagstack (reverse (ecb--semantic-find-tag-by-overlay)))
          (curr-tag (car tagstack))
@@ -3562,7 +3562,7 @@ by `ecb--semantic-current-tag' but there are exceptions:
   "First we try to expand only the absolute needed parts of the tree-buffer to
 highlight the tag HIGHLIGHT-TAG - this means we recursively go upstairs the
 ladder of types the current tag belongs to. If this has still no success then
-we return nil otherwise true \(the HIGHLIGHT-TAG is highlighted).
+we return nil otherwise true (the HIGHLIGHT-TAG is highlighted).
 
 If called from program: HIGHLIGHT-TAG is the tag to highlight, CURR-TAG has to
 be equal to HIGHLIGHT-TAG and TABLE must be the current tag-table of the
@@ -3777,7 +3777,7 @@ nodes are collapsed.
 
 Nodes which are not indented have indentation-level 0!
 
-Which node-types are expanded \(rsp. collapsed) by this command depends on
+Which node-types are expanded (rsp. collapsed) by this command depends on
 the options `ecb-methods-nodes-expand-spec' and
 `ecb-methods-nodes-collapse-spec'! With optional argument FORCE-ALL all tags
 will be expanded/collapsed regardless of the values of these options.
@@ -3794,7 +3794,7 @@ Note 1: This command switches off auto. expanding of the method-buffer if
 on again quickly with `ecb-toggle-auto-expand-tag-tree' or \[C-c . a].
 
 Note 2: All this is only valid for file-types parsed by semantic. For other
-file types which are parsed by imenu or etags \(see
+file types which are parsed by imenu or etags (see
 `ecb-process-non-semantic-files') FORCE-ALL is always true!"
   (interactive "P")
   (let* ((first-node (save-excursion
@@ -3838,7 +3838,7 @@ If UPDATE-TREE-BUFFER is not nil then the methods-tree-buffer will be updated
 after the expansion.
 
 Note: All this is only valid for file-types parsed by semantic. For other file
-types which are parsed by imenu or etags \(see
+types which are parsed by imenu or etags (see
 `ecb-process-non-semantic-files') FORCE-ALL is always true!"
   ;; for buffers which are not parsed by semantic we always set force-all to
   ;; t! We "misuse" (ecb-methods-get-data-store
@@ -3900,7 +3900,7 @@ Return either a positioned semantic-tag for the found
 type-definition or nil if nothing is found. This mechanism uses
 the semantic-analyzer. Therefore it will work at its best if all
 needed customizations for the semantic analyzer have been done.
-\(See the manual of the semantic analyzer for how to customizing
+(See the manual of the semantic analyzer for how to customizing
 it).
 
 This function is fully fitting the needs of the option
@@ -3914,7 +3914,7 @@ Return either a positioned semantic-tag for the found
 type-definition or nil if nothing is found. This mechanism uses
 the semantic-analyzer. Therefore it will work at its best if all
 needed customizations for the semantic analyzer have been done.
-\(See the manual of the semantic analyzer for how to customizing
+(See the manual of the semantic analyzer for how to customizing
 it).
 
 This function is fully fitting the needs of the option
@@ -4063,7 +4063,7 @@ This function is fully fitting the needs of the option
 This is especially needed for languages like c++ where a often used style is
 like:
     void
-    ClassX::methodM\(arg1...)
+    ClassX::methodM(arg1...)
     \{
       ...
     \}
@@ -4139,7 +4139,7 @@ Returns current point."
 
 (defvar ecb-unhighlight-hook-called nil
   "This mechanism is necessary because tree-buffer creates for mouse releasing a
-new nop-command \(otherwise the cursor jumps back to the tree-buffer).")
+new nop-command (otherwise the cursor jumps back to the tree-buffer).")
 
 
 (defun ecb-unhighlight-tag-header ()
@@ -4170,7 +4170,7 @@ TAG. Returns current point"
                                no-tag-visit-post-actions
                                additional-post-action-list)
   "Display SOURCE and go to TAG.
-SOURCE is a source in the sense of `ecb-source-make'. TAG is either nil \(then
+SOURCE is a source in the sense of `ecb-source-make'. TAG is either nil (then
 just the SOURCE is displayed) or a semantic-tag. If it is a positioned tag
 then this function goes to this TAG in SOURCE.
 If optional arg WINDOW is nil then the current window is used otherwise the
@@ -4280,7 +4280,7 @@ the location before calling FCN."
 (defun ecb-tag-visit-narrow-tag (tag)
   "Narrow the source buffer to TAG.
 If an outside located documentation belongs to TAG and if this documentation
-is located direct before TAG \(e.g. Javadoc in Java) then this documentation
+is located direct before TAG (e.g. Javadoc in Java) then this documentation
 is included in the narrow.
 
 Returns current point."
